@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modules That Never Meet Themselves</title>
+<meta name="description" content="Why counterexamples to the Auslander–Reiten conjecture and oversized self-orthogonal families exist: drifting resolutions, modules glued like spheres, and bricks counted by characters. An illustrated article for graduate students in representation theory.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+<script>
+(function () {
+  try {
+    var t = localStorage.getItem('article-theme');
+    if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+  } catch (e) {}
+})();
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$']],
+    displayMath: [['$$', '$$']],
+    processEscapes: true,
+    macros: {
+      Ext: '\\operatorname{Ext}', Tor: '\\operatorname{Tor}', Hom: '\\operatorname{Hom}',
+      RHom: '\\mathbf{R}\\!\\operatorname{Hom}', End: '\\operatorname{End}',
+      mod: '\\operatorname{mod}', proj: '\\operatorname{proj}', perf: '\\operatorname{perf}',
+      gldim: '\\operatorname{gl.dim}', pd: '\\operatorname{pd}', idim: '\\operatorname{id}',
+      rad: '\\operatorname{rad}', sg: '\\mathrm{sg}', Dsg: 'D_{\\mathrm{sg}}',
+      Db: 'D^{\\mathrm{b}}', Q: '\\mathbb{Q}', Z: '\\mathbb{Z}', C: '\\mathbb{C}', P: '\\mathbb{P}',
+      Lt: '\\otimes^{\\mathbf{L}}', HH: '\\operatorname{HH}', sExt: '\\widehat{\\operatorname{Ext}}', sl: '\\mathfrak{sl}'
+    }
+  },
+  options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'svg'] }
+};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+<style>
+/* Layout idea: one reading column with a sticky story rail; each of the five stories owns one colour,
+   used for its section marker, its figures and its node on the opening map. */
+:root {
+  color-scheme: light;
+  --bg: #f3f5f8;
+  --paper: #ffffff;
+  --sunk: #e9edf2;
+  --ink: #131c2b;
+  --body: #2a3749;
+  --muted: #5f6f84;
+  --rule: #d5dce6;
+  --orbit: #1d5bd0;   /* story 1: dynamics */
+  --space: #8436b4;   /* story 2: spaces */
+  --chars: #b0356b;   /* story 3: characters */
+  --topo:  #0d7f8c;   /* story 4: topology inside mod A */
+  --count: #12794f;   /* story 5: counting in finite global dimension */
+  --stop:  #a8551a;   /* where a theory stops */
+  --orbit-bg: rgba(29, 91, 208, .09);
+  --space-bg: rgba(132, 54, 180, .09);
+  --chars-bg: rgba(176, 53, 107, .09);
+  --topo-bg:  rgba(13, 127, 140, .10);
+  --count-bg: rgba(18, 121, 79, .10);
+  --stop-bg:  rgba(168, 85, 26, .10);
+  --display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --text: "Source Serif 4", "Iowan Old Style", Georgia, serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --accent: var(--orbit);
+  --accent-bg: var(--orbit-bg);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0d1117; --paper: #151b24; --sunk: #1c2430; --ink: #eef2f8; --body: #c3ccd9;
+    --muted: #8795a9; --rule: #2a3443;
+    --orbit: #73a8ff; --space: #c891f2; --chars: #f58bb5; --topo: #58cfdc; --count: #5ed3a2; --stop: #f0a567;
+    --orbit-bg: rgba(115, 168, 255, .13); --space-bg: rgba(200, 145, 242, .13);
+    --chars-bg: rgba(245, 139, 181, .12); --topo-bg: rgba(88, 207, 220, .12);
+    --count-bg: rgba(94, 211, 162, .12); --stop-bg: rgba(240, 165, 103, .12);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0d1117; --paper: #151b24; --sunk: #1c2430; --ink: #eef2f8; --body: #c3ccd9;
+  --muted: #8795a9; --rule: #2a3443;
+  --orbit: #73a8ff; --space: #c891f2; --chars: #f58bb5; --topo: #58cfdc; --count: #5ed3a2; --stop: #f0a567;
+  --orbit-bg: rgba(115, 168, 255, .13); --space-bg: rgba(200, 145, 242, .13);
+  --chars-bg: rgba(245, 139, 181, .12); --topo-bg: rgba(88, 207, 220, .12);
+  --count-bg: rgba(94, 211, 162, .12); --stop-bg: rgba(240, 165, 103, .12);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; animation: none !important; } }
+body {
+  margin: 0; background: var(--bg); color: var(--body);
+  font-family: var(--text); font-size: 18.5px; line-height: 1.68;
+}
+a { color: var(--accent); text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+
+/* top bar */
+.bar {
+  position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 14px;
+  padding: 9px 20px; background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(8px); border-bottom: 1px solid var(--rule);
+  font-family: var(--display); font-size: 14px;
+}
+.bar .name { font-weight: 700; color: var(--ink); margin-right: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar nav { display: flex; gap: 4px; flex-wrap: wrap; }
+.bar nav a { text-decoration: none; color: var(--muted); padding: 3px 9px; border-radius: 99px; }
+.bar nav a:hover { color: var(--ink); background: var(--sunk); }
+.bar button {
+  font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--rule);
+  border-radius: 99px; padding: 4px 13px; cursor: pointer;
+}
+@media (max-width: 900px) { .bar nav { display: none; } }
+
+/* page frame */
+.page { max-width: 1120px; margin: 0 auto; padding: 0 20px 90px; }
+.col { max-width: 43rem; margin: 0 auto; }
+.wide { max-width: 58rem; margin-left: auto; margin-right: auto; }
+
+header.hero { padding: 62px 0 26px; }
+.eyebrow { font-family: var(--mono); font-size: 12.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+h1 {
+  font-family: var(--display); font-weight: 700; color: var(--ink);
+  font-size: clamp(2.3rem, 6vw, 4rem); line-height: 1.02; letter-spacing: -.02em;
+  margin: 14px 0 20px; text-wrap: balance;
+}
+.dek { font-size: 1.24rem; line-height: 1.5; color: var(--body); margin: 0 0 22px; }
+.needs { font-family: var(--display); font-size: 14.5px; color: var(--muted); border-left: 3px solid var(--rule); padding: 2px 0 2px 14px; line-height: 1.5; }
+
+section.part { --accent: var(--orbit); --accent-bg: var(--orbit-bg); padding-top: 54px; }
+section.part.s-lens  { --accent: var(--ink);   --accent-bg: var(--sunk); }
+section.part.s-orbit { --accent: var(--orbit); --accent-bg: var(--orbit-bg); }
+section.part.s-space { --accent: var(--space); --accent-bg: var(--space-bg); }
+section.part.s-chars { --accent: var(--chars); --accent-bg: var(--chars-bg); }
+section.part.s-topo  { --accent: var(--topo);  --accent-bg: var(--topo-bg); }
+section.part.s-count { --accent: var(--count); --accent-bg: var(--count-bg); }
+section.part.s-open  { --accent: var(--stop);  --accent-bg: var(--stop-bg); }
+
+.kicker { font-family: var(--mono); font-size: 13px; letter-spacing: .05em; text-transform: uppercase; color: var(--accent); display: flex; align-items: center; gap: 10px; }
+.kicker::before { content: ""; width: 26px; height: 3px; background: var(--accent); border-radius: 2px; }
+h2 { font-family: var(--display); font-weight: 700; color: var(--ink); font-size: clamp(1.7rem, 3.6vw, 2.35rem); line-height: 1.1; letter-spacing: -.015em; margin: 10px 0 18px; text-wrap: balance; }
+h3 { font-family: var(--display); font-weight: 700; color: var(--ink); font-size: 1.28rem; line-height: 1.2; margin: 40px 0 10px; text-wrap: balance; }
+p { margin: 0 0 1.05em; }
+strong { color: var(--ink); font-weight: 600; }
+em { font-style: italic; }
+ul, ol { padding-left: 1.3em; margin: 0 0 1.05em; }
+li { margin-bottom: .35em; }
+code, .mono { font-family: var(--mono); font-size: .86em; }
+
+/* statement boxes */
+.claim { background: var(--paper); border: 1px solid var(--rule); border-left: 4px solid var(--accent); border-radius: 6px; padding: 16px 20px 6px; margin: 22px 0; }
+.claim .tag { font-family: var(--mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); display: block; margin-bottom: 6px; }
+.stop { background: var(--stop-bg); border-radius: 6px; padding: 14px 18px 4px; margin: 22px 0; }
+.stop .tag { font-family: var(--mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--stop); display: block; margin-bottom: 6px; }
+.oneline { font-family: var(--display); font-size: 1.22rem; line-height: 1.35; color: var(--ink); border-top: 2px solid var(--accent); border-bottom: 2px solid var(--accent); padding: 14px 2px; margin: 28px 0; text-wrap: balance; }
+
+/* collapsible proofs */
+details.why { border: 1px solid var(--rule); border-radius: 6px; background: var(--paper); margin: 16px 0; }
+details.why > summary { cursor: pointer; list-style: none; padding: 11px 16px; font-family: var(--display); font-size: 15.5px; color: var(--ink); display: flex; gap: 10px; align-items: baseline; }
+details.why > summary::-webkit-details-marker { display: none; }
+details.why > summary::before { content: "+"; font-family: var(--mono); color: var(--accent); width: 1ch; flex: none; }
+details.why[open] > summary::before { content: "−"; }
+details.why > summary .lab { font-family: var(--mono); font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); flex: none; }
+details.why > .in { padding: 2px 18px 8px 36px; font-size: .95em; border-top: 1px dashed var(--rule); }
+details.why > .in > :first-child { margin-top: 12px; }
+
+/* figures */
+figure { margin: 30px auto; }
+figure .frame { background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 18px; overflow-x: auto; }
+figcaption { font-family: var(--display); font-size: 14.5px; line-height: 1.45; color: var(--muted); margin-top: 9px; }
+figcaption b { color: var(--ink); font-weight: 700; }
+svg.fig { display: block; width: 100%; height: auto; min-width: 520px; }
+svg.fig text { font-family: var(--mono); font-size: 13px; fill: var(--body); }
+svg.fig .t-ink { fill: var(--ink); } svg.fig .t-mut { fill: var(--muted); } svg.fig .t-big { font-size: 15px; font-weight: 500; }
+svg.fig .t-disp { font-family: var(--display); font-weight: 700; font-size: 15px; fill: var(--ink); }
+svg.fig .ln { stroke: var(--body); stroke-width: 1.6; fill: none; }
+svg.fig .ln-mut { stroke: var(--rule); stroke-width: 1.4; fill: none; }
+svg.fig .dash { stroke-dasharray: 5 4; }
+svg.fig .f-paper { fill: var(--paper); } svg.fig .f-sunk { fill: var(--sunk); }
+svg.fig .c-orbit { stroke: var(--orbit); } svg.fig .c-space { stroke: var(--space); } svg.fig .c-chars { stroke: var(--chars); }
+svg.fig .c-topo { stroke: var(--topo); } svg.fig .c-count { stroke: var(--count); } svg.fig .c-stop { stroke: var(--stop); }
+svg.fig .b-orbit { fill: var(--orbit-bg); } svg.fig .b-space { fill: var(--space-bg); } svg.fig .b-chars { fill: var(--chars-bg); }
+svg.fig .b-topo { fill: var(--topo-bg); } svg.fig .b-count { fill: var(--count-bg); } svg.fig .b-stop { fill: var(--stop-bg); }
+svg.fig .x-orbit { fill: var(--orbit); } svg.fig .x-space { fill: var(--space); } svg.fig .x-chars { fill: var(--chars); }
+svg.fig .x-topo { fill: var(--topo); } svg.fig .x-count { fill: var(--count); } svg.fig .x-stop { fill: var(--stop); }
+svg.fig .x-ink { fill: var(--ink); } svg.fig .x-body { fill: var(--body); }
+
+/* tables */
+.tbl { overflow-x: auto; margin: 22px 0; }
+table { border-collapse: collapse; width: 100%; font-size: .93em; background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; }
+th, td { text-align: left; padding: 9px 13px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-family: var(--display); font-size: 13.5px; color: var(--ink); background: var(--sunk); }
+tr:last-child td { border-bottom: 0; }
+td.num, th.num { font-variant-numeric: tabular-nums; }
+
+/* interactive widgets */
+.widget { background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 16px 18px 18px; }
+.widget .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; font-family: var(--display); font-size: 14.5px; color: var(--muted); }
+.widget button.opt, .widget button.act {
+  font-family: var(--display); font-size: 14.5px; color: var(--ink); background: var(--bg);
+  border: 1px solid var(--rule); border-radius: 99px; padding: 5px 14px; cursor: pointer;
+}
+.widget button.opt[aria-pressed="true"] { background: var(--accent); color: var(--paper); border-color: var(--accent); }
+.widget .note { font-family: var(--display); font-size: 15px; line-height: 1.45; color: var(--body); margin-top: 14px; min-height: 2.9em; }
+.widget input[type="range"] { accent-color: var(--accent); width: min(260px, 60vw); }
+
+.deg-grid { display: grid; grid-template-columns: 8.2rem repeat(9, minmax(34px, 1fr)); gap: 4px; align-items: center; font-family: var(--mono); font-size: 13px; min-width: 520px; }
+.deg-grid .hd { color: var(--muted); text-align: center; }
+.deg-grid .rowlab { color: var(--ink); font-family: var(--display); font-size: 14px; line-height: 1.2; }
+.deg-grid .cell { height: 34px; border-radius: 5px; background: var(--sunk); display: flex; align-items: center; justify-content: center; color: transparent; }
+.deg-grid .cell.on { background: var(--accent-bg); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.deg-grid .cell.zero { box-shadow: inset 0 0 0 1px var(--rule); }
+
+.stairs { display: flex; gap: 6px; flex-wrap: wrap; font-family: var(--mono); font-size: 13px; }
+.stairs .st { border: 1px solid var(--rule); border-radius: 6px; padding: 6px 9px; background: var(--bg); text-align: center; min-width: 62px; }
+.stairs .st small { display: block; color: var(--muted); font-size: 11px; }
+.stairs .st.back { border-color: var(--stop); background: var(--stop-bg); color: var(--ink); }
+.bars { display: flex; gap: 6px; align-items: flex-end; height: 74px; margin-top: 14px; font-family: var(--mono); font-size: 12px; }
+.bars .b { width: 62px; text-align: center; color: var(--muted); }
+.bars .b i { display: block; margin: 0 auto 4px; width: 26px; background: var(--accent); border-radius: 3px 3px 0 0; }
+
+.mat { display: inline-grid; gap: 3px; font-family: var(--mono); font-size: 12px; }
+.mat span { width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; border-radius: 3px; background: var(--sunk); color: var(--muted); }
+.mat span.d { background: var(--accent-bg); color: var(--ink); box-shadow: inset 0 0 0 1px var(--accent); }
+.matwrap { display: flex; flex-wrap: wrap; gap: 26px; align-items: flex-start; }
+.matwrap .side { font-family: var(--display); font-size: 14.5px; color: var(--body); max-width: 19rem; }
+.matwrap .side b { color: var(--ink); }
+.verdict { display: inline-block; font-family: var(--mono); font-size: 12px; padding: 2px 8px; border-radius: 99px; margin-top: 6px; }
+.verdict.ok { background: var(--count-bg); color: var(--count); } .verdict.no { background: var(--stop-bg); color: var(--stop); }
+
+.nums { display: flex; flex-wrap: wrap; gap: 6px; }
+.nums button { font-family: var(--mono); font-size: 14px; width: 40px; height: 40px; border-radius: 6px; border: 1px solid var(--rule); background: var(--bg); color: var(--ink); cursor: pointer; }
+.nums button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--paper); }
+.nums button.clash { background: var(--stop-bg); border-color: var(--stop); }
+.nums button.free { box-shadow: inset 0 0 0 2px var(--count); }
+
+/* telescope */
+#tele[data-mode="graded"] .killed, #tele[data-mode="graded"] .arrow { }
+#tele .arrow, #tele .wt { transition: opacity .35s; }
+#tele[data-mode="graded"] .arrow { opacity: 0; }
+#tele[data-mode="deformed"] .wt { opacity: 0; }
+#tele .cls { transition: opacity .35s; }
+#tele[data-mode="deformed"] .cls.die { opacity: .22; }
+
+.map-legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 12px; margin-top: 16px; }
+.map-legend a { display: block; text-decoration: none; background: var(--paper); border: 1px solid var(--rule); border-top: 4px solid var(--c); border-radius: 6px; padding: 12px 14px; color: var(--body); font-size: 15.5px; line-height: 1.4; }
+.map-legend a b { display: block; font-family: var(--display); color: var(--ink); font-size: 16px; margin-bottom: 3px; }
+.map-legend a:hover { background: var(--sunk); }
+
+figure.col, figure.wide { margin-top: 30px; margin-bottom: 30px; }
+.term { font-family: var(--display); font-weight: 600; font-size: .95em; color: var(--ink); border-bottom: 2px solid var(--space); white-space: nowrap; }
+.example { background: var(--sunk); border: 1px dashed var(--muted); border-radius: 8px; padding: 14px 18px 4px; margin: 24px 0; }
+.example .tag { font-family: var(--mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: 6px; }
+.example table { background: var(--paper); }
+footer { border-top: 1px solid var(--rule); margin-top: 60px; padding-top: 18px; font-family: var(--display); font-size: 14px; color: var(--muted); }
+@media (max-width: 560px) { body { font-size: 17px; } .claim, .stop { padding-left: 14px; padding-right: 14px; } details.why > .in { padding-left: 18px; } }
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <span class="name">Modules that never meet themselves</span>
+  <nav aria-label="Sections">
+    <a href="#why">1 Near miss</a>
+    <a href="#stable">2 Stable shapes</a>
+    <a href="#join">3 Join</a>
+    <a href="#path">4 Path space</a>
+    <a href="#many">5 Too many bricks</a>
+    <a href="#after">6 After the first point</a>
+  </nav>
+  <button type="button" id="themeBtn" aria-label="Switch between light and dark theme">Dark</button>
+</div>
+
+<div class="page">
+
+<header class="hero col">
+  <div class="eyebrow">Representation theory of finite-dimensional algebras · over $\Q$</div>
+  <h1>Modules that never meet themselves</h1>
+  <p class="dek">Two classical conjectures about modules without self-extensions are false. This article explains one idea behind the counterexamples: a module can have the self-extensions of a circle or a sphere, and such modules can be glued, and their classes killed, the way topologists do it with spaces.</p>
+  <p class="needs">You should know quivers with relations, $\Ext$, syzygies, stable categories of self-injective algebras, derived categories and Verdier quotients. No topology, Hochschild cohomology or dg algebra is assumed. The few facts needed are stated when they are used. All algebras are finite-dimensional over $\Q$ and modules are finite-dimensional left modules.</p>
+</header>
+
+<!-- ============================ INTRO ============================ -->
+<section class="col" id="intro">
+  <h3 style="margin-top:18px">Two conjectures</h3>
+  <p>Let $A$ be an algebra with $n(A)$ simple modules. A module $M$ is <strong>self-orthogonal</strong> if $\Ext^i_A(M,M)=0$ for all $i>0$. Projective modules and tilting modules are the standard examples.</p>
+  <div class="claim" style="--accent:var(--ink)">
+    <span class="tag">Auslander–Reiten conjecture (ARC)</span>
+    <p>If $\Ext^i_A(M,M)=0$ and $\Ext^i_A(M,A)=0$ for all $i>0$, then $M$ is projective.</p>
+  </div>
+  <div class="claim" style="--accent:var(--ink)">
+    <span class="tag">Boundedness conjecture</span>
+    <p>A self-orthogonal module has at most $n(A)$ pairwise non-isomorphic indecomposable direct summands.</p>
+  </div>
+  <p>Both fail, already over $\Q$. A counterexample can be given by a quiver, relations and a few matrices, and a computer can confirm it. That proves the conjecture false, but it does not tell you how anyone could have found the example, or why it works.</p>
+  <p>This article tells one such "why". It is a single construction in three steps, and it has a second use that breaks the other conjecture. Here is the whole plan.</p>
+</section>
+
+<figure class="wide">
+  <div class="frame">
+  <svg class="fig" viewBox="0 0 920 330" role="img" aria-label="Plan of the article: from a circle to a point in three steps">
+    <defs>
+      <marker id="am" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="x-body"/></marker>
+    </defs>
+    <!-- start -->
+    <rect x="10" y="125" width="150" height="80" rx="8" class="f-sunk ln"/>
+    <text x="85" y="152" text-anchor="middle" class="t-disp">Kronecker points</text>
+    <text x="85" y="172" text-anchor="middle" class="t-mut">Ext = ℚ in</text>
+    <text x="85" y="188" text-anchor="middle" class="t-mut">degrees 0 and 1</text>
+    <!-- top row -->
+    <path d="M160 145 C185 120,185 80,208 72" class="ln" marker-end="url(#am)"/>
+    <text x="166" y="98" text-anchor="end" class="t-mut">twist</text>
+    <rect x="212" y="36" width="140" height="70" rx="8" class="b-orbit ln c-orbit"/>
+    <text x="282" y="64" text-anchor="middle" class="t-disp">stable circle</text>
+    <text x="282" y="86" text-anchor="middle" class="t-mut">degrees 0, 1</text>
+    <path d="M352 71 L396 71" class="ln" marker-end="url(#am)"/><text x="374" y="60" text-anchor="middle" class="t-mut">join</text>
+    <rect x="400" y="36" width="150" height="70" rx="8" class="b-space ln c-space"/>
+    <text x="475" y="64" text-anchor="middle" class="t-disp">stable 3-sphere</text>
+    <text x="475" y="86" text-anchor="middle" class="t-mut">degrees 0, 3</text>
+    <path d="M550 71 L604 71" class="ln" marker-end="url(#am)"/><text x="577" y="52" text-anchor="middle" class="t-mut">path</text><text x="577" y="64" text-anchor="middle" class="t-mut">space</text>
+    <rect x="608" y="36" width="130" height="70" rx="8" class="b-space ln c-space"/>
+    <text x="673" y="64" text-anchor="middle" class="t-disp">stable point</text>
+    <text x="673" y="86" text-anchor="middle" class="t-mut">degree 0</text>
+    <path d="M738 71 L772 71" class="ln" marker-end="url(#am)"/>
+    <rect x="776" y="36" width="134" height="70" rx="8" class="f-paper ln"/>
+    <text x="843" y="64" text-anchor="middle" class="t-disp">ARC fails</text>
+    <text x="843" y="86" text-anchor="middle" class="t-mut">Chapters 1–4</text>
+    <!-- bottom row -->
+    <path d="M160 185 C185 210,185 250,208 258" class="ln" marker-end="url(#am)"/>
+    <text x="166" y="244" text-anchor="end" class="t-mut">as they are</text>
+    <rect x="212" y="224" width="140" height="70" rx="8" class="b-chars ln c-chars"/>
+    <text x="282" y="252" text-anchor="middle" class="t-disp">ordinary circles</text>
+    <text x="282" y="274" text-anchor="middle" class="t-mut">many of them</text>
+    <path d="M352 259 L396 259" class="ln" marker-end="url(#am)"/><text x="374" y="248" text-anchor="middle" class="t-mut">join</text>
+    <rect x="400" y="224" width="150" height="70" rx="8" class="b-chars ln c-chars"/>
+    <text x="475" y="252" text-anchor="middle" class="t-disp">ordinary spheres</text>
+    <text x="475" y="274" text-anchor="middle" class="t-mut">degrees 0, 3</text>
+    <path d="M550 259 L604 259" class="ln" marker-end="url(#am)"/><text x="577" y="240" text-anchor="middle" class="t-mut">path</text><text x="577" y="252" text-anchor="middle" class="t-mut">space</text>
+    <rect x="608" y="224" width="130" height="70" rx="8" class="b-chars ln c-chars"/>
+    <text x="673" y="246" text-anchor="middle" class="t-disp">orthogonal</text>
+    <text x="673" y="264" text-anchor="middle" class="t-disp">bricks</text>
+    <text x="673" y="284" text-anchor="middle" class="t-mut">no Ext at all</text>
+    <path d="M738 259 L772 259" class="ln" marker-end="url(#am)"/>
+    <rect x="776" y="224" width="134" height="70" rx="8" class="f-paper ln"/>
+    <text x="843" y="246" text-anchor="middle" class="t-disp">Boundedness</text>
+    <text x="843" y="264" text-anchor="middle" class="t-disp">fails</text>
+    <text x="843" y="284" text-anchor="middle" class="t-mut">Chapter 5</text>
+    <text x="475" y="170" text-anchor="middle" class="t-mut">the same two operations, applied to two kinds of circle</text>
+  </svg>
+  </div>
+  <figcaption><b>The plan.</b> Each box is a module, described by the degrees in which it has self-extensions. "Join" and "path space" are two operations on algebras and modules, borrowed from topology. The words "stable" and "ordinary" are explained in Chapter 2. They decide which conjecture breaks.</figcaption>
+</figure>
+
+<!-- ============================ CH 1 ============================ -->
+<section class="part s-orbit" id="why">
+<div class="col">
+  <div class="kicker">Chapter 1</div>
+  <h2>Why the conjecture looks true, and a near miss</h2>
+  <p>Take a module $M$ with $\Ext^{>0}(M,A)=0$. Then for $n\ge1$</p>
+  $$\Ext^n_A(M,M)\;=\;\underline{\Hom}_A(\Omega^nM,M),$$
+  <p>maps from the $n$-th syzygy to $M$ modulo those that factor through a projective. So ARC says: if $M$ is not projective, some syzygy of $M$ maps back to $M$ in an essential way.</p>
+  <p>Why should it? The syzygies $\Omega M,\Omega^2M,\dots$ are infinitely many modules over a finite-dimensional algebra. The easy case is that they repeat: if $\Omega^pM\cong M$, the isomorphism is a non-zero class in $\Ext^p(M,M)$. To avoid this, the syzygies have to be new modules forever, and the natural source of infinitely many unrelated modules is a one-parameter family $V(\lambda)$. But a module in a family can be deformed, and a first-order deformation is a non-zero class in $\Ext^1(V(\lambda),V(\lambda))$.</p>
+  <div class="oneline">To avoid meeting itself, a module has to move in a family. A module that moves in a family has $\Ext^1\neq0$.</div>
+  <p>So the conjecture looks safe from both sides. The rest of this chapter makes the first half of the sentence concrete. There is a small algebra where a resolution really does walk along a family and never returns, and the only thing left is the one class in $\Ext^1$.</p>
+
+  <h3>The example: Kronecker points with a twisted loop</h3>
+  <p>Let $B$ be the Kronecker algebra: two vertices $0,1$ and two arrows $x,y\colon0\to1$. For $\lambda\in\Q^\times$ let $V(\lambda)$ be the representation $\Q\rightrightarrows\Q$ with $x=1$ and $y=\lambda$. These are the familiar points of the projective line. Different points have no maps and no extensions between them, and each point has</p>
+  $$\End_B(V(\lambda))=\Q,\qquad\Ext^1_B(V(\lambda),V(\lambda))=\Q .$$
+  <p>The class in $\Ext^1$ is the tangent direction "move $\lambda$". Over $B$ these modules have projective dimension $1$, so nothing interesting happens yet. Now add a loop $a$ at each vertex, with a twist by a number $q\in\Q^\times$.</p>
+</div>
+
+<figure class="col">
+  <div class="frame">
+  <svg class="fig" viewBox="0 0 640 190" role="img" aria-label="Quiver of the eight-dimensional algebra K">
+    <defs><marker id="ak1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="x-body"/></marker></defs>
+    <circle cx="110" cy="95" r="6" class="x-orbit"/><text x="104" y="130" class="t-ink t-big">0</text>
+    <circle cx="290" cy="95" r="6" class="x-orbit"/><text x="284" y="130" class="t-ink t-big">1</text>
+    <path d="M120 89 L280 89" class="ln" marker-end="url(#ak1)"/><path d="M120 101 L280 101" class="ln" marker-end="url(#ak1)"/>
+    <text x="200" y="78" text-anchor="middle" class="t-ink">x, y</text>
+    <path d="M104 88 C62 46,62 144,103 102" class="ln" marker-end="url(#ak1)"/><text x="52" y="100" class="t-ink">a</text>
+    <path d="M296 88 C338 46,338 144,297 102" class="ln" marker-end="url(#ak1)"/><text x="336" y="100" class="t-ink">a</text>
+    <text x="400" y="56" class="t-disp">relations</text>
+    <text x="400" y="82" class="t-ink">a² = 0</text>
+    <text x="400" y="104" class="t-ink">a y = y a</text>
+    <text x="400" y="126" class="t-ink">a x = q · x a</text>
+    <text x="400" y="160" class="t-mut">dimension 8</text>
+  </svg>
+  </div>
+  <figcaption><b>The algebra $K$.</b> It is $B\oplus Ba$ with $(Ba)^2=0$. For $q=1$ it is $B\otimes\Q[a]/(a^2)$. The module $V(\lambda)$ is a $K$-module with $a$ acting by zero.</figcaption>
+</figure>
+
+<div class="col">
+  <p><strong>What the twist does.</strong> Induce $V(\lambda)$ from $B$ to $K$. Since $K=B\oplus Ba$, the induced module $K\otimes_BV(\lambda)$ has $V(\lambda)$ on top and a second copy $a\otimes V(\lambda)$ underneath. In the second copy every $x$ has been moved past $a$, which costs a factor $q$, and $y$ has been moved past $a$ for free. So the copy underneath is the point $q\lambda$:</p>
+  $$0\to V(q\lambda)\to K\otimes_BV(\lambda)\to V(\lambda)\to0 .$$
+  <p>The middle term has projective dimension at most $1$, because $V(\lambda)$ has projective dimension $1$ over $B$. So for computing high $\Ext$ groups, $V(q\lambda)$ plays the role of the first syzygy of $V(\lambda)$:</p>
+  $$\Ext^n_K(V(\lambda),N)\cong\Ext^{n-1}_K(V(q\lambda),N)\qquad(n\ge3).$$
+  <p>The resolution of $V(\lambda)$ walks along the points $\lambda,\ q\lambda,\ q^2\lambda,\dots$ Doing the bookkeeping for all $n$ gives a formula in terms of the Kronecker algebra alone:</p>
+  $$\Ext^n_K(V(\lambda),V(\mu))=\bigoplus_{j\ge0}\Ext^{n-j}_B(V(q^j\lambda),V(\mu)).$$
+  <p>The summand for $j$ is non-zero only if the walk is at $\mu$ after $j$ steps. Take $\mu=\lambda$ and try three values of $q$.</p>
+</div>
+
+<figure class="wide">
+  <div class="widget" id="driftW">
+    <div class="controls" role="group" aria-label="Choose q">
+      <span>Twist:</span>
+      <button type="button" class="opt" data-q="1" aria-pressed="false">q = 1</button>
+      <button type="button" class="opt" data-q="-1" aria-pressed="false">q = −1</button>
+      <button type="button" class="opt" data-q="2" aria-pressed="true">q = 2</button>
+    </div>
+    <div class="stairs" id="driftStairs"></div>
+    <div class="bars" id="driftBars"></div>
+    <div class="note" id="driftNote"></div>
+  </div>
+  <figcaption><b>Return or drift.</b> Top: the points visited by the syzygies of $V(1)$. A marked box is a return to the starting point. Bottom: $\dim\Ext^n_K(V(1),V(1))$ for $n=0,\dots,6$. Every return contributes one class in two consecutive degrees.</figcaption>
+</figure>
+
+<div class="col">
+  <p>If $q$ is not a root of unity, the walk never returns, and</p>
+  $$\Ext^*_K(V,V)=\Q\oplus\Q\,\tau,\qquad\tau\text{ in degree }1 .$$
+  <p>The module $V$ has infinite projective dimension, it is a brick, and one also checks $\Ext^n_K(V,K)=0$ for $n\ne1$. So $V$ fails to be the start of a counterexample by exactly one class, the tangent class $\tau$.</p>
+  <p>This is not bad luck in the choice of $B$ or of the twist. For any algebra $B$ of finite global dimension and any automorphism in place of $x\mapsto qx$, the same computation works, and it comes with a constraint. An automorphism acts on the Grothendieck group $K_0(B)$ with finite order on the classes of the simple modules, so a module $V$ and its translate far along the walk have the same class. The Euler form then gives</p>
+  $$\sum_i(-1)^i\dim\Ext^i_B(V,V)\;=\;\sum_i(-1)^i\dim\Ext^i_B(V_{\text{far}},V)\;=\;0 .$$
+  <p>A module that drifts has Euler characteristic zero. Since $\End(V)\ne0$, there must be a self-extension in odd degree. The Kronecker point, with $1-1=0$, is the smallest possible case.</p>
+  <div class="oneline">Drifting alone cannot work. The price of never returning is one class in degree $1$. We need a way to get rid of that class afterwards.</div>
+  <p>The graded vector space $\Q\oplus\Q\tau$ with $\tau$ in degree $1$ is the rational cohomology of a circle. From now on we take this seriously.</p>
+</div>
+</section>
+
+<!-- ============================ CH 2 ============================ -->
+<section class="part s-lens" id="stable">
+<div class="col">
+  <div class="kicker">Chapter 2</div>
+  <h2>The stable category, and four shapes to remember</h2>
+  <p>ARC is about modules up to projectives, so the right place to work is a category where projectives are zero. For a self-injective algebra that is the stable category. For a general algebra it is the <strong>singularity category</strong></p>
+  $$\Dsg(A)\;=\;\Db(\mod A)\,/\,\perf(A),$$
+  <p>the Verdier quotient of the bounded derived category by the bounded complexes of projectives. If $A$ is self-injective, $\Dsg(A)$ is the usual stable category. In general, four rules are enough.</p>
+  <ol>
+    <li>A module is zero in $\Dsg(A)$ exactly when it has finite projective dimension.</li>
+    <li>The syzygy is the inverse shift: $\Omega X\cong X[-1]$.</li>
+    <li>$\Hom_{\Dsg}(X,Y)$ is the limit of the stable $\Hom$ spaces $\underline{\Hom}(\Omega^kX,\Omega^kY)$ as $k$ grows.</li>
+    <li>If $\Ext^i(X,A)=0$ for all $i>d$, then $\Ext^n(X,Y)=\Hom_{\Dsg}(X,Y[n])$ for all $n>d$ and all modules $Y$.</li>
+  </ol>
+  <p>We write</p>
+  $$\sExt^n(X,Y)\;:=\;\Hom_{\Dsg}(X,Y[n])\qquad(n\in\Z)$$
+  <p>and call it <strong>stable Ext</strong>. It is defined for negative $n$ as well, because $\Omega$ is invertible in $\Dsg$. Rule 4 says that stable Ext is ordinary Ext in high degrees. In low degrees they can differ, and the difference is the heart of the matter.</p>
+
+  <h3>Ordinary Ext against stable Ext</h3>
+  <p>Let $P\to X$ be a projective resolution. A self-extension of $X$ is a chain map $P\to P[n]$ up to homotopy. Some chain maps have only finitely many non-zero components. They form a subcomplex, the <strong>finite part</strong>, and stable Ext is what is left when the finite part is divided out. In the derived category this is a triangle</p>
+  $$\underbrace{\RHom_A(X,A)\Lt_AX}_{\text{finite part}}\;\longrightarrow\;\underbrace{\RHom_A(X,X)}_{\text{Ext}}\;\longrightarrow\;\underbrace{\RHom_{\Dsg}(X,X)}_{\text{stable Ext}}\;\longrightarrow$$
+  <p>Two extreme cases matter for us.</p>
+  <ul>
+    <li>If $X$ has finite projective dimension, every chain map is finite. The finite part is everything and stable Ext is zero.</li>
+    <li>If the finite part is zero, stable Ext equals ordinary Ext in every degree, including the negative ones, where both vanish.</li>
+  </ul>
+</div>
+
+<figure class="wide">
+  <div class="widget" id="fosW">
+    <div class="controls" role="group" aria-label="Choose an example">
+      <span>Example:</span>
+      <button type="button" class="opt" data-k="ord" aria-pressed="true">Kronecker point over $B$</button>
+      <button type="button" class="opt" data-k="dual" aria-pressed="false">simple over $\Q[t]/(t^2)$</button>
+      <button type="button" class="opt" data-k="circle" aria-pressed="false">the drifting $V$ over $K$</button>
+      <button type="button" class="opt" data-k="s3" aria-pressed="false">stable 3-sphere</button>
+      <button type="button" class="opt" data-k="pt" aria-pressed="false">stable point</button>
+    </div>
+    <div style="overflow-x:auto"><div class="deg-grid" id="fosGrid"></div></div>
+    <div class="note" id="fosNote"></div>
+  </div>
+  <figcaption><b>Three rows, one triangle.</b> Each column is a degree. A filled box is a non-zero group. The bottom row is what ARC cares about.</figcaption>
+</figure>
+
+<div class="col">
+  <h3>Vocabulary</h3>
+  <p>The rest of the article uses four words. They are definitions, and they are always printed <span class="term">like this</span>.</p>
+  <div class="claim">
+    <span class="tag">Definition</span>
+    <p>Let $V$ be a module over an algebra $R$. We call $V$ <span class="term">stable</span> if</p>
+    <ul>
+      <li>$\Ext^i_R(V,R)=0$ for all large $i$, and</li>
+      <li>its finite part is zero: $\RHom_R(V,R)\Lt_RV=0$. Equivalently, $\Ext^n_R(V,V)\to\sExt^n_R(V,V)$ is an isomorphism for every $n\in\Z$.</li>
+    </ul>
+    <p>We name $V$ after its self-extensions:</p>
+    <ul>
+      <li>a <span class="term">circle</span> if $\Ext^*(V,V)$ is $\Q$ in degrees $0$ and $1$ and zero otherwise;</li>
+      <li>a <span class="term">$d$-sphere</span> if it is $\Q$ in degrees $0$ and $d$;</li>
+      <li>a <span class="term">point</span> if it is $\Q$ in degree $0$ only.</li>
+    </ul>
+    <p>So a <span class="term">stable circle</span> is a circle that is stable, and so on. A circle of finite projective dimension will be called an <span class="term">ordinary circle</span>.</p>
+  </div>
+  <p>The names come from topology: a circle has rational cohomology $\Q$ in degrees $0$ and $1$, a $d$-dimensional sphere in degrees $0$ and $d$, a point in degree $0$. At this stage they are only names for patterns of $\Ext$ groups.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Shape</th><th>$\Ext^*(V,V)$</th><th>$\sExt^*(V,V)$</th><th>Where it occurs</th></tr></thead>
+    <tbody>
+      <tr><td><span class="term">ordinary circle</span></td><td>$\Q$ in degrees $0,1$</td><td>$0$</td><td>a Kronecker point over $B$</td></tr>
+      <tr><td><span class="term">stable circle</span></td><td>$\Q$ in degrees $0,1$</td><td>the same</td><td>$V$ over $K$, Chapter 1</td></tr>
+      <tr><td><span class="term">stable 3-sphere</span></td><td>$\Q$ in degrees $0,3$</td><td>the same</td><td>Chapter 3</td></tr>
+      <tr><td><span class="term">stable point</span></td><td>$\Q$ in degree $0$</td><td>the same</td><td>Chapter 4</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>A stable point is a counterexample</h3>
+  <div class="claim">
+    <span class="tag">The target</span>
+    <p>Let $X$ be a <span class="term">stable point</span> over $A$, with $\Ext^i(X,A)=0$ for $i>d$. Then the syzygy $M=\Omega^dX$ is not projective and satisfies $\Ext^i(M,M)=\Ext^i(M,A)=0$ for all $i>0$. So $A$ is a counterexample to ARC.</p>
+  </div>
+  <details class="why">
+    <summary><span class="lab">Why</span><span>Three lines with the four rules</span></summary>
+    <div class="in">
+      <p>Since $\sExt^0(X,X)=\Q\ne0$, the module $X$ is not zero in $\Dsg(A)$, so it has infinite projective dimension and $M$ is not projective. Dimension shifting gives $\Ext^i(M,A)=\Ext^{i+d}(X,A)=0$ for $i>0$. By rule 4, applied to $M$, and rule 2, $\Ext^n(M,M)=\sExt^n(M,M)=\sExt^n(X,X)$ for $n>0$, and this is zero because $X$ is a stable point.</p>
+    </div>
+  </details>
+  <p>This is why the examples are easy to describe and hard to look at. The interesting module $X$ is small. The actual counterexample is a syzygy of it, which is large and which nobody needs to write down.</p>
+
+  <div class="example">
+    <span class="tag">Running example</span>
+    <p>The module $V=V(\lambda)$ over the $8$-dimensional algebra $K$, with $q$ not a root of unity, is a <span class="term">stable circle</span>. We saw $\Ext^*_K(V,V)=\Q\oplus\Q\tau$ and $\Ext^n_K(V,K)=0$ for $n\ne1$. The finite part vanishes for the same reason as before: $\Ext^1_K(V,K)$ is a Kronecker point one step <em>behind</em> $\lambda$ on the walk, and the walk only goes forward, so the two never pair.</p>
+    <p>Over the Kronecker algebra $B$ itself, the same $V(\lambda)$ is an <span class="term">ordinary circle</span>.</p>
+  </div>
+
+  <p>The goal is now precise.</p>
+  <div class="oneline">Given a <span class="term">stable circle</span>, produce a <span class="term">stable point</span>.</div>
+  <p>The next two chapters do this for <em>any</em> stable circle that satisfies one extra condition, stated in Chapter 4. The algebra $K$ is used only as the example that shows such circles exist. Statements about arbitrary algebras are in boxes marked with a coloured bar. Statements about $K$ are in boxes marked "Running example".</p>
+</div>
+</section>
+
+<!-- ============================ CH 3 ============================ -->
+<section class="part s-space" id="join">
+<div class="col">
+  <div class="kicker">Chapter 3</div>
+  <h2>The join: gluing two modules</h2>
+  <p>In this chapter $(R_1,V_1)$ and $(R_2,V_2)$ are arbitrary: any two algebras, and a non-zero module over each. We want a new pair (algebra, module) built from them, in which the degree-$1$ classes of two circles cancel each other. Write $E_i=\Ext^*_{R_i}(V_i,V_i)$.</p>
+  <p><strong>The obvious product makes things worse.</strong> The module $V_1\otimes V_2$ over $R_1\otimes R_2$ has self-extensions $E_1\otimes E_2$, by the Künneth formula. For two circles this is $\Q$ in degree $0$, $\Q^2$ in degree $1$ and $\Q$ in degree $2$. In the dictionary "tensor product of modules = product of spaces" this is a torus.</p>
+  <p><strong>Topology has a second way to combine two spaces.</strong> The <em>join</em> $X*Y$ is the space of all line segments from a point of $X$ to a point of $Y$. At one end of each segment you only remember the point of $X$, at the other end only the point of $Y$, and in between you remember both. So $X*Y$ is glued from three pieces: $X$, $Y$, and a copy of $X\times Y$ connecting them.</p>
+</div>
+
+<figure class="wide">
+  <div class="frame">
+  <svg class="fig" viewBox="0 0 900 350" role="img" aria-label="The join of two spaces and the join of two modules">
+    <defs>
+      <marker id="ah" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="x-body"/></marker>
+    </defs>
+    <text x="30" y="26" class="t-disp">Spaces</text>
+    <!-- tetrahedron: X = AB, Y = CD -->
+    <polygon points="205,110 175,175 175,275 205,210" class="b-space ln c-space"/>
+    <path d="M70 60 L340 160 M70 60 L280 290 M70 260 L340 160 M70 260 L280 290" class="ln-mut"/>
+    <path d="M70 60 L70 260" class="ln c-space" style="stroke-width:3"/>
+    <path d="M340 160 L280 290" class="ln c-space" style="stroke-width:3"/>
+    <circle cx="70" cy="60" r="4" class="x-space"/><circle cx="70" cy="260" r="4" class="x-space"/>
+    <circle cx="340" cy="160" r="4" class="x-space"/><circle cx="280" cy="290" r="4" class="x-space"/>
+    <text x="42" y="165" class="t-ink t-big">X</text>
+    <text x="328" y="236" class="t-ink t-big">Y</text>
+    <text x="150" y="330" class="t-mut">halfway: a copy of X × Y</text>
+    <path d="M190 316 L190 250" class="ln dash"/>
+
+    <path d="M420 20 L420 335" class="ln-mut dash"/>
+
+    <text x="450" y="26" class="t-disp">Modules</text>
+    <rect x="450" y="120" width="120" height="70" rx="7" class="b-space ln c-space"/>
+    <text x="510" y="150" text-anchor="middle" class="t-ink t-big">V₁</text><text x="510" y="172" text-anchor="middle" class="t-mut">over R₁</text>
+    <rect x="610" y="120" width="140" height="70" rx="7" class="f-sunk ln"/>
+    <text x="680" y="150" text-anchor="middle" class="t-ink t-big">V₁ ⊗ V₂</text><text x="680" y="172" text-anchor="middle" class="t-mut">over R₁ ⊗ R₂</text>
+    <rect x="790" y="120" width="100" height="70" rx="7" class="b-space ln c-space"/>
+    <text x="840" y="150" text-anchor="middle" class="t-ink t-big">V₂</text><text x="840" y="172" text-anchor="middle" class="t-mut">over R₂</text>
+    <path d="M570 155 L606 155" class="ln" marker-end="url(#ah)"/>
+    <path d="M790 155 L754 155" class="ln" marker-end="url(#ah)"/>
+    <text x="588" y="108" text-anchor="middle" class="t-mut">⊗ V₂</text>
+    <text x="772" y="108" text-anchor="middle" class="t-mut">V₁ ⊗</text>
+    <text x="450" y="236" class="t-ink">end X          ↔  the block R₁</text>
+    <text x="450" y="258" class="t-ink">end Y          ↔  the block R₂</text>
+    <text x="450" y="280" class="t-ink">middle X × Y   ↔  the block R₁ ⊗ R₂</text>
+    <text x="450" y="316" class="t-mut">the join module is V₁ and V₂ at the ends,</text>
+    <text x="450" y="334" class="t-mut">V₁ ⊗ V₂ in the middle, identity maps</text>
+  </svg>
+  </div>
+  <figcaption><b>The join.</b> Left: the join of two segments $X$ and $Y$ is a solid tetrahedron, swept out by all segments from $X$ to $Y$. Halfway along, the segments pass through a copy of the square $X\times Y$. Right: the same gluing pattern for modules, with $\otimes$ in place of $\times$.</figcaption>
+</figure>
+
+<div class="col">
+  <p>Small cases help. The join of two points with two points is a square, which is a circle. The join of a point with $Y$ is the cone on $Y$. The join of a circle with a circle is the 3-sphere $S^3$. In general the join of spheres of dimensions $a$ and $b$ is a sphere of dimension $a+b+1$. That is exactly the arithmetic we want: two classes of degree $1$ go in, one class of degree $3$ comes out, and nothing remains in degrees $1$ and $2$.</p>
+
+  <h3>The join of two modules</h3>
+  <p>Copy the gluing pattern. Define an algebra $T=R_1*R_2$ by saying what its modules are: a triple $(W_1,W_2,W_{12})$ consisting of an $R_1$-module, an $R_2$-module and an $R_1\otimes R_2$-module, together with two maps of $R_1\otimes R_2$-modules into the middle,</p>
+  $$W_1\otimes V_2\;\longrightarrow\;W_{12}\;\longleftarrow\;V_1\otimes W_2 .$$
+  <p>The <strong>join module</strong> is $X=V_1*V_2=(V_1,\ V_2,\ V_1\otimes V_2)$ with both maps the identity. In terms of quivers: put the quivers of $R_1$, $R_2$ and $R_1\otimes R_2$ side by side and add new arrows from the first two into the third. Another description: form the one-point extensions $R_i[V_i]$, tensor them, and delete the one vertex where the two new points meet.</p>
+  <div class="claim">
+    <span class="tag">Join formula · any algebras, any modules</span>
+    <p>Let $\bar E_i=E_i/\Q\cdot1$ be the self-extensions of $V_i$ with the identity removed. Then</p>
+    $$\Ext^*_T(X,X)\;=\;\Q\;\oplus\;\bigl(\bar E_1\otimes\bar E_2\bigr)\ \text{shifted up by one degree}.$$
+    <p>If $V_1$ and $V_2$ are <span class="term">stable</span>, then so is $X$.</p>
+  </div>
+  <p>This is the formula for the cohomology of a join of spaces. For spheres it reads as follows.</p>
+  <div class="claim">
+    <span class="tag">Consequence</span>
+    <p>The join of a <span class="term">stable $a$-sphere</span> and a <span class="term">stable $b$-sphere</span> is a <span class="term">stable $(a+b+1)$-sphere</span>. In particular the join of two <span class="term">stable circles</span> is a <span class="term">stable 3-sphere</span>.</p>
+  </div>
+
+  <h3>Why the formula holds</h3>
+  <p>The module $X$ is glued from three pieces, each induced from one block:</p>
+  $$0\to X_{12}\to X_1\oplus X_2\to X\to0,\qquad X_1=(V_1,0,V_1\otimes V_2),\ \ X_2=(0,V_2,V_1\otimes V_2),\ \ X_{12}=(0,0,V_1\otimes V_2).$$
+  <p>Maps out of an induced module are computed on its block. So applying $\Hom_T(-,X)$ gives a long exact sequence in which only $E_1$, $E_2$ and $E_1\otimes E_2$ appear:</p>
+  $$\cdots\to\Ext^n_T(X,X)\to E_1^n\oplus E_2^n\xrightarrow{\;(f,g)\,\mapsto\,f\otimes1-1\otimes g\;}(E_1\otimes E_2)^n\to\Ext^{n+1}_T(X,X)\to\cdots$$
+  <p>Topologists call the analogous sequence for a space glued from two pieces the Mayer–Vietoris sequence. For two circles, $E_i=\Q\oplus\Q\tau_i$, it is a three-line calculation.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Degree $n$</th><th>$E_1^n\oplus E_2^n$</th><th>$(E_1\otimes E_2)^n$</th><th>The map</th><th>What it gives</th></tr></thead>
+    <tbody>
+      <tr><td class="num">0</td><td>$\Q\oplus\Q$</td><td>$\Q$</td><td>$(s,t)\mapsto s-t$, onto</td><td>$\End(X)=\Q$</td></tr>
+      <tr><td class="num">1</td><td>$\Q\tau_1\oplus\Q\tau_2$</td><td>$\Q(\tau_1\otimes1)\oplus\Q(1\otimes\tau_2)$</td><td>bijective</td><td>$\Ext^1=\Ext^2=0$</td></tr>
+      <tr><td class="num">2</td><td>$0$</td><td>$\Q(\tau_1\otimes\tau_2)$</td><td>zero</td><td>$\Ext^3(X,X)=\Q\,c$</td></tr>
+    </tbody>
+  </table></div>
+  <p>In words: a deformation of $X$ deforms the middle piece $V_1\otimes V_2$. To stay glued to $V_1$ it may only move in the first direction. To stay glued to $V_2$ it may only move in the second. So it does not move at all. Each circle pins the other. The product $\tau_1\otimes\tau_2$ of the two tangent classes has nowhere to go, and it becomes the class $c$ in degree $3$.</p>
+
+  <h3>The smallest join: a cone</h3>
+  <p>To see a join with your own eyes, take the smallest inputs. Let $R_1=\Q[a]/(a^2)$ with its simple module, and let $(R_2,V_2)=(\Q,\Q)$, which plays the role of a one-point space. The join with a point is a cone.</p>
+</div>
+
+<figure class="col">
+  <div class="frame">
+  <svg class="fig" viewBox="0 0 640 230" role="img" aria-label="Quiver of the eight-dimensional cone algebra">
+    <defs><marker id="aq" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="x-body"/></marker></defs>
+    <circle cx="90" cy="60" r="6" class="x-space"/><text x="72" y="44" class="t-ink t-big">p</text>
+    <circle cx="90" cy="170" r="6" class="x-space"/><text x="72" y="196" class="t-ink t-big">c</text>
+    <circle cx="300" cy="115" r="6" class="x-space"/><text x="312" y="140" class="t-ink t-big">d</text>
+    <path d="M100 63 L290 111" class="ln" marker-end="url(#aq)"/><text x="186" y="74" class="t-ink">x</text>
+    <path d="M100 167 L290 119" class="ln" marker-end="url(#aq)"/><text x="186" y="164" class="t-ink">y</text>
+    <path d="M84 176 C46 212,46 142,82 164" class="ln" marker-end="url(#aq)"/><text x="30" y="176" class="t-ink">a</text>
+    <path d="M306 108 C350 78,350 152,308 122" class="ln" marker-end="url(#aq)"/><text x="346" y="120" class="t-ink">a′</text>
+    <text x="410" y="40" class="t-disp">blocks</text>
+    <text x="410" y="64" class="t-ink">c: R₁    p: R₂ = ℚ    d: R₁ ⊗ R₂</text>
+    <text x="410" y="100" class="t-disp">relations</text>
+    <text x="410" y="124" class="t-ink">a² = 0,  a′² = 0</text>
+    <text x="410" y="146" class="t-ink">a′y = ya,  a′x = 0</text>
+    <text x="410" y="182" class="t-disp">join module X</text>
+    <text x="410" y="206" class="t-ink">ℚ at p, c, d;  x = y = 1;  loops zero</text>
+  </svg>
+  </div>
+  <figcaption><b>A cone.</b> The join algebra has dimension $8$ and the join module has dimension $3$. The simple module of $\Q[a]/(a^2)$ has self-extensions in every degree, but $\bar E_2=0$ for the point, so the formula gives $\Ext^*(X,X)=\Q$: no self-extensions at all, although $X$ has infinite projective dimension.</figcaption>
+</figure>
+
+<div class="col">
+  <p>The cone shows the formula at work, and it also shows why the word <span class="term">stable</span> is needed. This $X$ is a point, but it is not a stable point: one finds $\Ext^n(X,T)\neq0$ for every $n\ge1$, so no syzygy of it satisfies the second condition of ARC. A self-orthogonal module of infinite projective dimension is cheap. A stable one is not. For a stable result the inputs must be stable, and the one-point pair $(\Q,\Q)$ is not.</p>
+
+  <div class="example">
+    <span class="tag">Running example</span>
+    <p>Join the stable circle $(K,V)$ of Chapter 1 with itself. The algebra $T=K*K$ has $2+2+4=8$ vertices and dimension $112$. The join module $X$ has dimension $8$. Exact computation of $\dim\Ext^n_T(X,X)$ for $n=1,\dots,6$ confirms the formula and shows what the twist is for:</p>
+    <div class="tbl"><table>
+      <thead><tr><th>Twists $(q_1,q_2)$</th><th>$\dim\Ext^n_T(X,X)$, $n=1,\dots,6$</th><th></th></tr></thead>
+      <tbody>
+        <tr><td>$(2,2)$</td><td class="num">$0,\ 0,\ 1,\ 0,\ 0,\ 0$</td><td>a stable 3-sphere</td></tr>
+        <tr><td>$(2,1)$</td><td class="num">$0,\ 0,\ 2,\ 2,\ 2,\ 2$</td><td>one factor returns</td></tr>
+        <tr><td>$(1,1)$</td><td class="num">$0,\ 0,\ 4,\ 8,\ 12,\ 16$</td><td>both return</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <p>We have not reduced the number of classes: one went in on each side and one is left. What has changed is that $X$ is now rigid, with $\Ext^1=\Ext^2=0$, and that the remaining class sits in degree $3$. The next chapter shows why degree $3$ is a much better place.</p>
+</div>
+</section>
+
+<!-- ============================ CH 4 ============================ -->
+<section class="part s-space" id="path">
+<div class="col">
+  <div class="kicker">Chapter 4</div>
+  <h2>The path space: killing the last class</h2>
+  <p>We have a module $X$ over an algebra $T$ with $\Ext^*_T(X,X)=\Q\oplus\Q c$, $c$ in degree $3$. We want an algebra over which the same module has $\Ext^*=\Q$. Topology again has a standard tool for this.</p>
+
+  <h3>What topologists do</h3>
+  <p>Let $Z$ be a space with a base point. Its <strong>path space</strong> $PZ$ is the space of all paths in $Z$ that start at the base point. Two facts:</p>
+  <ul>
+    <li>$PZ$ can be shrunk to a point: pull every path back along itself. So its cohomology is $\Q$ in degree $0$.</li>
+    <li>Sending a path to its end point is a map $PZ\to Z$. The paths that end at the base point are the loops, and they form the fibre $\Omega Z$, the <strong>loop space</strong>.</li>
+  </ul>
+  <p>So the trivial space $PZ$ is built from $Z$ and its loops. For $Z=S^3$ the cohomology of the loop space is a polynomial ring $\Q[u]$ with $u$ in degree $2$. The cohomology of $S^3$ is $\Q\oplus\Q c$. Sullivan's algebraic model of the path space puts the two together with one rule:</p>
+  $$\bigl(\ \Q[u]\otimes(\Q\oplus\Q c),\quad d(u)=c\ \bigr).$$
+  <p>By the Leibniz rule $d(u^m)=m\,c\,u^{m-1}$. Here is what that does.</p>
+</div>
+
+<figure class="wide">
+  <div class="widget" id="teleW">
+    <div class="controls" role="group" aria-label="Choose the differential">
+      <span>Rule:</span>
+      <button type="button" class="opt" data-m="graded" aria-pressed="true">$d(u)=0$: a product</button>
+      <button type="button" class="opt" data-m="deformed" aria-pressed="false">$d(u)=c$: the path space</button>
+    </div>
+    <div style="overflow-x:auto">
+    <svg class="fig" id="tele" data-mode="graded" viewBox="0 0 900 250" role="img" aria-label="Classes 1, u, u squared and c, cu and how they cancel">
+      <defs><marker id="ak" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="x-space"/></marker></defs>
+      <text x="20" y="228" class="t-mut">degree</text>
+      <g class="t-mut"><text x="100" y="228" text-anchor="middle">0</text><text x="264" y="228" text-anchor="middle">2</text><text x="346" y="228" text-anchor="middle">3</text><text x="428" y="228" text-anchor="middle">4</text><text x="510" y="228" text-anchor="middle">5</text><text x="592" y="228" text-anchor="middle">6</text><text x="674" y="228" text-anchor="middle">7</text><text x="756" y="228" text-anchor="middle">8</text><text x="838" y="228" text-anchor="middle">9</text></g>
+      <path d="M70 206 L870 206" class="ln-mut"/>
+      <g class="arrow">
+        <path d="M274 76 L338 150" class="ln c-space" marker-end="url(#ak)"/><text x="316" y="108" class="t-ink">×1</text>
+        <path d="M438 76 L502 150" class="ln c-space" marker-end="url(#ak)"/><text x="480" y="108" class="t-ink">×2</text>
+        <path d="M602 76 L666 150" class="ln c-space" marker-end="url(#ak)"/><text x="644" y="108" class="t-ink">×3</text>
+        <path d="M766 76 L830 150" class="ln c-space" marker-end="url(#ak)"/><text x="808" y="108" class="t-ink">×4</text>
+      </g>
+      <g class="cls"><circle cx="100" cy="58" r="19" class="b-space ln c-space"/><text x="100" y="63" text-anchor="middle" class="t-ink t-big">1</text></g>
+      <g class="cls die"><circle cx="264" cy="58" r="19" class="f-sunk ln"/><text x="264" y="63" text-anchor="middle" class="t-ink t-big">u</text></g>
+      <g class="cls die"><circle cx="428" cy="58" r="19" class="f-sunk ln"/><text x="428" y="63" text-anchor="middle" class="t-ink t-big">u²</text></g>
+      <g class="cls die"><circle cx="592" cy="58" r="19" class="f-sunk ln"/><text x="592" y="63" text-anchor="middle" class="t-ink t-big">u³</text></g>
+      <g class="cls die"><circle cx="756" cy="58" r="19" class="f-sunk ln"/><text x="756" y="63" text-anchor="middle" class="t-ink t-big">u⁴</text></g>
+      <g class="cls die"><circle cx="346" cy="168" r="19" class="f-sunk ln"/><text x="346" y="173" text-anchor="middle" class="t-ink t-big">c</text></g>
+      <g class="cls die"><circle cx="510" cy="168" r="19" class="f-sunk ln"/><text x="510" y="173" text-anchor="middle" class="t-ink t-big">cu</text></g>
+      <g class="cls die"><circle cx="674" cy="168" r="19" class="f-sunk ln"/><text x="674" y="173" text-anchor="middle" class="t-ink t-big">cu²</text></g>
+      <g class="cls die"><circle cx="838" cy="168" r="19" class="f-sunk ln"/><text x="838" y="173" text-anchor="middle" class="t-ink t-big">cu³</text></g>
+    </svg>
+    </div>
+    <div class="note" id="teleNote"></div>
+  </div>
+  <figcaption><b>The path space of a 3-sphere, as algebra.</b> The top row is the loop space $\Q[u]$, the bottom row is the same multiplied by the class $c$ of the sphere. With $d(u)=c$ every class except $1$ is cancelled by a neighbour, because the integers $1,2,3,\dots$ are invertible in $\Q$.</figcaption>
+</figure>
+
+<div class="col">
+  <p>One class $c$ is cancelled at the cost of introducing infinitely many new ones, which then cancel each other. To do this with modules we need two things: a source for the variable $u$, and a reason for the rule $d(u)=c$.</p>
+
+  <h3>Ingredient 1: a new vertex gives $u$</h3>
+  <p>Take the quiver with two vertices, one arrow in each direction, and both composites zero. Its simple modules satisfy $\Omega^2S=S$, and $\Ext^*(S,S)=\Q[u]$ with $u$ in degree $2$. So a polynomial variable of degree $2$ is what one gets from a single extra vertex with a path out and back. This toy algebra is the case $T=\Q$ of the construction below.</p>
+
+  <h3>Ingredient 2: the class must belong to the algebra</h3>
+  <p>The rule $d(u)=c$ has to be built into the multiplication of the new algebra. The new algebra does not know about the particular module $X$. So $c$ must be the value at $X$ of something defined for the algebra $T$ itself. Such things exist.</p>
+  <p>The <strong>Hochschild cohomology</strong> $\HH^n(T)$ is $\Ext^n$ of $T$ with itself as a $T$-$T$-bimodule. A class $\eta\in\HH^n(T)$ is an exact sequence of bimodules from $T$ to $T$ of length $n$. Tensoring it with a module $Y$ gives an exact sequence of modules from $Y$ to $Y$, that is, a class</p>
+  $$\eta_Y\in\Ext^n_T(Y,Y)\qquad\text{for every module }Y\text{ at once}.$$
+  <p>In degree $0$ these are the central elements of $T$ acting on every module. In degree $1$ they are the derivations $\delta\colon T\to T$: the class $\delta_Y$ is the extension $Y\oplus Y$ on which $r\in T$ acts by $r\cdot(v,w)=(rv+\delta(r)w,\ rw)$.</p>
+  <div class="claim">
+    <span class="tag">Path space algebra · any algebra $T$, any class $\eta\in\HH^3(T)$</span>
+    <p>There is an algebra $L=L(T,\eta)$ with one more simple module than $T$, of dimension $(\dim T+1)^2$, such that $T$ is the quotient of $L$ by the new vertex, and for every $T$-module $X$, regarded as an $L$-module:</p>
+    <ul>
+      <li>$\Ext^*_L(X,X)$ is computed from $\Ext^*_T(X,X)\otimes\Q[u]$, with $u$ in degree $2$ and $d(u)=\eta_X$;</li>
+      <li>if $X$ is <span class="term">stable</span> over $T$, it is stable over $L$.</li>
+    </ul>
+    <p>In particular, if $X$ is a <span class="term">stable 3-sphere</span> over $T$ and its class is $c=\eta_X$, then $X$ is a <span class="term">stable point</span> over $L$.</p>
+  </div>
+  <details class="why">
+    <summary><span class="lab">How</span><span>The algebra $L$, and where degree $3$ comes from</span></summary>
+    <div class="in">
+      <p>A class in $\HH^3(T)$ can be traded for a square-zero extension. Let $J=\End_\Q(T)/T$, where $T$ sits inside $\End_\Q(T)$ as left multiplications. There is a natural isomorphism $\HH^3(T)\cong\HH^2(T,J)$, and classes in $\HH^2(T,J)$ are algebras $T'$ with an ideal $J$ of square zero and $T'/J=T$. Let $T'$ be the one that corresponds to $\eta$, and put</p>
+      $$L=\begin{pmatrix}T'&T\\DT&\Q\end{pmatrix},$$
+      <p>where the product $T\otimes DT=\End_\Q(T)\to J\subset T'$ is the projection and the product $DT\otimes T\to\Q$ is zero. For $T=\Q$ this is the toy algebra above.</p>
+      <p>Let $q$ be the new vertex and $e=1-q$. There is an exact sequence of left $L$-modules $0\to T\to Lq\otimes DT\to Le\to T\to0$ with projective middle terms, so $\Omega^2_LT=T$: that is the variable $u$. For a $T$-module $Y$ the complex $\RHom_L(T,Y)$ is then a tower of copies of $Y$ in degrees $0,2,4,\dots$, and $\Ext^*_L(X,Y)$ is $\Ext^*_T$ from $X$ into this tower. Two neighbouring layers are glued by a map $Y[-2]\to Y[1]$, an element of $\Ext^3_T(Y,Y)$. This is why the construction speaks to classes of degree $3$. Without $\eta$ the tower splits. With $\eta$, the glue between layers $m-1$ and $m$ is $m\cdot\eta_Y$.</p>
+    </div>
+  </details>
+  <p>The algebra $L$ is the algebraic path space: $T$ plays the role of the base $S^3$, the new vertex produces the loops, and $\eta$ twists them together.</p>
+
+  <h3>Where the class of a join comes from</h3>
+  <p>The path space algebra works for every $T$ and every $\eta$. To apply it to a join of two circles we need to know that the class $c$ of Chapter 3 is of the form $\eta_X$. This is the one extra condition on the input.</p>
+  <div class="claim">
+    <span class="tag">The class of a join</span>
+    <p>Let $(R_1,V_1)$ and $(R_2,V_2)$ be circles with tangent classes $\tau_1,\tau_2$. Suppose $\tau_1$ comes from a derivation: $\tau_1=\delta_{V_1}$ for a derivation $\delta$ of $R_1$. Then the class $c$ of the join $X=V_1*V_2$ is $\eta_X$ for a class $\eta\in\HH^3(R_1*R_2)$.</p>
+  </div>
+  <p>A derivation is an infinitesimal automorphism. So the condition says that the family in which $V_1$ moves is a family of twists of one module by a one-parameter group of automorphisms of the algebra. Putting the three chapters together:</p>
+  <div class="claim">
+    <span class="tag">The construction · for any input of this kind</span>
+    <p>Let $(R_1,V_1)$ and $(R_2,V_2)$ be <span class="term">stable circles</span> over $\Q$-algebras, and suppose the tangent class of $V_1$ comes from a derivation of $R_1$. Then:</p>
+    <ol>
+      <li>the join $X=V_1*V_2$ is a <span class="term">stable 3-sphere</span> over $T=R_1*R_2$;</li>
+      <li>its class is $\eta_X$ for some $\eta\in\HH^3(T)$;</li>
+      <li>$X$ is a <span class="term">stable point</span> over $L=L(T,\eta)$, and a syzygy of $X$ is a counterexample to the Auslander–Reiten conjecture.</li>
+    </ol>
+  </div>
+
+  <div class="example">
+    <span class="tag">Running example</span>
+    <p>For $V=V(\lambda)$ over $K$, the tangent class "move $\lambda$" comes from the derivation $\delta(y)=y$, $\delta(x)=\delta(a)=0$. It is the infinitesimal version of rescaling $y$, and rescaling $y$ is what moves $\lambda$. So the construction applies to $(K,V)$ joined with itself:</p>
+    <div class="tbl"><table>
+      <thead><tr><th>Step</th><th>Algebra</th><th>Simple modules</th><th>Dimension</th><th>The module</th></tr></thead>
+      <tbody>
+        <tr><td>twist</td><td>$K$</td><td class="num">2</td><td class="num">8</td><td>$V$, dimension $2$, a stable circle</td></tr>
+        <tr><td>join</td><td>$T=K*K$</td><td class="num">8</td><td class="num">112</td><td>$X$, dimension $8$, a stable 3-sphere</td></tr>
+        <tr><td>path space</td><td>$L$</td><td class="num">9</td><td class="num">$113^2=12{,}769$</td><td>$X$, a stable point</td></tr>
+      </tbody>
+    </table></div>
+    <p>One has $\Ext^i_L(X,L)=0$ for $i>3$, so $\Omega^3X$ is a counterexample to ARC. Every step can be checked by hand.</p>
+    <p>The algebra can be made much smaller by redoing the same three steps economically. One version has six simple modules and dimension $192$. All its relations are quadratic except a single one, of the shape "a path of length $2$ equals a path of length $4$". That one relation is the rule $d(u)=c$. If the quartic term is deleted, $\dim\Ext^n(X,X)$ for $n=1,\dots,6$ changes from $0,0,0,0,0,0$ to $0,1,1,1,1,1$.</p>
+  </div>
+
+  <h3>What was special about the Kronecker example?</h3>
+  <p>Only that it supplies a stable circle whose tangent class comes from a derivation. Nothing else about $K$ entered. The four properties used are:</p>
+  <ol>
+    <li>$\Ext^*(V,V)$ is $\Q$ in degrees $0$ and $1$;</li>
+    <li>$\Ext^i(V,R)=0$ for large $i$;</li>
+    <li>the finite part of $V$ is zero;</li>
+    <li>the class in degree $1$ comes from a derivation of $R$.</li>
+  </ol>
+  <p>Properties 1 to 3 say "stable circle". An ordinary circle, such as a Kronecker point over $B$, has properties 1, 2 and 4 but not 3, and Chapter 5 shows what the same construction gives in that case. There are other stable circles with all four properties. For example, the algebra $\Q[a]/(a^2)$ hidden in $K$ can be replaced by any connected graded self-injective algebra other than $\Q$, twisted by the automorphism that multiplies degree $d$ by $2^d$. Any two of them can be joined.</p>
+
+  <h3>Why go through degree 3?</h3>
+  <p>One might try to kill the class $\tau$ of a single circle directly. The same recipe would need a variable $u$ with $d(u)=\tau$, so $u$ would have degree $0$. A variable of degree $0$ is an honest polynomial variable in the algebra, and the result is infinite-dimensional. The join is the device that moves the class from degree $1$ to degree $3$, where the variable has degree $2$ and can be produced by one extra vertex.</p>
+  <p>The cancellation $d(u^m)=m\,c\,u^{m-1}$ needs every positive integer to be invertible. This is where characteristic zero is used. Over a field of characteristic $p$ the classes $u^p$ and $c\,u^{p-1}$ survive, and the construction does not give a point.</p>
+</div>
+</section>
+
+<!-- ============================ CH 5 ============================ -->
+<section class="part s-chars" id="many">
+<div class="col">
+  <div class="kicker">Chapter 5</div>
+  <h2>The same machine on ordinary circles: too many bricks</h2>
+  <p>Go back to the Kronecker algebra $B$ itself, with no loop and no twist. Its points $V(\lambda)$ are infinitely many bricks with no maps and no extensions between different ones, on an algebra with two simple modules. If they had no self-extensions, their direct sums would be self-orthogonal modules with as many summands as we like, and the Boundedness conjecture would fail at once. The only obstacle is that each point is an <span class="term">ordinary circle</span>: it has its own class in $\Ext^1$.</p>
+  <p>Chapters 3 and 4 are a machine for removing the class of a circle. So run it on ordinary circles, for many of them at the same time.</p>
+
+  <h3>One algebra for many joins</h3>
+  <p>The join algebra $R_1*R_2$ of Chapter 3 depends on the two modules, so it handles one pair of points. To treat many points together we use a symmetric version of the join of the Kronecker algebra with itself, in which the $n$-th roots of unity are built in.</p>
+</div>
+
+<figure class="wide">
+  <div class="frame">
+  <svg class="fig" viewBox="0 0 900 230" role="img" aria-label="Two Kronecker algebras bridged by n arrows">
+    <defs><marker id="ac" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="x-body"/></marker></defs>
+    <rect x="70" y="50" width="250" height="100" rx="10" class="b-chars"/>
+    <rect x="580" y="50" width="250" height="100" rx="10" class="b-chars"/>
+    <text x="195" y="40" text-anchor="middle" class="t-mut">a Kronecker algebra</text>
+    <text x="705" y="40" text-anchor="middle" class="t-mut">a Kronecker algebra</text>
+    <circle cx="110" cy="100" r="6" class="x-chars"/><text x="104" y="132" class="t-ink t-big">3</text>
+    <circle cx="280" cy="100" r="6" class="x-chars"/><text x="274" y="132" class="t-ink t-big">2</text>
+    <circle cx="620" cy="100" r="6" class="x-chars"/><text x="614" y="132" class="t-ink t-big">1</text>
+    <circle cx="790" cy="100" r="6" class="x-chars"/><text x="784" y="132" class="t-ink t-big">0</text>
+    <path d="M120 94 L270 94" class="ln" marker-end="url(#ac)"/><path d="M120 106 L270 106" class="ln" marker-end="url(#ac)"/>
+    <text x="195" y="82" text-anchor="middle" class="t-ink">α, β</text>
+    <path d="M290 86 L610 86" class="ln" marker-end="url(#ac)"/><path d="M290 100 L610 100" class="ln" marker-end="url(#ac)"/><path d="M290 114 L610 114" class="ln" marker-end="url(#ac)"/>
+    <text x="450" y="72" text-anchor="middle" class="t-ink">n arrows γ</text>
+    <path d="M630 94 L780 94" class="ln" marker-end="url(#ac)"/><path d="M630 106 L780 106" class="ln" marker-end="url(#ac)"/>
+    <text x="705" y="82" text-anchor="middle" class="t-ink">α′, β′</text>
+    <text x="70" y="192" class="t-ink">the module M(U): the vector space U at every vertex</text>
+    <text x="70" y="214" class="t-ink">α, α′ act by 1;  β, β′ act by x⁻¹;  the t-th arrow γ acts by xᵗ</text>
+  </svg>
+  </div>
+  <figcaption><b>The algebra $B_n$.</b> Two Kronecker algebras bridged by arrows $\gamma_0,\dots,\gamma_{n-1}$, with relations $\beta'\gamma_{t+1}=\alpha'\gamma_t$ and $\gamma_{t+1}\beta=\gamma_t\alpha$ (indices modulo $n$). It has dimension $4n+8$ and global dimension $3$. Here $U$ is a vector space with an automorphism $x$ such that $x^n=1$.</figcaption>
+</figure>
+
+<div class="col">
+  <p>A vector space $U$ with an automorphism $x$ of order dividing $n$ is the same as a representation of the cyclic group $\Z/n$. On each of the two Kronecker pieces, $M(U)$ is the Kronecker module $U\rightrightarrows U$ with maps $1$ and $x^{-1}$. If $U$ is simple, this is a single Kronecker point: over $\Q$ the simple representations are the cyclotomic fields $U=\Q(\zeta_d)$ for the divisors $d$ of $n$, with $x$ acting as multiplication by $\zeta_d$, and the Kronecker point is the one given by the cyclotomic polynomial. So $M(U)$ is this point on the left, the same point on the right, and the bridge glues them. It is a join of an ordinary circle with itself.</p>
+  <p>The join formula of Chapter 3 has an exact analogue here:</p>
+  $$\Ext^m_{B_n}\bigl(M(U),M(W)\bigr)=\begin{cases}\Hom_{\Z/n}(U,W)&m=0\text{ or }3,\\0&\text{otherwise.}\end{cases}$$
+  <p>Two things can be read off. For simple $U$, the module $M(U)$ is an <span class="term">ordinary 3-sphere</span>: a brick with one more class, in degree $3$, and of projective dimension $3$. And for non-isomorphic simple $U$ and $W$ there are no maps and no extensions between $M(U)$ and $M(W)$ in any degree.</p>
+  <p>Moreover the degree-$3$ classes of all the $M(U)$ come from a single Hochschild class $\eta\in\HH^3(B_n)$. As in Chapter 4, the class of the join belongs to the algebra.</p>
+
+  <details class="why">
+    <summary><span class="lab">For topologists</span><span>This is a lens space</span></summary>
+    <div class="in">
+      <p>Take two $n$-gons. Their join is a 3-sphere, cut into cells. Rotating both polygons by one step is a free action of $\Z/n$, and the quotient is a lens space. Up to rotation there are four kinds of cells, which are the four vertices of $B_n$. The modules $M(U)$ are the local systems on the lens space, the formula above is its cohomology with twisted coefficients, and $\eta$ is its orientation class. None of this is needed to follow the algebra.</p>
+    </div>
+  </details>
+
+  <h3>Applying the path space</h3>
+  <p>Now kill $\eta$ as in Chapter 4. Because this particular class has a very simple shape, a small relative of the path space algebra is enough. It is built from $\eta$ by the same idea, and it doubles the four vertices instead of adding one:</p>
+  $$C_n=\begin{pmatrix}B_n'&I\\B_n&B_n\end{pmatrix},\qquad\dim C_n=16n+34,$$
+  <p>where $B_n'$ and $I$ are extensions of $B_n$ by a one-dimensional bimodule, and the two extensions together make up the class $\eta$. The algebra $C_n$ has eight simple modules, for every $n$.</p>
+  <div class="claim">
+    <span class="tag">More bricks than simple modules</span>
+    <p>Over $C_n$,</p>
+    $$\Hom\bigl(M(U),M(W)\bigr)=\Hom_{\Z/n}(U,W),\qquad\Ext^{m}\bigl(M(U),M(W)\bigr)=0\ \text{ for all }m\ge1 .$$
+    <p>So the modules $M(\Q(\zeta_d))$, one for each divisor $d$ of $n$, are pairwise orthogonal bricks without self-extensions. Their direct sum is a self-orthogonal module with as many indecomposable summands as $n$ has divisors, over an algebra with eight simple modules.</p>
+  </div>
+</div>
+
+<figure class="wide">
+  <div class="widget" id="lensW">
+    <div class="controls">
+      <label for="lensN">$n$ =</label>
+      <input type="range" id="lensN" min="2" max="72" value="36" step="1">
+      <span id="lensNval" class="mono">36</span>
+    </div>
+    <div class="stairs" id="lensDivs"></div>
+    <div class="note" id="lensNote"></div>
+  </div>
+  <figcaption><b>Count the divisors.</b> Each box is a divisor $d$ of $n$, that is, one brick $M(\Q(\zeta_d))$, of dimension $4\varphi(d)$. The ninth box and later ones are marked: there are only eight simple modules.</figcaption>
+</figure>
+
+<div class="col">
+  <p>At $n=36$ there are nine divisors, so the Boundedness conjecture fails for the algebra $C_{36}$, of dimension $610$. Since the number of divisors is unbounded, there is no bound at all in terms of the number of simple modules.</p>
+  <details class="why">
+    <summary><span class="lab">Why</span><span>These bricks must have infinite projective dimension</span></summary>
+    <div class="in">
+      <p>All the bricks have proportional classes in the Grothendieck group: the class of $M(\Q(\zeta_d))$ is $\varphi(d)$ times a fixed vector. Suppose a brick $X$ had finite projective dimension. Then the Euler form $\langle X,-\rangle$ would be defined on $K_0$, and for another brick $Y$ with $[Y]=r[X]$ we would get</p>
+      $$0=\dim\Hom(X,Y)=\langle X,Y\rangle=r\,\langle X,X\rangle=r\,\dim\End(X)\neq0 .$$
+      <p>In general, pairwise orthogonal bricks without extensions and of finite projective dimension have independent classes in $K_0$, so there are at most $n(A)$ of them. Orthogonal families that are too large always have infinite projective dimension.</p>
+    </div>
+  </details>
+
+  <h3>Ordinary against stable</h3>
+  <p>The bricks of this chapter are self-orthogonal and have infinite projective dimension. Why are they not counterexamples to the Auslander–Reiten conjecture as well? The two halves of this article used the same two operations. The difference is in the input.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Input</th><th>After join and path space: $\Ext^*$</th><th>After join and path space: $\sExt^*$</th><th>What breaks</th></tr></thead>
+    <tbody>
+      <tr><td><span class="term">ordinary circles</span><br>finite projective dimension</td><td>$\Q$ in degree $0$</td><td>$\Q$ in degrees $0$ and $1$</td><td>Boundedness. Every syzygy still has a class in $\Ext^1$ or in $\Ext(-,A)$, so these are not counterexamples to ARC.</td></tr>
+      <tr><td><span class="term">stable circles</span><br>finite part zero</td><td>$\Q$ in degree $0$</td><td>$\Q$ in degree $0$</td><td>ARC.</td></tr>
+    </tbody>
+  </table></div>
+  <p>The extra stable class in the first row can be seen in the path space picture. Ordinary $\Ext$ is computed with polynomials in $u$, and there $c\,u^{m-1}$ is always cancelled, by $u^m/m$. For a module of finite projective dimension over the base, stable Ext over the path space algebra is computed by the same rule with <em>Laurent</em> polynomials, because the resolution that produces $u$ is periodic and can be continued in both directions. Now the class $c\,u^{-1}$ appears, and nothing cancels it: it would have to be the derivative of $\log u$. It has degree $3-2=1$.</p>
+  <div class="oneline">An ordinary circle gives a module with too many orthogonal companions. A stable circle gives a module that never meets itself. The second is much harder to find, and Chapter 1 is where it came from.</div>
+  <p>The bricks of this chapter live over algebras of infinite global dimension. Self-orthogonal modules with too many summands also exist over algebras of finite global dimension. They need a different way of cancelling the class of a circle and are not part of this article.</p>
+</div>
+</section>
+
+<!-- ============================ CH 6 ============================ -->
+<section class="part s-topo" id="after">
+<div class="col">
+  <div class="kicker">Chapter 6</div>
+  <h2>After the first point</h2>
+  <p>This chapter does not construct anything new from scratch. It assumes that one <span class="term">stable point</span> exists, which Chapter 4 provides, and asks what follows. The answer is that a single stable point makes the stable categories of finite-dimensional algebras as rich as one could wish.</p>
+  <p>There is also a change in the role of topology. Up to now modules <em>imitated</em> spaces: a "circle" was a module with the $\Ext$ groups of a circle, and no actual circle was involved. In the second half of this chapter actual spaces appear.</p>
+
+  <h3>A stable point is a universal coefficient</h3>
+  <p>Let $X$ be a stable point over an algebra $L$, and let $R$ be any algebra. Tensoring with $X$ sends an $R$-module $Y$ to the module $X\otimes Y$ over $L\otimes R$.</p>
+  <div class="claim">
+    <span class="tag">Everything embeds</span>
+    <p>The functor $Y\mapsto X\otimes Y$ is a fully faithful embedding of the whole derived category $\Db(\mod R)$ into the singularity category $\Dsg(L\otimes R)$. In particular</p>
+    $$\sExt^n_{L\otimes R}(X\otimes Y,X\otimes Z)=\Ext^n_R(Y,Z)\qquad\text{for all }n\in\Z .$$
+  </div>
+  <details class="why">
+    <summary><span class="lab">Why</span><span>The Künneth formula, twice</span></summary>
+    <div class="in">
+      <p>For ordinary $\Ext$ the Künneth formula gives $\RHom(X\otimes Y,X\otimes Z)=\RHom_L(X,X)\otimes\RHom_R(Y,Z)=\RHom_R(Y,Z)$, because $X$ is a point. The finite part of the pair $(X\otimes Y,X\otimes Z)$ is the tensor product of the finite parts of $(X,X)$ and of $(Y,Z)$, and the first factor is zero because $X$ is stable. So stable Ext equals ordinary Ext.</p>
+    </div>
+  </details>
+  <p>Two consequences.</p>
+  <ul>
+    <li><strong>Counterexamples are as common as self-orthogonal modules.</strong> Let $Y$ be a non-zero self-orthogonal module over an algebra $R$ of finite global dimension, for instance a tilting module or an exceptional module. Then $X\otimes Y$ has no stable self-extensions in positive degrees and is not zero in $\Dsg$, so a syzygy of it is a counterexample to ARC over $L\otimes R$.</li>
+    <li><strong>Derived categories sit inside singularity categories.</strong> For example the whole derived category of the Kronecker algebra $B$, with its preprojective modules and all its tubes, is a full subcategory of $\Dsg(L\otimes B)$.</li>
+  </ul>
+
+  <h3>Loop spaces</h3>
+  <p>A stable point has stable Ext equal to $\Q$ in degree $0$. What else can the stable Ext algebra of a counterexample be? ARC only looks at positive degrees, so there is room in the negative ones. That room can be filled by any loop space.</p>
+  <p>Recall from Chapter 4 that the loop space $\Omega Z$ is the space of closed paths at the base point of a space $Z$. Two loops can be run one after the other, and this makes the homology $H_*(\Omega Z;\Q)$ a graded algebra. A <em>finite cell complex</em> is a space built from finitely many cells: points, intervals, disks, balls and so on. It is <em>simply connected</em> if every loop in it can be contracted. Spheres of dimension at least $2$ and complex projective spaces are examples.</p>
+  <div class="claim">
+    <span class="tag">Every loop space is a stable Ext algebra</span>
+    <p>For every simply connected finite cell complex $Z$ there is an algebra $\Gamma_Z$ and a module $M_Z$ of dimension $3$ with $\End(M_Z)=\Q$ and $\Ext^n(M_Z,M_Z)=\Ext^n(M_Z,\Gamma_Z)=0$ for all $n>0$, of infinite projective dimension, such that</p>
+    $$\sExt^{-n}(M_Z,M_Z)\;=\;H_n(\Omega Z;\Q)\qquad(n\ge0),$$
+    <p>and composition of stable self-maps is concatenation of loops.</p>
+  </div>
+  <p>So each $M_Z$ is itself a counterexample to ARC. For $Z$ a point one gets a stable point. For the sphere $S^m$ one gets a polynomial ring on one class of degree $-(m-1)$. In general each cell of dimension $j$ contributes a generator in degree $1-j$, and the way the cell is attached decides the relations. Two spaces with the same cells can therefore give different answers:</p>
+  <div class="tbl"><table>
+    <thead><tr><th></th><th>Complex projective plane</th><th>A 2-sphere and a 4-sphere touching at a point</th></tr></thead>
+    <tbody>
+      <tr><td>Cells</td><td>dimensions $0,2,4$</td><td>dimensions $0,2,4$</td></tr>
+      <tr><td>Generators of stable Ext</td><td>$a$ in degree $-1$, $b$ in degree $-3$</td><td>$a$ in degree $-1$, $b$ in degree $-3$</td></tr>
+      <tr><td>$\dim M$, $\End(M)$, $\Hom(M,\Gamma)$</td><td>$3$, $\Q$, $\Q^4$</td><td>$3$, $\Q$, $\Q^4$</td></tr>
+      <tr><td>The product $a\cdot a$</td><td>zero</td><td>not zero</td></tr>
+    </tbody>
+  </table></div>
+  <p>The two modules agree in every dimension count and differ by one Yoneda product in the stable category. More is true: the stable endomorphisms of $M_Z$, taken with their full derived structure, determine the space $Z$ up to rational homotopy equivalence. The construction takes a stable point as input and attaches the cells of $Z$ to it one by one.</p>
+  <p>Compare this with Chapter 4. There the loop space of the 3-sphere was a tool: its polynomial ring $\Q[u]$ was introduced in positive degree in order to be cancelled. Here loop spaces are the result, and they sit in negative degrees, where the conjecture does not look.</p>
+</div>
+</section>
+
+<!-- ============================ SUMMARY ============================ -->
+<section class="part s-lens" id="summary">
+<div class="col">
+  <div class="kicker">In short</div>
+  <h2>What to remember</h2>
+  <ol>
+    <li><strong>The obstacle.</strong> A resolution that never returns must walk along a family, and a module in a family has a class in $\Ext^1$. The smallest such module is a circle: $\Q$ in degrees $0$ and $1$.</li>
+    <li><strong>Stable against ordinary.</strong> For ARC only stable Ext counts. A circle can be ordinary (finite projective dimension, invisible in the stable category) or stable (ordinary and stable Ext agree in every degree). Stable circles exist: twist the Kronecker algebra by a number that is not a root of unity.</li>
+    <li><strong>Join.</strong> Gluing two modules along their tensor product multiplies their classes and raises the degree by one. Two circles give a 3-sphere, and its class belongs to the algebra as a Hochschild class.</li>
+    <li><strong>Path space.</strong> A Hochschild class of degree $3$ can be killed by one new vertex, which adds a polynomial variable $u$ of degree $2$ with $d(u)=c$. Over $\Q$ everything cancels.</li>
+    <li><strong>Two outputs.</strong> From stable circles the result is a stable point, and a syzygy of it contradicts the Auslander–Reiten conjecture. From ordinary circles the result is a family of orthogonal bricks without self-extensions, larger than the number of simple modules, which contradicts the Boundedness conjecture.</li>
+  </ol>
+</div>
+</section>
+
+<footer class="col">
+  <p>Written for graduate students in the representation theory of finite-dimensional algebras. Every algebra here is finite-dimensional over $\Q$.</p>
+</footer>
+</div>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var btn = document.getElementById('themeBtn');
+  function current() {
+    var t = root.getAttribute('data-theme');
+    if (t) return t;
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  function label() { btn.textContent = current() === 'dark' ? 'Light' : 'Dark'; }
+  btn.addEventListener('click', function () {
+    var next = current() === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('article-theme', next); } catch (e) {}
+    label();
+  });
+  label();
+
+  function press(group, on) {
+    Array.prototype.forEach.call(group, function (b) { b.setAttribute('aria-pressed', b === on ? 'true' : 'false'); });
+  }
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+
+  /* ---------- Chapter 2: three rows ---------- */
+  var FOS = {
+    ord:    { fin: [0,1], all: [0,1], inf: [],
+              note: 'An ordinary circle. The module has projective dimension 1, so every self-extension lies in the finite part. Stable Ext is zero: the stable category does not see this module at all.' },
+    dual:   { fin: [-4,-3,-2,-1,0], all: [0,1,2,3,4], inf: [-4,-3,-2,-1,0,1,2,3,4],
+              note: 'The simple module over the dual numbers. Ext in every degree n ≥ 0, a finite part in every degree ≤ 0, and stable Ext in every degree. This is the usual picture over a self-injective algebra, and it is as far from a counterexample as possible.' },
+    circle: { fin: [], all: [0,1], inf: [0,1],
+              note: 'A stable circle. The finite part is zero, so stable Ext is exactly Ext: the identity and the tangent class in degree 1. One class too many for ARC.' },
+    s3:     { fin: [], all: [0,3], inf: [0,3],
+              note: 'A stable 3-sphere, the result of Chapter 3. Still one class too many, but now in degree 3.' },
+    pt:     { fin: [], all: [0], inf: [0],
+              note: 'A stable point, the result of Chapter 4. Only the identity is left. A syzygy of this module is a counterexample to ARC.' }
+  };
+  var fosGrid = document.getElementById('fosGrid'), fosNote = document.getElementById('fosNote');
+  var fosBtns = document.querySelectorAll('#fosW button.opt');
+  function drawFos(k) {
+    var d = FOS[k], rows = [['finite part', d.fin], ['Ext', d.all], ['stable Ext', d.inf]];
+    fosGrid.textContent = '';
+    fosGrid.appendChild(el('div', 'hd', 'degree'));
+    for (var n = -4; n <= 4; n++) fosGrid.appendChild(el('div', 'hd', n < 0 ? '−' + (-n) : String(n)));
+    rows.forEach(function (r) {
+      fosGrid.appendChild(el('div', 'rowlab', r[0]));
+      for (var n = -4; n <= 4; n++) {
+        var on = r[1].indexOf(n) >= 0;
+        fosGrid.appendChild(el('div', 'cell ' + (on ? 'on' : 'zero'), on ? 'ℚ' : ''));
+      }
+    });
+    fosNote.textContent = d.note;
+  }
+  Array.prototype.forEach.call(fosBtns, function (b) {
+    b.addEventListener('click', function () { press(fosBtns, b); drawFos(b.getAttribute('data-k')); });
+  });
+  drawFos('ord');
+
+  /* ---------- Chapter 1: drift ---------- */
+  var DR = {
+    '1':  { pts: ['1','1','1','1','1','1','1'], back: [1,2,3,4,5,6], bars: [1,2,2,2,2,2,2],
+            note: 'q = 1: the walk stays where it is, so it returns at every step. Each return adds a class in two consecutive degrees, and the self-extensions never stop.' },
+    '-1': { pts: ['1','−1','1','−1','1','−1','1'], back: [2,4,6], bars: [1,1,1,1,1,1,1],
+            note: 'q = −1: the walk returns every second step. One class in every degree.' },
+    '2':  { pts: ['1','2','4','8','16','32','64'], back: [], bars: [1,1,0,0,0,0,0],
+            note: 'q = 2: the walk never returns. Only the identity and the tangent class in degree 1 are left.' }
+  };
+  var stairs = document.getElementById('driftStairs'), bars = document.getElementById('driftBars'), dnote = document.getElementById('driftNote');
+  var dBtns = document.querySelectorAll('#driftW button.opt');
+  function drawDrift(q) {
+    var d = DR[q];
+    stairs.textContent = ''; bars.textContent = '';
+    d.pts.forEach(function (pt, j) {
+      var s = el('div', 'st' + (d.back.indexOf(j) >= 0 ? ' back' : ''));
+      s.appendChild(el('small', '', j === 0 ? 'start' : 'step ' + j));
+      s.appendChild(document.createTextNode('V(' + pt + ')'));
+      stairs.appendChild(s);
+    });
+    d.bars.forEach(function (v, n) {
+      var b = el('div', 'b'), i = el('i');
+      i.style.height = (v * 22) + 'px';
+      b.appendChild(i);
+      b.appendChild(document.createTextNode('n=' + n + ': ' + v));
+      bars.appendChild(b);
+    });
+    dnote.textContent = d.note;
+  }
+  Array.prototype.forEach.call(dBtns, function (b) {
+    b.addEventListener('click', function () { press(dBtns, b); drawDrift(b.getAttribute('data-q')); });
+  });
+  drawDrift('2');
+
+  /* ---------- Chapter 4: path space ---------- */
+  var tele = document.getElementById('tele'), tnote = document.getElementById('teleNote');
+  var tBtns = document.querySelectorAll('#teleW button.opt');
+  var TN = {
+    graded: 'With d(u) = 0 nothing cancels. All the classes 1, u, u², … and c, cu, cu², … survive. This is the cohomology of the product of the sphere with its loop space.',
+    deformed: 'With d(u) = c, the class uᵐ is sent to m·c·uᵐ⁻¹. Over ℚ every m ≥ 1 is invertible, so the classes cancel in pairs and only 1 is left: the cohomology of a point.'
+  };
+  function setTele(m) { tele.setAttribute('data-mode', m); tnote.textContent = TN[m]; }
+  Array.prototype.forEach.call(tBtns, function (b) {
+    b.addEventListener('click', function () { press(tBtns, b); setTele(b.getAttribute('data-m')); });
+  });
+  setTele('graded');
+
+  /* ---------- Chapter 5: divisors ---------- */
+  var lensN = document.getElementById('lensN'), lensVal = document.getElementById('lensNval');
+  var lensDivs = document.getElementById('lensDivs'), lensNote = document.getElementById('lensNote');
+  function phi(d) { var r = d, m = d; for (var p = 2; p * p <= m; p++) { if (m % p === 0) { while (m % p === 0) m /= p; r -= r / p; } } if (m > 1) r -= r / m; return r; }
+  function drawLens() {
+    var n = +lensN.value, count = 0;
+    lensVal.textContent = n;
+    lensDivs.textContent = '';
+    for (var d = 1; d <= n; d++) if (n % d === 0) {
+      count++;
+      var s = el('div', 'st' + (count > 8 ? ' back' : ''));
+      s.appendChild(el('small', '', 'd = ' + d));
+      s.appendChild(document.createTextNode('dim ' + 4 * phi(d)));
+      lensDivs.appendChild(s);
+    }
+    lensNote.textContent = count + ' orthogonal bricks, 8 simple modules, algebra of dimension ' + (16 * n + 34) + '. ' +
+      (count > 8 ? 'More bricks than simple modules: Boundedness fails.' : 'Not more than 8 yet. Try n = 36, 48, 60 or 72.');
+  }
+  lensN.addEventListener('input', drawLens);
+  drawLens();
+})();
+</script>
+</body>
+</html>

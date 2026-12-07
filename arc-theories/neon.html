@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why Auslander–Reiten Counterexamples Exist</title>
+<meta name="description" content="A readable, visual web article explaining the core mechanisms behind counterexamples to the Auslander–Reiten conjecture and self-orthogonal pathologies for graduate students in representation theory.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23121721'/%3E%3Ccircle cx='32' cy='32' r='19' fill='none' stroke='%23209c94' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='10' fill='none' stroke='%23e08a2e' stroke-width='3' stroke-dasharray='4 3'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%23e04f73'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<script>
+(function() {
+  try {
+    var saved = localStorage.getItem('arc-story-theme');
+    if (saved === 'dark' || saved === 'light') {
+      document.documentElement.setAttribute('data-theme', saved);
+    }
+  } catch (e) {}
+})();
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$']],
+    displayMath: [['$$', '$$']],
+    processEscapes: true,
+    macros: {
+      Ext: '\\operatorname{Ext}',
+      Tor: '\\operatorname{Tor}',
+      Hom: '\\operatorname{Hom}',
+      RHom: '\\mathbf{R}\\operatorname{Hom}',
+      End: '\\operatorname{End}',
+      mod: '\\operatorname{mod}',
+      proj: '\\operatorname{proj}',
+      coh: '\\operatorname{coh}',
+      gldim: '\\operatorname{gl.dim}',
+      pd: '\\operatorname{pd}',
+      id: '\\operatorname{id}',
+      rad: '\\operatorname{rad}',
+      ev: '\\mathrm{ev}',
+      sg: '\\mathrm{sg}',
+      gr: '\\mathrm{gr}',
+      HH: '\\mathrm{HH}'
+    }
+  },
+  options: {
+    skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'svg']
+  },
+  chtml: { scale: 0.97 }
+};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #fbf9f5;
+  --surface: #ffffff;
+  --surface-soft: #f3efe8;
+  --ink: #1c222d;
+  --ink-body: #343d4d;
+  --muted: #6c7687;
+  --rule: #e4ded3;
+  --rule-strong: #c9c1b4;
+
+  --teal: #0e7c7b;
+  --teal-soft: rgba(14, 124, 123, 0.10);
+  --amber: #c0680e;
+  --amber-soft: rgba(192, 104, 14, 0.11);
+  --rose: #bf2c50;
+  --rose-soft: rgba(191, 44, 80, 0.10);
+  --indigo: #4b47a8;
+  --indigo-soft: rgba(75, 71, 168, 0.10);
+  --green: #1e7d4f;
+  --green-soft: rgba(30, 125, 79, 0.10);
+
+  --serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --shadow: 0 2px 14px rgba(20, 24, 34, 0.05);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0f131a;
+    --surface: #161c26;
+    --surface-soft: #1d2533;
+    --ink: #ecf0f6;
+    --ink-body: #c5cedb;
+    --muted: #8a96aa;
+    --rule: #283244;
+    --rule-strong: #3c4a62;
+
+    --teal: #49cfc7;
+    --teal-soft: rgba(73, 207, 199, 0.14);
+    --amber: #f2a950;
+    --amber-soft: rgba(242, 169, 80, 0.15);
+    --rose: #f36c8e;
+    --rose-soft: rgba(243, 108, 142, 0.15);
+    --indigo: #9b99ff;
+    --indigo-soft: rgba(155, 153, 255, 0.15);
+    --green: #53d392;
+    --green-soft: rgba(83, 211, 146, 0.14);
+
+    --shadow: 0 4px 24px rgba(0, 0, 0, 0.32);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0f131a;
+  --surface: #161c26;
+  --surface-soft: #1d2533;
+  --ink: #ecf0f6;
+  --ink-body: #c5cedb;
+  --muted: #8a96aa;
+  --rule: #283244;
+  --rule-strong: #3c4a62;
+
+  --teal: #49cfc7;
+  --teal-soft: rgba(73, 207, 199, 0.14);
+  --amber: #f2a950;
+  --amber-soft: rgba(242, 169, 80, 0.15);
+  --rose: #f36c8e;
+  --rose-soft: rgba(243, 108, 142, 0.15);
+  --indigo: #9b99ff;
+  --indigo-soft: rgba(155, 153, 255, 0.15);
+  --green: #53d392;
+  --green-soft: rgba(83, 211, 146, 0.14);
+
+  --shadow: 0 4px 24px rgba(0, 0, 0, 0.32);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink-body);
+  font-family: var(--sans);
+  font-size: 17.5px;
+  line-height: 1.8;
+  -webkit-font-smoothing: antialiased;
+}
+
+.progress { position: fixed; top: 0; left: 0; right: 0; height: 2.5px; z-index: 60; pointer-events: none; }
+.progress-bar {
+  height: 100%; width: 0%;
+  background: linear-gradient(90deg, var(--teal), var(--indigo), var(--rose));
+  transition: width 70ms linear;
+}
+
+.topbar {
+  position: sticky; top: 0; z-index: 50;
+  background: color-mix(in srgb, var(--bg) 90%, transparent);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--rule);
+}
+.topbar-inner {
+  max-width: 920px; margin: 0 auto; padding: 11px 22px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+}
+.site-title {
+  font-family: var(--serif); font-size: 16px; font-weight: 600;
+  color: var(--ink); text-decoration: none; white-space: nowrap;
+}
+.nav-links {
+  display: flex; align-items: center; gap: 4px; overflow-x: auto; scrollbar-width: none;
+}
+.nav-links::-webkit-scrollbar { display: none; }
+.nav-links a {
+  text-decoration: none; color: var(--muted); font-size: 13px; font-weight: 500;
+  padding: 4px 9px; border-radius: 6px; white-space: nowrap; transition: color 140ms, background 140ms;
+}
+.nav-links a:hover, .nav-links a.active { color: var(--ink); background: var(--surface-soft); }
+
+.theme-btn {
+  appearance: none; border: 1px solid var(--rule); background: var(--surface);
+  color: var(--ink); font-family: var(--sans); font-size: 13px; font-weight: 500;
+  padding: 5px 12px; border-radius: 999px; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
+  transition: background 140ms, border-color 140ms;
+}
+.theme-btn:hover { background: var(--surface-soft); border-color: var(--rule-strong); }
+
+article.essay { padding: 0 22px 96px; }
+.col { max-width: 42rem; margin-left: auto; margin-right: auto; }
+.wide { max-width: 53rem; margin-left: auto; margin-right: auto; }
+
+header.hero {
+  padding: 64px 0 40px;
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 46px;
+}
+.kicker {
+  font-size: 12.5px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--teal); margin-bottom: 14px;
+}
+h1 {
+  font-family: var(--serif); font-weight: 600; color: var(--ink);
+  font-size: clamp(34px, 5vw, 50px); line-height: 1.16; letter-spacing: -0.02em;
+  margin: 0 0 18px; text-wrap: balance;
+}
+.dek {
+  font-family: var(--serif); font-size: clamp(19px, 2.2vw, 22px); line-height: 1.56;
+  color: var(--muted); margin: 0 0 24px; font-weight: 400;
+}
+.meta-line {
+  font-size: 13.5px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px 20px;
+}
+.meta-line span strong { color: var(--ink); font-weight: 600; }
+
+h2 {
+  font-family: var(--serif); font-weight: 600; color: var(--ink);
+  font-size: clamp(26px, 3.2vw, 33px); line-height: 1.24; letter-spacing: -0.015em;
+  margin: 70px 0 18px;
+}
+.act-label {
+  display: block; font-family: var(--sans); font-size: 12px; font-weight: 700;
+  letter-spacing: 0.14em; text-transform: uppercase; color: var(--teal);
+  margin-bottom: 7px;
+}
+h3 {
+  font-family: var(--serif); font-weight: 600; color: var(--ink);
+  font-size: 22px; line-height: 1.32; margin: 38px 0 12px;
+}
+p { margin: 0 0 20px; }
+p strong, li strong { color: var(--ink); font-weight: 600; }
+ul, ol { margin: 0 0 22px; padding-left: 24px; }
+li { margin-bottom: 9px; }
+
+.pull {
+  margin: 34px 0; padding: 18px 24px;
+  border-left: 3px solid var(--rose);
+  background: var(--surface);
+  border-radius: 0 12px 12px 0;
+  box-shadow: var(--shadow);
+  font-family: var(--serif); font-size: 19.5px; line-height: 1.58; color: var(--ink);
+}
+.pull.teal { border-left-color: var(--teal); }
+.pull.amber { border-left-color: var(--amber); }
+
+.c-o { color: var(--teal); font-weight: 600; }
+.c-f { color: var(--amber); font-weight: 600; }
+.c-s { color: var(--rose); font-weight: 600; }
+
+figure.story-fig {
+  margin: 38px auto;
+  padding: 24px 26px 20px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+}
+.fig-top {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 16px; flex-wrap: wrap; margin-bottom: 16px;
+}
+.fig-title {
+  font-family: var(--serif); font-size: 19px; font-weight: 600; color: var(--ink);
+}
+.fig-sub { font-size: 14px; color: var(--muted); margin-top: 3px; }
+figcaption {
+  margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--rule);
+  font-size: 14.5px; line-height: 1.62; color: var(--muted);
+}
+figcaption strong { color: var(--ink); font-weight: 600; }
+svg.art { width: 100%; height: auto; display: block; overflow: visible; }
+svg.art text { font-family: var(--sans); }
+svg.art .ser { font-family: var(--serif); }
+svg.art .mono { font-family: var(--mono); }
+
+.tabs {
+  display: inline-flex; flex-wrap: wrap; gap: 4px;
+  background: var(--surface-soft); padding: 4px; border-radius: 10px;
+  border: 1px solid var(--rule);
+}
+.tab {
+  appearance: none; border: none; background: transparent; color: var(--muted);
+  font-family: var(--sans); font-size: 13px; font-weight: 600;
+  padding: 6px 12px; border-radius: 7px; cursor: pointer; transition: all 140ms;
+}
+.tab:hover { color: var(--ink); }
+.tab.active {
+  background: var(--surface); color: var(--ink);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+}
+.fig-note {
+  margin-top: 14px; padding: 13px 16px; border-radius: 10px;
+  background: var(--surface-soft); font-size: 15px; line-height: 1.62; color: var(--ink-body);
+}
+
+/* Accordions — clearly tagged so optional background never intimidates */
+details.drawer {
+  margin: 20px 0;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: var(--surface);
+  overflow: hidden;
+}
+details.drawer > summary {
+  list-style: none; cursor: pointer;
+  padding: 13px 18px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  font-size: 15px; font-weight: 600; color: var(--ink);
+  transition: background 140ms; user-select: none;
+}
+details.drawer > summary::-webkit-details-marker { display: none; }
+details.drawer > summary:hover { background: var(--surface-soft); }
+.drawer-tag {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  padding: 3px 9px; border-radius: 999px; margin-right: 10px; white-space: nowrap;
+}
+.drawer-tag.proof { color: var(--indigo); background: var(--indigo-soft); }
+.drawer-tag.ex { color: var(--amber); background: var(--amber-soft); }
+.drawer-tag.opt { color: var(--teal); background: var(--teal-soft); }
+.drawer-arrow {
+  width: 16px; height: 16px; color: var(--muted); flex-shrink: 0;
+  transition: transform 180ms ease;
+}
+details.drawer[open] > summary .drawer-arrow { transform: rotate(90deg); color: var(--ink); }
+.drawer-body {
+  padding: 16px 20px 18px;
+  border-top: 1px solid var(--rule);
+  background: color-mix(in srgb, var(--surface-soft) 45%, var(--surface));
+  font-size: 15.5px; line-height: 1.72;
+}
+.drawer-body p:last-child, .drawer-body ul:last-child { margin-bottom: 0; }
+
+.pair {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px;
+  margin: 26px 0;
+}
+.mini-card {
+  background: var(--surface); border: 1px solid var(--rule); border-radius: 14px;
+  padding: 20px 22px; box-shadow: var(--shadow);
+}
+.mini-card h4 {
+  font-family: var(--serif); font-size: 18.5px; font-weight: 600; color: var(--ink);
+  margin: 0 0 8px;
+}
+.mini-card p { font-size: 15.5px; line-height: 1.65; margin: 0; }
+
+.takeaways {
+  list-style: none; padding: 0; margin: 26px 0 36px; display: grid; gap: 12px;
+}
+.takeaways li {
+  margin: 0; padding: 15px 18px;
+  background: var(--surface); border: 1px solid var(--rule); border-radius: 12px;
+  box-shadow: var(--shadow); font-size: 15.8px; line-height: 1.65;
+}
+
+.open-grid {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px;
+  margin: 26px 0;
+}
+.open-card {
+  background: var(--surface); border: 1px solid var(--rule); border-top: 3px solid var(--amber);
+  border-radius: 12px; padding: 18px 20px; box-shadow: var(--shadow);
+}
+.open-card h4 {
+  font-family: var(--serif); font-size: 17.5px; font-weight: 600; color: var(--ink);
+  margin: 0 0 8px;
+}
+.open-card p { font-size: 14.8px; line-height: 1.6; margin: 0; }
+
+mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; padding: 6px 0; margin: 18px 0 !important; }
+
+footer.endnote {
+  margin-top: 68px; padding-top: 22px; border-top: 1px solid var(--rule);
+  font-size: 14px; color: var(--muted); line-height: 1.65;
+}
+
+@media (max-width: 780px) {
+  body { font-size: 16.5px; }
+  .nav-links { display: none; }
+  .pair, .open-grid { grid-template-columns: minmax(0, 1fr); }
+  figure.story-fig { padding: 16px 16px 14px; }
+}
+</style>
+</head>
+<body>
+<div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="site-title" href="#top">Why ARC Counterexamples Exist</a>
+    <nav class="nav-links" aria-label="Article chapters">
+      <a href="#act-1">1. Boundary</a>
+      <a href="#act-2">2. Orbits</a>
+      <a href="#act-3">3. Joins &amp; Telescopes</a>
+      <a href="#act-4">4. Self-Orthogonal Families</a>
+      <a href="#epilogue">Takeaways</a>
+    </nav>
+    <button class="theme-btn" id="themeBtn" type="button" aria-label="Toggle dark or light mode">
+      <span id="themeGlyph" aria-hidden="true">&#9790;</span>
+      <span id="themeText">Dark</span>
+    </button>
+  </div>
+</header>
+
+<article class="essay" id="top">
+
+  <header class="hero col">
+    <div class="kicker">Visual Guide &middot; Representation Theory of Algebras</div>
+    <h1>Why Auslander–Reiten Counterexamples Exist</h1>
+    <p class="dek">
+      Counterexamples to the Auslander–Reiten and Boundedness conjectures can look like impenetrable algebraic machines. Step back a little, and the mechanisms turn out to be surprisingly simple: wandering orbits, joining modules like spheres, an infinite cancellation trick, and a rank-$1$ Euler matrix.
+    </p>
+    <div class="meta-line">
+      <span><strong>Assumed background:</strong> standard grad rep theory (AR theory, $D^b(\mod A)$, Verdier quotients, exact categories)</span>
+      <span><strong>Field:</strong> $\mathbb{Q}$ throughout</span>
+    </div>
+  </header>
+
+  <!-- PROLOGUE -->
+  <div class="col">
+    <p>
+      Consider two classical questions about finite-dimensional algebras $A$ over $\mathbb{Q}$ and their finitely generated modules:
+    </p>
+    <ul>
+      <li><strong>The Auslander–Reiten Conjecture (ARC):</strong> If a module $M$ satisfies $\Ext^{>0}_A(M, M) = 0$ and $\Ext^{>0}_A(M, A) = 0$, must $M$ be projective?</li>
+      <li><strong>The Boundedness Conjecture:</strong> If a basic module $M = M_1 \oplus \dots \oplus M_m$ is <em>self-orthogonal</em> ($\Ext^{>0}_A(M, M) = 0$), must its number of summands be at most the number of simple $A$-modules, $m \le n(A)$?</li>
+    </ul>
+    <p>
+      Both sound almost obviously true—until you find out that <strong>both are false</strong>. Worse, raw counterexamples can look like bewildering black boxes of huge quivers and relations. This article skips the engineering clutter and tells the story of <strong>why these counterexamples actually happen</strong>, using nothing beyond standard graduate representation theory. (Optional side-notes for readers who know algebraic geometry or topology are tucked away in accordions so you can skip or open them whenever you like.)
+    </p>
+  </div>
+
+  <!-- ================================================================ -->
+  <!-- PART 1: SEEING THE BOUNDARY OF A MODULE                          -->
+  <!-- ================================================================ -->
+  <section id="act-1">
+    <div class="col">
+      <h2><span class="act-label">Part 1 &middot; The Right Perspective</span>The Boundary of a Module</h2>
+      <p>
+        If you only look at ordinary $\Ext^n_A(M, N)$ ($n \ge 0$), ARC looks like two separate vanishing conditions with no clear geometric meaning. Everything brightens up the moment you pass to the <strong>singularity category</strong>—a Verdier quotient of the bounded derived category:
+      </p>
+      $$D_{\sg}(A) \;:=\; D^b(\mod A) \,/\, K^b(\proj A).$$
+      <p>
+        We simply declare every bounded complex of projectives to be zero. Immediately:
+      </p>
+      <ul>
+        <li>A module $M$ vanishes in $D_{\sg}(A)$ if and only if $\pd_A(M) < \infty$.</li>
+        <li>Taking a syzygy $\Omega M$ becomes the shift $M[-1]$, so singular morphism spaces $\Hom_{D_{\sg}(A)}(M, N[n])$ live in <strong>all integers $n \in \mathbb{Z}$</strong>—negative degrees as well as positive! (Over a self-injective algebra, $D_{\sg}(A)$ is literally the usual stable category $\underline{\mod}\,A$.)</li>
+      </ul>
+      <p>
+        Now imagine any module $M$ as a <strong>disk with a boundary</strong>. Three complexes of $\mathbb{Q}$-vector spaces—maps factoring through projectives (<span class="c-f">$F$</span>), ordinary $\RHom$ (<span class="c-o">$O$</span>), and singular $\RHom$ (<span class="c-s">$S$</span>)—always sit in one canonical exact triangle:
+      </p>
+      $$\underbrace{\RHom_A(M, A) \otimes^{\mathbf{L}}_A M}_{\text{Interior } F} \;\longrightarrow\; \underbrace{\RHom_A(M, M)}_{\text{Whole disk } O} \;\longrightarrow\; \underbrace{\RHom_{D_{\sg}(A)}(M, M)}_{\text{Boundary } S} \;\longrightarrow\; F[1].$$
+      <p>
+        Here is the first surprise. Suppose $M$ is a brick ($\End_A(M) = \mathbb{Q}$) that violates ARC. Because $\Ext^{>0}_A(M, A) = 0$, the dual $M^* = \Hom_A(M, A)$ sits in degree $0$, so the interior $F = M^* \otimes^{\mathbf{L}}_A M$ lives solely in nonpositive degrees ($\Tor_j^A(M^*, M)$ in degree $-j$). The long exact sequence of $F \to O \to S$ then tells you <em>every</em> singular self-map of $M$:
+      </p>
+      <p style="text-align:center;font-size:18px;">
+        $H^{>0}(S) = 0$, $\quad H^0(S) = \mathbb{Q}$, $\quad$ and $\quad H^{-(j+1)}(S) \;\cong\; \Tor_j^A(M^*, M)$ for every $j \ge 0$.
+      </p>
+      <p>
+        Click the four buttons below to see how every homological regime looks on this disk.
+      </p>
+    </div>
+
+    <!-- FIGURE 1: INTERACTIVE DISK + SPECTRUM -->
+    <figure class="story-fig wide" id="fig-boundary">
+      <div class="fig-top">
+        <div>
+          <div class="fig-title">Interactive: Four Regimes of the Interior–Boundary Triangle</div>
+          <div class="fig-sub">Notice how ARC immediately splits into two completely different kinds of counterexamples.</div>
+        </div>
+        <div class="tabs" id="fosTabs" role="tablist">
+          <button class="tab active" type="button" data-mode="type2">Type II ARC</button>
+          <button class="tab" type="button" data-mode="type1">Type I ARC</button>
+          <button class="tab" type="button" data-mode="sop">Self-Orthogonal</button>
+          <button class="tab" type="button" data-mode="perf">Finite pd</button>
+        </div>
+      </div>
+
+      <svg class="art" viewBox="0 0 820 245" id="fosSvg" aria-label="Interactive disk-with-boundary analogy and cohomology degrees">
+        <g transform="translate(24, 14)">
+          <circle cx="118" cy="106" r="80" fill="var(--teal-soft)" stroke="var(--rose)" stroke-width="5" id="diskRing"/>
+          <circle cx="118" cy="106" r="50" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="2" stroke-dasharray="6 4" id="diskInner"/>
+          <text x="118" y="102" text-anchor="middle" font-size="14" font-weight="700" fill="var(--amber)" id="diskInnerTxt">F = 0</text>
+          <text x="118" y="121" text-anchor="middle" font-size="12" fill="var(--muted)" id="diskInnerSub">empty interior</text>
+          <text x="118" y="16" text-anchor="middle" font-size="13" font-weight="700" fill="var(--rose)" id="diskBoundTxt">Boundary S = ℚ</text>
+          <text x="118" y="210" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--teal)">Whole disk O = Ext</text>
+        </g>
+
+        <line x1="274" y1="22" x2="274" y2="224" stroke="var(--rule)" stroke-width="1"/>
+
+        <g transform="translate(302, 16)">
+          <text x="24" y="48" font-size="13.5" font-weight="700" fill="var(--amber)">F</text>
+          <text x="24" y="106" font-size="13.5" font-weight="700" fill="var(--teal)">O</text>
+          <text x="24" y="164" font-size="13.5" font-weight="700" fill="var(--rose)">S</text>
+          <g id="fosGrid"></g>
+          <g id="fosMarks"></g>
+        </g>
+      </svg>
+
+      <div class="fig-note" id="fosNote"></div>
+    </figure>
+
+    <div class="col">
+      <div class="pair">
+        <div class="mini-card">
+          <h4><span class="c-f">Type I</span> &middot; Balanced Boundary</h4>
+          <p>
+            The boundary carries a compensating negative class—simplest case $S \simeq \mathbb{Q}[0] \oplus \mathbb{Q}[1]$ (one map in degree $0$ and one in degree $-1$, alternating sum $1 - 1 = 0$). Over any <strong>symmetric algebra</strong>, AR duality forces $\Hom_{\sg}(M, M[-1]) \cong D\End_{\sg}(M) \neq 0$, so symmetric ARC counterexamples are always Type I.
+          </p>
+        </div>
+        <div class="mini-card">
+          <h4><span class="c-s">Type II</span> &middot; Lone Point Boundary</h4>
+          <p>
+            The interior vanishes completely ($F = 0$), leaving $S \simeq \mathbb{Q}[0]$—literally <em>only</em> scalar multiples of the identity in all integer degrees $\mathbb{Z}$! Its alternating sum is $\chi(S) = 1$, which looks tiny, yet turns out to obey a dramatic obstruction.
+          </p>
+        </div>
+      </div>
+
+      <details class="drawer">
+        <summary>
+          <span><span class="drawer-tag proof">Proof Sketch</span> Why does $H^{-(j+1)}(S) \cong \Tor_j^A(M^*, M)$ for any brick ARC witness?</span>
+          <svg class="drawer-arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 4l6 6-6 6"/></svg>
+        </summary>
+        <div class="drawer-body">
+          <p>
+            First, $M$ cannot have finite projective dimension $r \ge 1$: otherwise $\Ext^r_A(M, P_r) = 0$ would split the last map $P_r \to P_{r-1}$ of its minimal projective resolution. Thus $M \neq 0$ in $D_{\sg}(A)$ and $\End_{D_{\sg}}(M) \neq 0$.
+          </p>
+          <p>
+            Now read the long exact sequence of $F \to O \to S \to F[1]$ with $O \simeq \mathbb{Q}[0]$ and $H^{-j}(F) = \Tor_j^A(M^*, M)$ ($j \ge 0$). In degree $0$ we get $M^* \otimes_A M \xrightarrow{\ev_0} \mathbb{Q} \to \End_{D_{\sg}}(M) \to 0$. Since $\End_{D_{\sg}}(M) \neq 0$, the map $\ev_0$ into the field $\mathbb{Q}$ must be zero! The connecting maps then give $H^{-(j+1)}(S) \xrightarrow{\sim} \Tor_j^A(M^*, M)$ for every $j \ge 0$.
+          </p>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ================================================================ -->
+  <!-- PART 2: ORBITS IN D^b(mod B)                                     -->
+  <!-- ================================================================ -->
+  <section id="act-2">
+    <div class="col">
+      <h2><span class="act-label">Part 2 &middot; Orbits</span>Why ARC Usually Holds — and Where Type I Comes From</h2>
+      <p>
+        Start with the simplest way to build an algebra of infinite global dimension out of a nice one: take an algebra $B$ of finite global dimension, pick a $B$-bimodule $K$, and form the square-zero extension
+        $$\Lambda \;=\; B \ltimes K \qquad (K^2 = 0),$$
+        for instance the familiar <strong>trivial extension</strong> $T(B) = B \ltimes DB$. Give $B$ degree $0$ and $K$ degree $1$.
+      </p>
+      <p>
+        In $D_{\sg}(\Lambda)$, something remarkably clean happens. Define a single functor on the smooth derived category $D^b(\mod B)$:
+        $$F \;:=\; (K \otimes^{\mathbf{L}}_B -)[1].$$
+        Take any complex $X \in D^b(\mod B)$ and view it as a $\Lambda$-module by letting $K$ act as zero. Tensoring $0 \to K \to \Lambda \to B \to 0$ with $X$ gives an exact triangle whose middle term $\Lambda \otimes^{\mathbf{L}}_B X$ is projective—hence zero in $D_{\sg}(\Lambda)$! So inside $D_{\sg}(\Lambda)$, <strong>$X$ becomes isomorphic to $FX$</strong>.
+      </p>
+      <p>
+        In other words, $D_{\sg}(B \ltimes K)$ is a <strong>dynamical system</strong>: it just identifies each object $X \in D^b(\mod B)$ with its orbit $X \to FX \to F^2X \to \dots$. And ARC simply asks whether an orbit can <strong>wander forever without ever returning to itself</strong>!
+      </p>
+    </div>
+
+    <!-- FIGURE 2: WANDERING ORBIT -->
+    <figure class="story-fig wide" id="fig-orbit">
+      <div class="fig-top">
+        <div>
+          <div class="fig-title">ARC as a Wandering Orbit in $D^b(\mod B)$</div>
+          <div class="fig-sub">Self-orthogonality only looks forward; ARC forbids maps in <em>both</em> directions—turning the orbit into an infinite presilting sequence!</div>
+        </div>
+      </div>
+
+      <svg class="art" viewBox="0 0 820 202" aria-label="Orbit of X under F showing one-sided self-orthogonality versus two-sided ARC">
+        <g transform="translate(0, 10)">
+          <circle cx="110" cy="96" r="28" fill="var(--surface-soft)" stroke="var(--indigo)" stroke-width="2.5"/>
+          <text x="110" y="102" text-anchor="middle" font-size="17" font-weight="700" fill="var(--ink)" class="ser">X</text>
+
+          <circle cx="290" cy="96" r="28" fill="var(--surface-soft)" stroke="var(--indigo)" stroke-width="2.5"/>
+          <text x="290" y="102" text-anchor="middle" font-size="16" font-weight="700" fill="var(--ink)" class="ser">FX</text>
+
+          <circle cx="470" cy="96" r="28" fill="var(--surface-soft)" stroke="var(--indigo)" stroke-width="2.5"/>
+          <text x="470" y="102" text-anchor="middle" font-size="16" font-weight="700" fill="var(--ink)" class="ser">F²X</text>
+
+          <circle cx="650" cy="96" r="28" fill="var(--surface-soft)" stroke="var(--indigo)" stroke-width="2.5"/>
+          <text x="650" y="102" text-anchor="middle" font-size="16" font-weight="700" fill="var(--ink)" class="ser">F³X</text>
+
+          <text x="735" y="102" font-size="24" fill="var(--muted)">…</text>
+
+          <line x1="140" y1="96" x2="255" y2="96" stroke="var(--indigo)" stroke-width="2.2"/>
+          <polygon points="260,96 250,91 250,101" fill="var(--indigo)"/>
+          <line x1="320" y1="96" x2="435" y2="96" stroke="var(--indigo)" stroke-width="2.2"/>
+          <polygon points="440,96 430,91 430,101" fill="var(--indigo)"/>
+          <line x1="500" y1="96" x2="615" y2="96" stroke="var(--indigo)" stroke-width="2.2"/>
+          <polygon points="620,96 610,91 610,101" fill="var(--indigo)"/>
+
+          <path d="M 284 66 C 245 24, 155 24, 116 66" fill="none" stroke="var(--teal)" stroke-width="2.2" stroke-dasharray="6 4"/>
+          <path d="M 464 66 C 395 4, 185 4, 114 64" fill="none" stroke="var(--teal)" stroke-width="1.8" stroke-dasharray="6 4" opacity="0.7"/>
+          <rect x="242" y="8" width="290" height="26" rx="13" fill="var(--surface)" stroke="var(--teal)" stroke-width="1.4"/>
+          <text x="387" y="25" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--teal)">Self-orthogonal: no positive maps FⁱX → X[&gt;0]</text>
+
+          <path d="M 116 126 C 185 178, 395 178, 464 126" fill="none" stroke="var(--amber)" stroke-width="2.2" stroke-dasharray="6 4"/>
+          <path d="M 114 128 C 215 194, 545 194, 646 126" fill="none" stroke="var(--amber)" stroke-width="1.6" stroke-dasharray="6 4" opacity="0.65"/>
+          <rect x="242" y="156" width="296" height="26" rx="13" fill="var(--surface)" stroke="var(--amber)" stroke-width="1.4"/>
+          <text x="390" y="173" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--amber)">ARC also needs: no positive maps X → FʲX[&gt;0]</text>
+        </g>
+      </svg>
+
+      <figcaption>
+        <strong>Instant connection to tilting theory:</strong> An ARC orbit $\{F^i X\}_{i \ge 0}$ has no positive $\Ext$ between <em>any</em> two of its terms—it is an <strong>infinite presilting sequence</strong> in $D^b(\mod B)$! Whenever $B$ is hereditary (or piecewise hereditary), presilting objects have at most $n(B)$ summands, so no wandering orbit can exist and ARC automatically holds for $B \ltimes K$ for <em>every</em> bimodule $K$.
+      </figcaption>
+    </figure>
+
+    <div class="col">
+      <p>
+        This orbit picture immediately reveals <strong>two fundamental walls</strong>—both of which tell us what a counterexample <em>cannot</em> look like:
+      </p>
+      <ol>
+        <li>
+          <strong>The Euler Balance Law (No Type II over $B \ltimes K$!):</strong> Because $F$ induces a linear map on the finite-rank Grothendieck group $K_0(B)$, the alternating sums $\chi_e$ of the singular cohomology in each degree-shift $e \in \mathbb{Z}$ obey a linear recurrence. If the singular cohomology is finite-dimensional, $\chi_e$ vanishes for all huge $e$—and the recurrence forces <strong>$\chi_e = 0$ for every $e$</strong>!
+          <br>In particular, a lone point boundary ($S = \mathbb{Q}[0]$, $\chi = 1$) can <strong>never</strong> live on $B \ltimes K$ (or on any positively graded algebra whose degree-$0$ part has finite global dimension)! Any counterexample here must be <strong>Type I</strong>, with a compensating negative class ($S \simeq \mathbb{Q}[0] \oplus \mathbb{Q}[1]$).
+        </li>
+        <li>
+          <strong>Continuous Symmetries Never Break ARC:</strong> A rigid module ($\Ext^1 = 0$) has an open orbit in its module variety (Voigt's lemma), so every connected algebraic group of algebra automorphisms fixes it. Therefore, <strong>twisting by an automorphism $B \ltimes_\sigma B$ always satisfies ARC</strong>—even when $\sigma$ has infinite order!
+          <br>Instead, moving a module along a $1$-parameter symmetry (like a regular Kronecker module $V(\lambda)$ moved by $\lambda \mapsto 2\lambda$) <em>forces</em> a tangent self-extension $\Ext^1(V, V) = \mathbb{Q}$! As we are about to see, that "failed" moving module is actually the exact building block for Type II!
+        </li>
+      </ol>
+
+      <details class="drawer">
+        <summary>
+          <span><span class="drawer-tag opt">For readers familiar with algebraic geometry</span> What happens when $B$ comes from a smooth projective variety?</span>
+          <svg class="drawer-arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 4l6 6-6 6"/></svg>
+        </summary>
+        <div class="drawer-body">
+          <p>
+            If $B = \End_S(\mathcal{T})$ is the tilting algebra of a smooth projective variety $S$ of dimension $d$, then $D^b(\mod B) \simeq D^b(\coh S)$ and the trivial extension $T(B) = B \ltimes DB$ has dynamics $F = (- \otimes \omega_S)[d + 1]$—literally iterating the <strong>Serre functor</strong>!
+          </p>
+          <p>
+            Serre duality turns the ARC orbit condition into a two-sided vanishing law forcing $\Hom_S(X, X \otimes \omega_S^m) = 0$ for every $m \neq 0$. Thus every nonzero global section of $\omega_S^m$ annihilates $X$ and traps $\operatorname{Supp}(X)$ inside the stable base locus of $\omega_S^{\pm 1}$. This single confinement argument proves ARC for $T(B)$ on:
+          </p>
+          <ul>
+            <li>every smooth projective curve (any genus);</li>
+            <li>every Hirzebruch surface $\mathbb{F}_e$ and every weak del Pezzo surface;</li>
+            <li>every blowup of $\mathbb{P}^2$ at $\le 8$ distinct points in completely arbitrary position (even degenerate configurations!); and</li>
+            <li>every blowup of a minimal surface with Kodaira dimension $\kappa \ge 0$.</li>
+          </ul>
+          <p>
+            Only general blowups $\operatorname{Bl}_{\ge 10}(\mathbb{P}^2)$—where $H^0(S, \omega_S^m) = 0$ for all $m \neq 0$—escape this confinement, leaving them as the sharpest geometric test case for a natural Type I wandering Serre orbit!
+          </p>
+        </div>
+      </details>
+
+      <details class="drawer">
+        <summary>
+          <span><span class="drawer-tag proof">Proof Sketch</span> Why finite singular cohomology over $B \ltimes K$ forces $\chi_e = 0$</span>
+          <svg class="drawer-arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 4l6 6-6 6"/></svg>
+        </summary>
+        <div class="drawer-body">
+          <p>
+            Over $\Lambda = B \ltimes K$, the boundedness of $\RHom_\Lambda(X, \Lambda)$ translates into the functor $F$ preserving $\RHom$ along the forward orbit. Thus the linear map $\varphi = [F]$ on $K_0(B) \otimes \mathbb{Q}$ preserves the Euler form $\langle \varphi u, \varphi v \rangle = \langle u, v \rangle$ on the eventual image $U = \operatorname{im}(\varphi^m)$ where $\varphi$ is invertible. This expresses every weight-$e$ alternating sum as a single matrix coefficient $\chi_e(X, Y) = \langle \varphi^e u, v \rangle$ ($e \in \mathbb{Z}$), which obeys a two-sided linear recurrence from the minimal polynomial of $\varphi|_U$. If singular cohomology is finite-dimensional, $\chi_e = 0$ for all $e \gg 0$—and the invertible recurrence forces $\chi_e = 0$ for <strong>every</strong> $e \in \mathbb{Z}$!
+          </p>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ================================================================ -->
+  <!-- PART 3: JOINS OF SPHERES & INFINITE TELESCOPES                   -->
+  <!-- ================================================================ -->
+  <section id="act-3">
+    <div class="col">
+      <h2><span class="act-label">Part 3 &middot; The Type II Engine</span>Joining Circles into a $3$-Sphere, Then Telescoping It Away</h2>
+      <p>
+        Wait a second. Part 2 says that over any graded algebra with nice degree-$0$ part, finite singular cohomology must have Euler characteristic $0$. Yet <em>every</em> finite-dimensional algebra $\Lambda$ can be viewed as a deformation of its radical-graded algebra $G = \bigoplus_{i \ge 0} \rad^i\Lambda / \rad^{i+1}\Lambda$ (just think of adding higher-length terms to homogeneous quiver relations)—and $G_0 = \Lambda/\rad\Lambda$ is semisimple!
+      </p>
+      <p>
+        Deforming relations cannot change the Euler characteristic of a <em>finite</em> complex. So <strong>how can ANY algebra $\Lambda$ ever produce a Type II witness with $S_\Lambda(M, M) \simeq \mathbb{Q}[0]$ ($\chi = 1$)?!</strong>
+      </p>
+      <div class="pull">
+        There is only one way in mathematics to deform $0 + 0 + 0 + \dots$ into $1$: start with an <strong>infinite</strong> graded pattern and cancel it diagonally—an <strong>infinite telescope</strong>!
+      </div>
+      <p>
+        Suppose before deforming the relations, your module's self-extensions form an infinite algebra $\Lambda(c) \otimes \mathbb{Q}[u]$ with one odd generator $c$ in degree $3$ (weight $0$) and one even generator $u$ in degree $2$ (weight $2$). Inside each weight row $e = 2m$, you have $u^m$ (even) and $cu^m$ (odd), so $\chi_e = 1 - 1 = 0$.
+      </p>
+      <p>
+        Now deform the relations slightly so that a single differential $d(u) = c$ turns on! By the Leibniz rule, $d(u^m) = m \, c \, u^{m-1}$, stepping diagonally across adjacent weight rows:
+      </p>
+      $$(1 - c) + (u - cu) + (u^2 - cu^2) + \dots \;\xrightarrow{\;d(u) = c\;}\; 1 + (-c + u) + (-cu + u^2) + \dots \;=\; 1.$$
+      <p>
+        Because we work over $\mathbb{Q}$, every integer $m = 1, 2, 3, \dots$ is invertible, so <em>every single pair cancels</em>—leaving only the lone scalar $1$! Click below to watch it happen:
+      </p>
+    </div>
+
+    <!-- FIGURE 3: INTERACTIVE TELESCOPE -->
+    <figure class="story-fig wide" id="fig-telescope">
+      <div class="fig-top">
+        <div>
+          <div class="fig-title">Interactive: The Infinite Telescope Collapsing $\Lambda(c_3) \otimes \mathbb{Q}[u_2]$ to $\mathbb{Q}$</div>
+          <div class="fig-sub">Horizontal brackets have $\chi = 0$; turning on $d(u^m) = m \, c u^{m-1}$ regroups diagonally and leaves only $1$!</div>
+        </div>
+        <div class="tabs" id="teleTabs" role="tablist">
+          <button class="tab" type="button" data-tele="graded">Before Deformation ($d = 0$)</button>
+          <button class="tab active" type="button" data-tele="deformed">After Deformation ($d(u) = c$)</button>
+        </div>
+      </div>
+
+      <svg class="art" viewBox="0 0 820 292" id="teleSvg" aria-label="Interactive bidegree grid showing the infinite telescope over Q"></svg>
+      <div class="fig-note" id="teleNote"></div>
+    </figure>
+
+    <div class="col">
+      <h3>Where Does That Degree-$3$ Class Come From? The Algebraic Join!</h3>
+      <p>
+        That immediately asks a very concrete representation-theory question: <strong>how do you build a module whose singular self-maps look like a $3$-sphere ($\mathbb{Q}$ in degrees $0$ and $3$, zero elsewhere)?</strong>
+      </p>
+      <p>
+        Here is the magic operation: given <em>any</em> two algebras and modules $(R_1, V_1)$ and $(R_2, V_2)$, form the ordinary one-point extensions $R_1[V_1]$ and $R_2[V_2]$ (each adding one new source vertex $\omega_i$ whose projective has radical $V_i$), take their tensor product $R_1[V_1] \otimes_{\mathbb{Q}} R_2[V_2]$, and <strong>delete the single top corner vertex $(\omega_1, \omega_2)$</strong>!
+        Call the remaining algebra $T$ and the module $X = \rad P_{(\omega_1, \omega_2)}$ their <strong>join</strong> $V_1 * V_2$.
+      </p>
+      <p>
+        Write $\overline{S}(V)$ for the reduced singular endomorphisms of $V$ (removing the scalar identity $\mathbb{Q}$). Then the join obeys a stunning multiplication law:
+      </p>
+      $$\overline{S}(V_1 * V_2) \;\simeq\; \bigl(\overline{S}(V_1) \otimes_{\mathbb{Q}} \overline{S}(V_2)\bigr)[-1].$$
+      <p>
+        Look at what drops out of this single formula with zero ad hoc engineering:
+      </p>
+      <ul>
+        <li><strong>Instant self-orthogonal brick from ANY module $V$:</strong> Join $V$ with the $1$-dimensional module $(\mathbb{Q}, \mathbb{Q})$! Because $\mathbb{Q}$ has no positive $\Ext$, the join module $X$ automatically satisfies $\End(X) = \mathbb{Q}$ and $\Ext^{>0}(X, X) = 0$ (geometrically, you formed the <em>cone</em> on $V$!).</li>
+        <li><strong>A $3$-sphere from two "circles":</strong> Call a module a <em>circle</em> if $O \simeq S \simeq \mathbb{Q} \oplus \mathbb{Q}[-1]$ (only $\End = \mathbb{Q}$ and $\Ext^1 = \mathbb{Q}$, with $F = 0$). Remember Part 2: a regular Kronecker module moved by scaling $\lambda \mapsto 2\lambda$ is literally such a circle! Join two circles together, and the formula gives
+          $$\overline{S}(V_1 * V_2) \;\simeq\; \bigl(\mathbb{Q}[-1] \otimes \mathbb{Q}[-1]\bigr)[-1] \;=\; \mathbb{Q}[-3] \quad \Longrightarrow \quad S(X, X) \;\simeq\; \mathbb{Q} \oplus \mathbb{Q}[-3]!$$
+        </li>
+        <li><strong>Why the degree-$3$ class can be killed:</strong> Because the circle's $\Ext^1$ comes from an infinitesimal symmetry (a derivation in $\HH^1$), the join's degree-$3$ class automatically comes from a bimodule extension $\eta \in \HH^3(T)$. Adjoining one new vertex twisted by $\eta$ attaches the polynomial tail $\mathbb{Q}[u_2]$ with $d(u) = c$—and the infinite telescope collapses $S$ straight down to $\mathbb{Q}[0]$!</li>
+      </ul>
+    </div>
+
+    <!-- FIGURE 4: UNIFIED 5-STEP TYPE I / TYPE II ROAD -->
+    <figure class="story-fig wide" id="fig-unify">
+      <div class="fig-top">
+        <div>
+          <div class="fig-title">The Punchline: Type I and Type II Walk the Exact Same Road</div>
+          <div class="fig-sub">Both kinds of ARC counterexamples build a $3$-sphere and a polynomial tail—and differ only in how they cancel layer $m$.</div>
+        </div>
+      </div>
+
+      <svg class="art" viewBox="0 0 820 236" aria-label="Unified five-step skeleton comparing Type I and Type II exits">
+        <g transform="translate(14, 18)">
+          <rect x="0" y="64" width="106" height="72" rx="12" fill="var(--surface-soft)" stroke="var(--indigo)" stroke-width="1.8"/>
+          <text x="53" y="92" text-anchor="middle" font-size="13.5" font-weight="700" fill="var(--indigo)">1. Circle</text>
+          <text x="53" y="113" text-anchor="middle" font-size="11.5" fill="var(--muted)">Moving point</text>
+          <text x="53" y="128" text-anchor="middle" font-size="11.5" fill="var(--muted)">(Ext¹ = ℚ)</text>
+
+          <line x1="106" y1="100" x2="128" y2="100" stroke="var(--rule-strong)" stroke-width="2"/>
+          <polygon points="131,100 123,95 123,105" fill="var(--rule-strong)"/>
+
+          <rect x="132" y="64" width="104" height="72" rx="12" fill="var(--surface-soft)" stroke="var(--indigo)" stroke-width="1.8"/>
+          <text x="184" y="92" text-anchor="middle" font-size="13.5" font-weight="700" fill="var(--indigo)">2. Freeze</text>
+          <text x="184" y="113" text-anchor="middle" font-size="11.5" fill="var(--muted)">Point joins</text>
+          <text x="184" y="128" text-anchor="middle" font-size="11.5" fill="var(--muted)">the algebra</text>
+
+          <line x1="236" y1="100" x2="258" y2="100" stroke="var(--rule-strong)" stroke-width="2"/>
+          <polygon points="261,100 253,95 253,105" fill="var(--rule-strong)"/>
+
+          <rect x="262" y="64" width="114" height="72" rx="12" fill="var(--surface-soft)" stroke="var(--indigo)" stroke-width="1.8"/>
+          <text x="319" y="92" text-anchor="middle" font-size="13.5" font-weight="700" fill="var(--indigo)">3. Join → S³</text>
+          <text x="319" y="113" text-anchor="middle" font-size="11.5" fill="var(--muted)">Circle * Circle</text>
+          <text x="319" y="128" text-anchor="middle" font-size="11.5" fill="var(--muted)">gives Ext³ = ℚ</text>
+
+          <line x1="376" y1="100" x2="398" y2="100" stroke="var(--rule-strong)" stroke-width="2"/>
+          <polygon points="401,100 393,95 393,105" fill="var(--rule-strong)"/>
+
+          <rect x="402" y="64" width="116" height="72" rx="12" fill="var(--surface-soft)" stroke="var(--teal)" stroke-width="1.8"/>
+          <text x="460" y="92" text-anchor="middle" font-size="13.5" font-weight="700" fill="var(--teal)">4. Poly. Tail</text>
+          <text x="460" y="113" text-anchor="middle" font-size="11.5" fill="var(--muted)">Layers m ≥ 1</text>
+          <text x="460" y="128" text-anchor="middle" font-size="11.5" fill="var(--muted)">to cancel</text>
+
+          <path d="M 518 84 C 544 84, 544 46, 566 46" fill="none" stroke="var(--amber)" stroke-width="2.4"/>
+          <polygon points="570,46 561,41 561,51" fill="var(--amber)"/>
+
+          <path d="M 518 116 C 544 116, 544 154, 566 154" fill="none" stroke="var(--rose)" stroke-width="2.4"/>
+          <polygon points="570,154 561,149 561,159" fill="var(--rose)"/>
+
+          <rect x="572" y="6" width="220" height="80" rx="12" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="2"/>
+          <text x="682" y="30" text-anchor="middle" font-size="14" font-weight="700" fill="var(--amber)">Type I Exit: × (1 − qᵐ)</text>
+          <text x="682" y="51" text-anchor="middle" font-size="12" fill="var(--ink-body)">Compare two twists (e.g. q = 2)</text>
+          <text x="682" y="70" text-anchor="middle" font-size="12" fill="var(--muted)">Stays graded &middot; leaves S = ℚ ⊕ ℚ[1]</text>
+
+          <rect x="572" y="114" width="220" height="80" rx="12" fill="var(--rose-soft)" stroke="var(--rose)" stroke-width="2"/>
+          <text x="682" y="138" text-anchor="middle" font-size="14" font-weight="700" fill="var(--rose)">Type II Exit: × m  (q → 1)</text>
+          <text x="682" y="159" text-anchor="middle" font-size="12" fill="var(--ink-body)">Deform via d(uᵐ) = m·cuᵐ⁻¹</text>
+          <text x="682" y="178" text-anchor="middle" font-size="12" fill="var(--muted)">Telescopes all the way to S = ℚ[0]</text>
+        </g>
+      </svg>
+
+      <figcaption>
+        <strong>Two faces of one $q$-number:</strong> Notice that $(1 - q^m)/(1 - q) \to m$ as $q \to 1$! Type I cancels the tail using a difference operator (comparing two twists by $q = 2$, staying graded and leaving a balanced boundary); Type II cancels it using a derivative (leaving the graded world to reach $S = \mathbb{Q}[0]$).
+      </figcaption>
+    </figure>
+
+    <div class="col">
+      <details class="drawer">
+        <summary>
+          <span><span class="drawer-tag ex">Concrete Toy</span> The $8$-dimensional cone: a self-orthogonal brick from $\mathbb{Q}[a]/(a^2)$</span>
+          <svg class="drawer-arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 4l6 6-6 6"/></svg>
+        </summary>
+        <div class="drawer-body">
+          <p>
+            Join the simple module $V = \mathbb{Q}$ over $R = \mathbb{Q}[a]/(a^2)$ with the point $(\mathbb{Q}, \mathbb{Q})$. The join algebra $T$ has dimension $8$, three vertices $p, c, d$, loops $a$ at $c$ and $a'$ at $d$, arrows $x : p \to d$ and $y : c \to d$, and relations $a^2 = (a')^2 = 0$, $a' y = y a$, $a' x = 0$.
+          </p>
+          <p>
+            Take the $3$-dimensional module $X = (\mathbb{Q}, \mathbb{Q}, \mathbb{Q})$ with $x = y = 1$. Its syzygy satisfies $\Omega(\Omega X) \cong \Omega X$ (so $\pd_T(X) = \infty$), yet $\End_T(X) = \mathbb{Q}$ and $\Ext^{>0}_T(X, X) = 0$! Meanwhile $\dim \Ext^n_T(X, T) = 1$ for every $n \ge 1$—the cone kills all self-extensions while keeping the original resolution inside $\Ext^*(X, T)$.
+          </p>
+        </div>
+      </details>
+
+      <details class="drawer">
+        <summary>
+          <span><span class="drawer-tag proof">Proof Sketch</span> Why deleting the corner $(\omega_1, \omega_2)$ multiplies $\overline{S}$</span>
+          <svg class="drawer-arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 4l6 6-6 6"/></svg>
+        </summary>
+        <div class="drawer-body">
+          <p>
+            In the one-point extension $A_i = R_i[V_i]$, the new source simple $S_{\omega_i}$ has $O(S_{\omega_i}, S_{\omega_i}) = \mathbb{Q}$, while its interior complex turns out to be $F(S_{\omega_i}, S_{\omega_i}) \simeq \overline{S}(V_i)[-1]$. Taking the tensor product $A_1 \otimes A_2$ simply tensors those interiors: $F(S_{\omega_1} \boxtimes S_{\omega_2}) \simeq \overline{S}(V_1)[-1] \otimes \overline{S}(V_2)[-1]$. Deleting the source vertex $(\omega_1, \omega_2)$ preserves $D_{\sg}$ and identifies $X = \rad P_{(\omega_1, \omega_2)}$ with $(S_{\omega_1} \boxtimes S_{\omega_2})[-1]$, yielding $\overline{S}(X) \simeq (\overline{S}_1 \otimes \overline{S}_2)[-1]$.
+          </p>
+        </div>
+      </details>
+
+      <details class="drawer">
+        <summary>
+          <span><span class="drawer-tag opt">For readers familiar with topology</span> Path fibrations, higher odd spheres $S^{2r-1}$, and the smooth vs. boundary split</span>
+          <svg class="drawer-arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 4l6 6-6 6"/></svg>
+        </summary>
+        <div class="drawer-body">
+          <p>
+            The algebra $\Lambda(c_3) \otimes \mathbb{Q}[u_2]$ with $d(u) = c$ is literally the cohomology of the <strong>based path fibration</strong> $\Omega S^3 \to PS^3 \to S^3$ (where $PS^3$ is contractible, so $H^*(PS^3) = \mathbb{Q}$). Among all free graded-commutative patterns telescoped by one differential, every base is a product of odd spheres and even Eilenberg–MacLane spaces—making $S^3$ the smallest possible case!
+          </p>
+          <p>
+            Joining $r$ circles yields every odd sphere $S^{2r-1}$ ($r \ge 2$), and killing its $\HH^{2r-1}$ class produces a Type II ARC witness as well. What if you instead run the exact same $S^3$-killing transgression on a <em>finite-pd</em> $3$-sphere (such as a triangulated $S^3$ or a lens space)? Transgression forces $\ev = 0$, so the nonzero interior $F$ survives and shows up as positive regular $\Ext$—producing self-orthogonal bricks rather than ARC witnesses!
+          </p>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ================================================================ -->
+  <!-- PART 4: SELF-ORTHOGONAL FAMILIES (INFINITE & FINITE GL.DIM)      -->
+  <!-- ================================================================ -->
+  <section id="act-4">
+    <div class="col">
+      <h2><span class="act-label">Part 4 &middot; Self-Orthogonal Families</span>How to Fit More Than $n(A)$ Self-Orthogonal Bricks on One Algebra</h2>
+      <p>
+        Now turn to the second mystery: <strong>how can a finite-dimensional algebra $A$ carry more than $n(A)$—or even infinitely many—mutually self-orthogonal indecomposable modules?</strong> There are two strikingly different mechanisms, depending on whether $\gldim(A)$ is infinite or finite.
+      </p>
+
+      <h3>Mechanism A (Infinite Global Dimension): Cell Strata vs. Group Representations</h3>
+      <p>
+        Why did we ever think the number of simple modules $n(A)$ should bound the number of orthogonal bricks? Because we pictured each brick occupying its own vertices of the quiver!
+      </p>
+      <p>
+        Here is how to break that intuition cleanly. Take <em>any</em> finite group $G$—say $G = (\mathbb{Z}/2)^r$, which has $2^r$ distinct $1$-dimensional sign representations over $\mathbb{Q}$. Take a $3$-dimensional space $X$ whose $G$-cover looks cohomologically like a $3$-sphere $S^3$ (the simplest example is $S^3 \to \mathbb{R}P^3$ for $G = \mathbb{Z}/2$).
+      </p>
+      <p>
+        Think of a quiver whose vertices correspond to the cells of $X$ (dimensions $0, 1, 2, 3$—requiring <strong>at most $7$ simple modules in the entire algebra</strong>, no matter how large $r$ is!). Every representation $U$ of $G$ gives a module $M_U$ on this quiver whose $\Ext$ groups only live in degrees $0$ and $3$ (computing $\Hom_G(U, V)$). Now kill that single degree-$3$ class once (by the exact same telescope from Part 3!).
+      </p>
+      <p>
+        Suddenly, <strong>all $2^r$ irreducible representations of $G$ become mutually self-orthogonal bricks</strong> ($\Hom(M_U, M_V) = 0$ for $U \neq V$, and $\Ext^{>0}(M_U, M_V) = 0$ for all pairs)—all living on $\le 7$ simple modules, and all sharing the <em>exact same dimension vector</em>! (Using representations of $\mathfrak{sl}_2$ instead of a finite group gives <em>infinitely many</em> mutually orthogonal bricks on one fixed algebra!)
+      </p>
+
+      <details class="drawer">
+        <summary>
+          <span><span class="drawer-tag proof">4-Line Gem</span> Why those equal-vector bricks automatically have $\pd = \id = \infty$</span>
+          <svg class="drawer-arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 4l6 6-6 6"/></svg>
+        </summary>
+        <div class="drawer-body">
+          <p>
+            Take two distinct $1$-dimensional representations of $G$: their bricks $M_1, M_2$ have the <strong>same dimension vector</strong> $[M_1] = [M_2] \in K_0(\mod A)$, with $\Ext^{>0}(M_i, M_j) = 0$ and $\Hom(M_1, M_2) = 0$.
+          </p>
+          <p>
+            If $\pd_A(M_1) < \infty$, the Euler pairing $\langle M_1, N \rangle = \sum_{n \ge 0} (-1)^n \dim \Ext^n(M_1, N)$ depends <em>only</em> on the class $[N] \in K_0(\mod A)$! Comparing $N = M_1$ and $N = M_2$ gives the instant contradiction
+            $$1 = \dim \End(M_1) = \langle M_1, M_1 \rangle = \langle M_1, M_2 \rangle = \dim \Hom(M_1, M_2) = 0.$$
+            Reversing the two slots gives $\id_A(M_2) = \infty$ as well—no resolution computation needed!
+          </p>
+        </div>
+      </details>
+
+      <details class="drawer">
+        <summary>
+          <span><span class="drawer-tag opt">For readers familiar with topology</span> Maps, point fibers, loop spaces on $3$-dim ARC modules, and undecidability</span>
+          <svg class="drawer-arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 4l6 6-6 6"/></svg>
+        </summary>
+        <div class="drawer-body">
+          <p>
+            This bridge between topology and $\mod A$ goes much further than finite covers:
+          </p>
+          <ul>
+            <li><strong>Maps of spaces &amp; local fibers:</strong> Any simplicial map $f : X \to Y$ between finite spaces can be realized as the comparison map $O_A(M, M) \to S_A(M, M)$ of a single finite module $M$, and the highest nonzero degree of $\Ext^i_A(M, A)$ is controlled by the <em>individual point fibers</em> $f^{-1}(y)$. For a "capped cylinder" $(S^q \times [0,1]) \cup CS^q \to [0,1]$, both total space and base are contractible ($O \simeq S \simeq \mathbb{Q}$), yet the $S^q$ fiber over the open edge forces $\Ext^{q+2}_A(M, A) \neq 0$!</li>
+            <li><strong>Loop spaces on $3$-dim ARC modules:</strong> For <em>every</em> simply connected finite CW complex $X$, there is a finite-dimensional $\mathbb{Q}$-algebra $\Gamma$ and a $3$-dimensional ARC module $M$ whose singular endomorphisms $S_\Gamma(M, M)$ are literally the based loop chains $C_*(\Omega X; \mathbb{Q})$ (composition = loop concatenation), recovering the entire rational homotopy type of $X$ (even distinguishing $\mathbb{C}P^2$ from $S^2 \vee S^4$ via a triple Massey product in degree $-4$!).</li>
+            <li><strong>Undecidability:</strong> Using loop commutators to encode arbitrary integer polynomials via Hilbert's Tenth Problem, there is a fixed rational algebra $\Lambda$, a fixed module $U$, and a sequence of modules $V_j$ for which deciding whether $\Ext^{>0}_\Lambda(U, V_j) = 0$ is undecidable!</li>
+          </ul>
+        </div>
+      </details>
+
+      <h3>Mechanism B (Finite Global Dimension): Beating the Euler Matrix!</h3>
+      <p>
+        Wait a second! Look back at that 4-line proof. In <strong>finite global dimension</strong>, the Euler pairing $\langle [M_i], [M_j] \rangle = \dim \Hom(M_i, M_j)$ is defined on $K_0(\mod A) \cong \mathbb{Z}^{n(A)}$ for <em>every</em> module. So if $\Hom(M_i, M_j) = 0$ for $i \neq j$, the Euler matrix is diagonal with positive entries—forcing $m \le n(A)$!
+      </p>
+      <p>
+        Does finite global dimension therefore rescue the Boundedness Conjecture? <strong>No!</strong> And the escape hatch is remarkably simple:
+      </p>
+      <div class="pull amber">
+        Drop $\Hom(M_i, M_j) = 0$. Instead, build bricks with <strong>$\dim \Hom(M_i, M_j) = 1$ for every pair $(i, j)$</strong>! Now the Euler matrix is the all-ones matrix—which has <strong>rank $1$</strong> whether you have $7$ bricks or infinitely many!
+      </div>
+      <p>
+        How do you actually construct infinitely many bricks with $\dim \Hom = 1$ and $\Ext^{>0} = 0$? Start with the most elementary representations imaginable: <strong>centered intervals $[-n, n]$</strong> of odd lengths $r_n = 2n + 1$ ($n = 1, 2, 3, \dots$) on a line quiver, with their middle vector $e_0$ marked!
+      </p>
+      <p>
+        Stored in a small acyclic quiver, unequal lengths $r_i \neq r_j$ leave a single unwanted extension in $\Ext^2$. Now <strong>glue two copies</strong>, comparing two traces: the full length $r_n$ versus the mark dimension $1$. For $r_i \neq r_j$, the resulting $2 \times 2$ compatibility matrix has determinant
+      </p>
+      $$\det \begin{pmatrix} 1 & -1 \\ r_j & -r_i \end{pmatrix} \;=\; r_j - r_i \;\neq\; 0,$$
+      <p>
+        which simultaneously kills <em>both</em> mixed $\Ext^2$ groups—while its dual supplies the $1$-dimensional ordinary $\Hom$!
+      </p>
+      <p>
+        Out pops an <strong>infinite family of mutually self-orthogonal bricks</strong> of $\pd = \id = 3$ on an algebra of <strong>global dimension $4$</strong> (and by standard embeddings, even on an ordinary finite poset or a Boolean lattice!). Taking any $n(A)$ bricks from an oversized equal-vector family also immediately shows that a full-count, finite-$\pd$, self-orthogonal module need <strong>not</strong> be a tilting module!
+      </p>
+    </div>
+
+    <!-- FIGURE 5: RANK-1 EULER MATRIX + SHARP CLIFF -->
+    <figure class="story-fig wide" id="fig-euler">
+      <div class="fig-top">
+        <div>
+          <div class="fig-title">Beating the Euler Matrix &amp; Where the Sharp Cliff Sits</div>
+          <div class="fig-sub">Left: why $\Hom = 0$ stops at $n(A)$ while $\Hom = \mathbb{Q}$ goes to $\infty$. Right: what is still provably bounded vs. where infinite families explode.</div>
+        </div>
+      </div>
+
+      <svg class="art" viewBox="0 0 820 264" aria-label="Diagonal versus all-ones Euler matrix and sharp global dimension threshold ladder">
+        <g transform="translate(12, 10)">
+          <rect x="0" y="0" width="394" height="244" rx="14" fill="var(--surface-soft)" stroke="var(--rule)"/>
+          <text x="197" y="25" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">Euler Matrices in Finite Global Dimension</text>
+
+          <rect x="18" y="42" width="170" height="94" rx="10" fill="var(--surface)" stroke="var(--green)" stroke-width="1.6"/>
+          <text x="103" y="62" text-anchor="middle" font-size="12" font-weight="700" fill="var(--green)">Semibrick (Hom = 0)</text>
+          <text x="103" y="84" text-anchor="middle" font-size="13" class="mono" fill="var(--ink)">diag(1, 1, 1, …)</text>
+          <text x="103" y="106" text-anchor="middle" font-size="12" fill="var(--muted)">rank = m</text>
+          <text x="103" y="124" text-anchor="middle" font-size="12" font-weight="700" fill="var(--green)">⇒ m ≤ n(A) ALWAYS</text>
+
+          <rect x="206" y="42" width="170" height="94" rx="10" fill="var(--rose-soft)" stroke="var(--rose)" stroke-width="1.6"/>
+          <text x="291" y="62" text-anchor="middle" font-size="12" font-weight="700" fill="var(--rose)">Two-Trace (Hom = ℚ)</text>
+          <text x="291" y="84" text-anchor="middle" font-size="13" class="mono" fill="var(--ink)">all-ones matrix J</text>
+          <text x="291" y="106" text-anchor="middle" font-size="12" fill="var(--ink-body)">rank = 1 forever!</text>
+          <text x="291" y="124" text-anchor="middle" font-size="12" font-weight="700" fill="var(--rose)">⇒ m = ∞ in gl.dim 4!</text>
+
+          <rect x="18" y="150" width="358" height="78" rx="10" fill="var(--surface)" stroke="var(--rule)"/>
+          <text x="197" y="170" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">Centered intervals [−n, n] (lengths r₁ = 3, r₂ = 5)</text>
+          <line x1="68" y1="191" x2="148" y2="191" stroke="var(--teal)" stroke-width="2.2"/>
+          <circle cx="68" cy="191" r="4" fill="var(--teal)"/><circle cx="108" cy="191" r="6" fill="var(--rose)"/><circle cx="148" cy="191" r="4" fill="var(--teal)"/>
+          <line x1="36" y1="212" x2="180" y2="212" stroke="var(--indigo)" stroke-width="2.2"/>
+          <circle cx="36" cy="212" r="4" fill="var(--indigo)"/><circle cx="72" cy="212" r="4" fill="var(--indigo)"/><circle cx="108" cy="212" r="6" fill="var(--rose)"/><circle cx="144" cy="212" r="4" fill="var(--indigo)"/><circle cx="180" cy="212" r="4" fill="var(--indigo)"/>
+          <text x="282" y="198" text-anchor="middle" font-size="12.5" class="mono" fill="var(--teal)" font-weight="700">det = r<tspan dy="3" font-size="72%">j</tspan><tspan dy="-3"> − r</tspan><tspan dy="3" font-size="72%">i</tspan><tspan dy="-3"> ≠ 0</tspan></text>
+          <text x="282" y="216" text-anchor="middle" font-size="11.5" fill="var(--muted)">kills mixed Ext²!</text>
+        </g>
+
+        <g transform="translate(426, 10)">
+          <rect x="0" y="0" width="382" height="244" rx="14" fill="var(--surface-soft)" stroke="var(--rule)"/>
+          <text x="191" y="25" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">The Sharp Homological Cliff</text>
+
+          <rect x="18" y="42" width="346" height="82" rx="10" fill="var(--green-soft)" stroke="var(--green)" stroke-width="1.6"/>
+          <text x="32" y="63" font-size="12.5" font-weight="700" fill="var(--green)">SAFE &amp; BOUNDED (ALWAYS ≤ n(A) / FINITE)</text>
+          <text x="32" y="83" font-size="12.5" fill="var(--ink-body)">• pd(M) ≤ 2 (any algebra!)  &middot;  3-term presilting</text>
+          <text x="32" y="101" font-size="12.5" fill="var(--ink-body)">• Every monomial algebra  &middot;  fixed dim. vector</text>
+          <text x="32" y="117" font-size="12.5" fill="var(--ink-body)">• Any left- or right-approximating family ⇒ finite</text>
+
+          <rect x="18" y="134" width="346" height="40" rx="10" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.8" stroke-dasharray="6 4"/>
+          <text x="191" y="159" text-anchor="middle" font-size="13" font-weight="700" fill="var(--amber)">gl.dim(A) = 3  —  THE OPEN CLIFF</text>
+
+          <rect x="18" y="184" width="346" height="46" rx="10" fill="var(--rose-soft)" stroke="var(--rose)" stroke-width="1.6"/>
+          <text x="32" y="204" font-size="12.5" font-weight="700" fill="var(--rose)">gl.dim(A) ≥ 4  —  INFINITE BRICK FAMILIES</text>
+          <text x="32" y="221" font-size="12" fill="var(--ink-body)">pd = id = 3, finite posets, Boolean lattices, non-tilting!</text>
+        </g>
+      </svg>
+
+      <figcaption>
+        <strong>A second route to finite global dimension:</strong> If you take a graded Type I ARC algebra from Part 2 and simply restrict to modules supported in a finite degree window $[0, N]$, the resulting algebra has finite global dimension $\le N$ and its shifted copies of the ARC witness immediately break Boundedness too!
+      </figcaption>
+    </figure>
+
+    <div class="col">
+      <details class="drawer">
+        <summary>
+          <span><span class="drawer-tag ex">Approximation Contrast</span> All positive $\Ext^{>0} = 0$ vs. just $\Ext^1 = 0$</span>
+          <svg class="drawer-arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 4l6 6-6 6"/></svg>
+        </summary>
+        <div class="drawer-body">
+          <p>
+            If a self-orthogonal family ($\Ext^{>0} = 0$ in <em>all</em> positive degrees) provides left <em>or</em> right approximations to every finite module, it must be <strong>finite</strong>! By contrast, if you only ask for $\Ext^1 = 0$ (or $\Ext^{1..t} = 0$ for any fixed $t$), <strong>infinite functorially finite rigid families DO exist</strong>—already in global dimension $2$!
+          </p>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ================================================================ -->
+  <!-- EPILOGUE: FOUR TAKEAWAYS & THREE OPEN QUESTIONS                  -->
+  <!-- ================================================================ -->
+  <section id="epilogue">
+    <div class="col">
+      <h2><span class="act-label">Takeaways</span>Four Big Ideas to Remember</h2>
+      <ul class="takeaways">
+        <li><strong>1. Look at the boundary ($D_{\sg}(A)$):</strong> The triangle $F \to O \to S$ separates ARC counterexamples into <em>Type I</em> (balanced boundary $S = \mathbb{Q} \oplus \mathbb{Q}[1]$, living on graded and symmetric algebras) and <em>Type II</em> (lone point boundary $S = \mathbb{Q}[0]$, forcing non-graded deformations).</li>
+        <li><strong>2. Orbits explain both obstructions and Type I:</strong> Over $B \ltimes K$ ($\gldim B < \infty$), ARC asks whether an orbit of $F = (K \otimes^{\mathbf{L}}_B -)[1]$ can wander without returning—which is simultaneously an infinite presilting sequence. Euler conservation forbids Type II here, and Voigt's lemma forbids automorphism twists $B \ltimes_\sigma B$.</li>
+        <li><strong>3. Joins and infinite telescopes explain Type II:</strong> Punching out one corner of $R_1[V_1] \otimes R_2[V_2]$ joins two circles into a $3$-sphere ($\Ext^3 = \mathbb{Q}$); deforming an infinite polynomial tail via $d(u^m) = m \, c u^{m-1}$ telescopes $\chi = 0$ to $\chi = 1$. Type I and Type II share this exact skeleton, cancelling layer $m$ by $1 - q^m$ versus $m$.</li>
+        <li><strong>4. Two clean ways to beat $n(A)$:</strong> In infinite global dimension, finite covers decouple simple modules (cell dimensions) from orthogonal bricks (group representations). In finite global dimension ($\gldim = 4$), allowing $\dim \Hom = 1$ collapses the Euler matrix to rank $1$, while a $2 \times 2$ trace determinant kills $\Ext^2$.</li>
+      </ul>
+
+      <h3>Three Mysteries Still Wide Open</h3>
+      <div class="open-grid">
+        <div class="open-card">
+          <h4>1. Global Dimension $3$</h4>
+          <p>
+            Modules of $\pd \le 2$ always obey $|M| \le n(A)$, while $\gldim = 4$ already has infinite brick families of $\pd = \id = 3$. What happens right on the cliff at $\gldim = 3$?
+          </p>
+        </div>
+        <div class="open-card">
+          <h4>2. Direct Trivial-Extension Orbits</h4>
+          <p>
+            For which finite-global-dimension algebras $B$ does the Serre functor $\nu$ admit a wandering orbit breaking ARC for $T(B) = B \ltimes DB$? (Geometrically, general blowups of $\mathbb{P}^2$ at $\ge 10$ points are the first open test!)
+          </p>
+        </div>
+        <div class="open-card">
+          <h4>3. Finite Fields</h4>
+          <p>
+            Over $\mathbb{Q}$, Type I cancels layers by $1 - q^m$ ($q = 2$) and Type II cancels them by $m$. Over a finite field $\mathbb{F}_p$, <em>both</em> exits disappear and bounded syzygies turn periodic—leaving finite-field ARC completely open!
+          </p>
+        </div>
+      </div>
+
+      <footer class="endnote">
+        A self-contained conceptual introduction for graduate students in representation theory of finite-dimensional algebras. Light and Dark modes can be toggled in the top bar.
+      </footer>
+    </div>
+  </section>
+</article>
+
+<script>
+(function() {
+  /* Theme toggle */
+  var root = document.documentElement;
+  var btn = document.getElementById('themeBtn');
+  var glyph = document.getElementById('themeGlyph');
+  var txt = document.getElementById('themeText');
+
+  function currentTheme() {
+    var t = root.getAttribute('data-theme');
+    if (t === 'dark' || t === 'light') return t;
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  function updateThemeBtn() {
+    var dark = currentTheme() === 'dark';
+    glyph.innerHTML = dark ? '&#9728;' : '&#9790;';
+    txt.textContent = dark ? 'Light' : 'Dark';
+  }
+  updateThemeBtn();
+  btn.addEventListener('click', function() {
+    var next = currentTheme() === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('arc-story-theme', next); } catch (e) {}
+    updateThemeBtn();
+  });
+
+  /* Scroll progress & active nav */
+  var bar = document.getElementById('progressBar');
+  var secs = Array.prototype.slice.call(document.querySelectorAll('article section[id]'));
+  var links = Array.prototype.slice.call(document.querySelectorAll('.nav-links a'));
+  function onScroll() {
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    bar.style.width = (max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0) + '%';
+    var cur = secs[0] ? secs[0].id : '';
+    for (var i = 0; i < secs.length; i++) {
+      if (secs[i].getBoundingClientRect().top <= 140) cur = secs[i].id;
+    }
+    links.forEach(function(a) {
+      a.classList.toggle('active', a.getAttribute('href') === '#' + cur);
+    });
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  /* SVG helper */
+  var NS = 'http://www.w3.org/2000/svg';
+  function el(tag, attrs, text) {
+    var n = document.createElementNS(NS, tag);
+    for (var k in attrs) {
+      if (Object.prototype.hasOwnProperty.call(attrs, k)) n.setAttribute(k, attrs[k]);
+    }
+    if (text !== undefined) n.textContent = text;
+    return n;
+  }
+
+  /* -------- Figure 1: Interactive Disk + Spectrum -------- */
+  var fosGrid = document.getElementById('fosGrid');
+  var fosMarks = document.getElementById('fosMarks');
+  var fosNote = document.getElementById('fosNote');
+  var diskRing = document.getElementById('diskRing');
+  var diskInner = document.getElementById('diskInner');
+  var diskInnerTxt = document.getElementById('diskInnerTxt');
+  var diskInnerSub = document.getElementById('diskInnerSub');
+  var diskBoundTxt = document.getElementById('diskBoundTxt');
+
+  var degs = [-3, -2, -1, 0, 1, 2, 3];
+  var x0 = 80, dx = 64;
+  var rowY = { F: 44, O: 102, S: 160 };
+
+  degs.forEach(function(d, idx) {
+    var x = x0 + idx * dx;
+    fosGrid.appendChild(el('line', {
+      x1: x, y1: 16, x2: x, y2: 186,
+      stroke: d === 0 ? 'var(--rule-strong)' : 'var(--rule)',
+      'stroke-width': d === 0 ? '1.8' : '1',
+      'stroke-dasharray': d === 0 ? '' : '3 3'
+    }));
+    fosGrid.appendChild(el('text', {
+      x: x, y: 206, 'text-anchor': 'middle', 'font-size': '12.5',
+      'font-weight': d === 0 ? '700' : '500',
+      fill: d === 0 ? 'var(--ink)' : 'var(--muted)'
+    }, d > 0 ? '+' + d : '' + d));
+  });
+  fosGrid.appendChild(el('line', { x1: 48, y1: 186, x2: 492, y2: 186, stroke: 'var(--rule-strong)', 'stroke-width': '1.2' }));
+
+  var fosData = {
+    type2: {
+      F: [], O: [0], S: [0],
+      links: [{ r1: 'O', d1: 0, r2: 'S', d2: 0, col: 'var(--rose)', lbl: '≃' }],
+      ringOp: '1', inOp: '0.16', inTxt: 'F = 0', inSub: 'empty interior', bTxt: 'Boundary S = ℚ',
+      note: '<strong>Type II ARC witness:</strong> The interior vanishes completely ($F = 0$), so $O \\simeq S \\simeq \\mathbb{Q}[0]$—only the scalar identity survives in all integer degrees! Because $\\chi(S) = 1 \\neq 0$, this can never live on a symmetric algebra or a square-zero extension $B \\ltimes K$ of finite global dimension.'
+    },
+    type1: {
+      F: [0], O: [0], S: [-1, 0],
+      links: [{ r1: 'S', d1: -1, r2: 'F', d2: 0, col: 'var(--amber)', lbl: '∂ ≃' }],
+      ringOp: '1', inOp: '1', inTxt: 'F = ℚ[0]', inSub: 'balances S', bTxt: 'Boundary S = ℚ ⊕ ℚ[1]',
+      note: '<strong>Type I ARC witness:</strong> A nonzero interior class (such as $\\ker \\ev_0 = \\mathbb{Q}$ or $\\Tor_{2j}(M^*, M) = \\mathbb{Q}$) pairs via $\\partial$ with a negative odd singular class $H^{-1}(S) = \\mathbb{Q}$, giving balanced alternating sum $\\chi(S) = 1 - 1 = 0$. This is the kind that lives over graded and symmetric algebras.'
+    },
+    sop: {
+      F: [2], O: [0], S: [0, 1],
+      links: [{ r1: 'S', d1: 1, r2: 'F', d2: 2, col: 'var(--amber)', lbl: '∂ ≃' }],
+      ringOp: '1', inOp: '1', inTxt: 'F in deg +2', inSub: 'regular Ext ≠ 0', bTxt: 'Boundary H¹(S) ≠ 0',
+      note: '<strong>Self-orthogonal module (not ARC):</strong> All positive ordinary self-extensions vanish ($O = \\mathbb{Q}[0]$), yet positive extensions into $A$ survive ($H^2(F) = \\mathbb{Q}$), producing a positive singular class $H^1(S) = \\mathbb{Q}$.'
+    },
+    perf: {
+      F: [0, 2], O: [0, 2], S: [],
+      links: [{ r1: 'F', d1: 0, r2: 'O', d2: 0, col: 'var(--green)', lbl: '≃' }, { r1: 'F', d1: 2, r2: 'O', d2: 2, col: 'var(--green)', lbl: '≃' }],
+      ringOp: '0.16', inOp: '1', inTxt: 'F ≃ O', inSub: 'closed (no ∂)', bTxt: 'Boundary S = 0',
+      note: '<strong>Finite projective dimension:</strong> The boundary disappears completely ($S = 0$)! Every derived self-map factors through projectives, so $F \\xrightarrow{\\sim} O$ in every degree.'
+    }
+  };
+
+  function drawFos(key) {
+    var d = fosData[key];
+    while (fosMarks.firstChild) fosMarks.removeChild(fosMarks.firstChild);
+    diskRing.setAttribute('stroke-opacity', d.ringOp);
+    diskInner.setAttribute('opacity', d.inOp);
+    diskInnerTxt.textContent = d.inTxt;
+    diskInnerSub.textContent = d.inSub;
+    diskBoundTxt.textContent = d.bTxt;
+
+    var strokeMap = { F: 'var(--amber)', O: 'var(--teal)', S: 'var(--rose)' };
+    var fillMap = { F: 'var(--amber-soft)', O: 'var(--teal-soft)', S: 'var(--rose-soft)' };
+
+    ['F', 'O', 'S'].forEach(function(row) {
+      degs.forEach(function(deg, idx) {
+        var cx = x0 + idx * dx;
+        if (d[row].indexOf(deg) !== -1) {
+          fosMarks.appendChild(el('rect', {
+            x: cx - 18, y: rowY[row] - 14, width: 36, height: 28, rx: 9,
+            fill: fillMap[row], stroke: strokeMap[row], 'stroke-width': '2'
+          }));
+          fosMarks.appendChild(el('text', {
+            x: cx, y: rowY[row] + 5, 'text-anchor': 'middle',
+            'font-size': '13.5', 'font-weight': '700', fill: strokeMap[row]
+          }, 'ℚ'));
+        } else {
+          fosMarks.appendChild(el('circle', {
+            cx: cx, cy: rowY[row], r: 3, fill: 'var(--rule-strong)', opacity: '0.6'
+          }));
+        }
+      });
+    });
+
+    d.links.forEach(function(lk) {
+      var x1 = x0 + degs.indexOf(lk.d1) * dx, y1 = rowY[lk.r1];
+      var x2 = x0 + degs.indexOf(lk.d2) * dx, y2 = rowY[lk.r2];
+      var dyOff = y2 > y1 ? 16 : -16;
+      var dxOff = x2 === x1 ? 0 : (x2 > x1 ? 10 : -10);
+      fosMarks.appendChild(el('line', {
+        x1: x1 + dxOff, y1: y1 + dyOff, x2: x2 - dxOff, y2: y2 - dyOff,
+        stroke: lk.col, 'stroke-width': '2', 'stroke-dasharray': '4 3'
+      }));
+      fosMarks.appendChild(el('text', {
+        x: (x1 + x2) / 2 + (x1 === x2 ? 16 : -16), y: (y1 + y2) / 2 + 4,
+        'font-size': '11.5', 'font-weight': '700', fill: lk.col
+      }, lk.lbl));
+    });
+
+    fosNote.innerHTML = d.note;
+    if (window.MathJax && window.MathJax.typesetPromise) {
+      window.MathJax.typesetPromise([fosNote]).catch(function() {});
+    }
+  }
+
+  var fosBtns = Array.prototype.slice.call(document.querySelectorAll('#fosTabs .tab'));
+  fosBtns.forEach(function(b) {
+    b.addEventListener('click', function() {
+      fosBtns.forEach(function(x) { x.classList.remove('active'); });
+      b.classList.add('active');
+      drawFos(b.getAttribute('data-mode'));
+    });
+  });
+  drawFos('type2');
+
+  /* -------- Figure 3: Interactive Telescope over Q -------- */
+  var teleSvg = document.getElementById('teleSvg');
+  var teleNote = document.getElementById('teleNote');
+
+  function drawTele(mode) {
+    while (teleSvg.firstChild) teleSvg.removeChild(teleSvg.firstChild);
+
+    var tx0 = 96, tdx = 64, tyBase = 242, tdy = 54;
+
+    teleSvg.appendChild(el('text', { x: 40, y: 24, 'font-size': '12', 'font-weight': '700', fill: 'var(--muted)' }, 'Weight e'));
+    teleSvg.appendChild(el('text', { x: 774, y: 278, 'font-size': '12', 'font-weight': '700', fill: 'var(--muted)' }, 'Degree n'));
+
+    for (var n = 0; n <= 10; n++) {
+      var gx = tx0 + n * tdx;
+      teleSvg.appendChild(el('line', {
+        x1: gx, y1: 34, x2: gx, y2: 256,
+        stroke: 'var(--rule)', 'stroke-width': '1', 'stroke-dasharray': '3 3'
+      }));
+      teleSvg.appendChild(el('text', {
+        x: gx, y: 276, 'text-anchor': 'middle', 'font-size': '12', 'font-weight': '500', fill: 'var(--muted)'
+      }, '' + n));
+    }
+
+    for (var m = 0; m <= 3; m++) {
+      var gy = tyBase - m * tdy;
+      teleSvg.appendChild(el('line', { x1: 72, y1: gy, x2: 766, y2: gy, stroke: 'var(--rule)', 'stroke-width': '1' }));
+      teleSvg.appendChild(el('text', {
+        x: 60, y: gy + 4, 'text-anchor': 'end', 'font-size': '12', 'font-weight': '600', fill: 'var(--muted)'
+      }, 'e = ' + (2 * m)));
+    }
+
+    if (mode === 'graded') {
+      for (var m = 0; m <= 3; m++) {
+        var ux = tx0 + 2 * m * tdx;
+        var cx = tx0 + (2 * m + 3) * tdx;
+        var yr = tyBase - m * tdy;
+        teleSvg.appendChild(el('rect', {
+          x: ux - 25, y: yr - 17, width: (cx - ux) + 50, height: 34, rx: 10,
+          fill: 'var(--teal-soft)', stroke: 'var(--teal)', 'stroke-width': '1.2', 'stroke-dasharray': '5 3'
+        }));
+        teleSvg.appendChild(el('text', {
+          x: (ux + cx) / 2, y: yr + 4, 'text-anchor': 'middle',
+          'font-size': '11.5', 'font-weight': '700', fill: 'var(--teal)'
+        }, 'χ = 1 − 1 = 0'));
+      }
+    } else {
+      for (var m = 1; m <= 3; m++) {
+        var x1 = tx0 + 2 * m * tdx, y1 = tyBase - m * tdy;
+        var x2 = tx0 + (2 * m + 1) * tdx, y2 = tyBase - (m - 1) * tdy;
+        teleSvg.appendChild(el('line', {
+          x1: x1 + 17, y1: y1 + 14, x2: x2 - 17, y2: y2 - 14,
+          stroke: 'var(--rose)', 'stroke-width': '2.4'
+        }));
+        teleSvg.appendChild(el('polygon', {
+          points: (x2 - 14) + ',' + (y2 - 11) + ' ' + (x2 - 24) + ',' + (y2 - 12) + ' ' + (x2 - 18) + ',' + (y2 - 21),
+          fill: 'var(--rose)'
+        }));
+        teleSvg.appendChild(el('rect', {
+          x: (x1 + x2) / 2 - 15, y: (y1 + y2) / 2 - 9, width: 30, height: 18, rx: 6,
+          fill: 'var(--surface)', stroke: 'var(--rose)', 'stroke-width': '1.1'
+        }));
+        teleSvg.appendChild(el('text', {
+          x: (x1 + x2) / 2, y: (y1 + y2) / 2 + 4, 'text-anchor': 'middle',
+          'font-size': '11', 'font-weight': '700', fill: 'var(--rose)'
+        }, '×' + m));
+      }
+      var sx1 = tx0 + 8 * tdx + 20, sy1 = 38;
+      var sx2 = tx0 + 9 * tdx - 16, sy2 = tyBase - 3 * tdy - 14;
+      teleSvg.appendChild(el('line', {
+        x1: sx1, y1: sy1, x2: sx2, y2: sy2,
+        stroke: 'var(--rose)', 'stroke-width': '2', 'stroke-dasharray': '4 3'
+      }));
+      teleSvg.appendChild(el('polygon', {
+        points: (sx2 + 2) + ',' + (sy2 + 2) + ' ' + (sx2 - 8) + ',' + (sy2 + 1) + ' ' + (sx2 - 2) + ',' + (sy2 - 8),
+        fill: 'var(--rose)'
+      }));
+      teleSvg.appendChild(el('text', {
+        x: sx1 - 6, y: 31, 'text-anchor': 'middle', 'font-size': '10.5', 'font-weight': '700', fill: 'var(--rose)'
+      }, 'u⁴ (×4)'));
+    }
+
+    for (var m = 0; m <= 3; m++) {
+      var yr = tyBase - m * tdy;
+      var ux = tx0 + 2 * m * tdx;
+      var uLbl = m === 0 ? '1' : (m === 1 ? 'u' : 'u' + (m === 2 ? '²' : '³'));
+      var uAlive = (mode === 'graded') || (m === 0);
+
+      teleSvg.appendChild(el('rect', {
+        x: ux - 22, y: yr - 14, width: 44, height: 28, rx: 9,
+        fill: uAlive ? (mode === 'graded' ? 'var(--surface)' : 'var(--green-soft)') : 'var(--surface)',
+        stroke: uAlive ? (mode === 'graded' ? 'var(--teal)' : 'var(--green)') : 'var(--rule-strong)',
+        'stroke-width': uAlive ? '2.2' : '1.3', opacity: uAlive ? '1' : '0.45'
+      }));
+      teleSvg.appendChild(el('text', {
+        x: ux, y: yr + 5, 'text-anchor': 'middle', 'font-size': '13.5', 'font-weight': '700',
+        fill: uAlive ? (mode === 'graded' ? 'var(--teal)' : 'var(--green)') : 'var(--muted)',
+        opacity: uAlive ? '1' : '0.55'
+      }, uLbl));
+
+      var cx = tx0 + (2 * m + 3) * tdx;
+      var cLbl = m === 0 ? 'c' : (m === 1 ? 'cu' : 'cu' + (m === 2 ? '²' : '³'));
+      var cAlive = (mode === 'graded');
+      teleSvg.appendChild(el('rect', {
+        x: cx - 22, y: yr - 14, width: 44, height: 28, rx: 9,
+        fill: 'var(--surface)',
+        stroke: cAlive ? 'var(--rose)' : 'var(--rule-strong)',
+        'stroke-width': cAlive ? '2.2' : '1.3', opacity: cAlive ? '1' : '0.45'
+      }));
+      teleSvg.appendChild(el('text', {
+        x: cx, y: yr + 5, 'text-anchor': 'middle', 'font-size': '13.5', 'font-weight': '700',
+        fill: cAlive ? 'var(--rose)' : 'var(--muted)', opacity: cAlive ? '1' : '0.55'
+      }, cLbl));
+    }
+
+    teleSvg.appendChild(el('text', { x: 742, y: 66, 'font-size': '15', 'font-weight': '700', fill: 'var(--muted)' }, '↗  …'));
+
+    if (mode === 'graded') {
+      teleNote.innerHTML = '<strong>Before deformation ($d = 0$):</strong> Inside each horizontal weight row $e = 2m$, the even class $u^m$ and the odd class $cu^m$ cancel to $\\chi_e = 1 - 1 = 0$. The total cohomology is infinite: $\\Lambda(c_3) \\otimes \\mathbb{Q}[u_2]$.';
+    } else {
+      teleNote.innerHTML = '<strong>After deformation ($d(u^m) = m\\,cu^{m-1}$):</strong> Because every integer $m = 1, 2, 3, \\dots$ is invertible in $\\mathbb{Q}$, every diagonal pair $(u^m, cu^{m-1})$ cancels—leaving <strong>only the lone scalar $1$</strong> at $(0, 0)$! That is why an infinite graded shadow was forced.';
+    }
+    if (window.MathJax && window.MathJax.typesetPromise) {
+      window.MathJax.typesetPromise([teleNote]).catch(function() {});
+    }
+  }
+
+  var teleBtns = Array.prototype.slice.call(document.querySelectorAll('#teleTabs .tab'));
+  teleBtns.forEach(function(b) {
+    b.addEventListener('click', function() {
+      teleBtns.forEach(function(x) { x.classList.remove('active'); });
+      b.classList.add('active');
+      drawTele(b.getAttribute('data-tele'));
+    });
+  });
+  drawTele('deformed');
+})();
+</script>
+</body>
+</html>

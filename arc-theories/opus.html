@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modules That Pretend to Be Spaces</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<style>
+/* VOICE everyday learning: a long-form explainer for graduate students
+   IDEA a topology notebook: every module is drawn as the space its Ext algebra imitates
+   PICTURE circle, then 3-sphere, then a contractible space: the recipe in three steps
+   COLOUR white or night ground, indigo for spaces, coral for obstructions, green for vanishing
+   TYPE Inter Tight for headings and labels, Source Serif 4 for reading
+   LAYOUT title over a full-width hero figure; then one reading column with figures and folded proofs */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1118);
+--ink:light-dark(#15171c,#e7e9f0);
+--mute:light-dark(#5b6170,#a0a7b8);
+--line:light-dark(#dde1ea,#2a3245);
+--panel:light-dark(#f3f5fb,#161b27);
+--a1:light-dark(#3346c9,#93a2ff);
+--a1s:light-dark(#e6e9fb,#1d2444);
+--a2:light-dark(#cf4325,#ff7d5e);
+--a2s:light-dark(#fbe8e3,#3a1f1a);
+--a3:light-dark(#0f7f65,#45d3aa);
+--a3s:light-dark(#e0f3ed,#123129);}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.62 "Source Serif 4",Georgia,serif;overflow-x:clip}
+h1,h2,h3,nav,.lab,summary,button,.kicker,figcaption,table,.recall{font-family:"Inter Tight",system-ui,sans-serif}
+a{color:var(--a1)}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.navin{max-width:1180px;margin:auto;display:flex;gap:4px;align-items:center;padding:8px max(16px,4vw);overflow-x:auto;white-space:nowrap}
+.navin a{font-size:14px;color:var(--mute);text-decoration:none;padding:6px 9px;border-radius:6px}
+.navin a:hover{color:var(--ink);background:var(--panel)}
+.navin .home{color:var(--ink);font-weight:700;margin-right:6px}
+#theme{margin-left:auto;font-size:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:6px 12px;cursor:pointer;min-height:36px}
+header{padding:clamp(28px,5vw,64px) max(16px,4vw) 8px;max-width:1180px;margin:auto}
+h1{font-size:clamp(34px,5.4vw,56px);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;max-width:16ch}
+.dek{font-size:clamp(18px,2vw,21px);color:var(--mute);max-width:60ch;margin:0}
+.hero{max-width:1180px;margin:18px auto 0;padding:0 max(16px,4vw)}
+main{max-width:760px;margin:auto;padding:0 max(16px,4vw) 80px}
+section{padding-top:28px}
+h2{font-size:clamp(26px,3.2vw,34px);line-height:1.1;letter-spacing:-.015em;margin:44px 0 12px}
+h3{font-size:20px;margin:30px 0 8px;letter-spacing:-.01em}
+.kicker{font-size:14px;color:var(--a1);font-weight:600;margin:48px 0 -34px}
+p{margin:0 0 14px}
+ol.road{padding-left:1.3em}ol.road li{margin-bottom:6px}
+.fig{margin:22px 0;overflow-x:auto}
+.fig svg{display:block;width:100%;min-width:540px;height:auto}
+.hero svg{min-width:620px}
+.fig-sc{overflow-x:auto}
+figcaption{font-size:14px;color:var(--mute);margin-top:6px;line-height:1.45}
+svg text{font-family:"Inter Tight",system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.sv-ink{stroke:var(--ink);fill:none}
+.sv-mute{stroke:var(--mute);fill:none}
+.sv-a1{stroke:var(--a1);fill:none}
+.sv-a2{stroke:var(--a2);fill:none}
+.sv-a3{stroke:var(--a3);fill:none}
+.f-a1{fill:var(--a1)}.f-a2{fill:var(--a2)}.f-a3{fill:var(--a3)}.f-ink{fill:var(--ink)}
+.f-a1s{fill:var(--a1s)}.f-a2s{fill:var(--a2s)}.f-a3s{fill:var(--a3s)}.f-panel{fill:var(--panel)}.f-bg{fill:var(--bg)}
+.t-mute{fill:var(--mute)!important}.t-a1{fill:var(--a1)!important}.t-a2{fill:var(--a2)!important}.t-a3{fill:var(--a3)!important}
+.box{border-left:4px solid var(--a1);background:var(--a1s);padding:14px 18px;border-radius:0 10px 10px 0;margin:20px 0}
+.box.warn{border-color:var(--a2);background:var(--a2s)}
+.box.ok{border-color:var(--a3);background:var(--a3s)}
+.box p:last-child,.box ul:last-child{margin-bottom:0}
+.lab{font-size:14px;font-weight:700;display:block;margin-bottom:4px}
+.recall{font-size:14px;color:var(--mute);border:1px dashed var(--line);border-radius:8px;padding:8px 12px;margin:14px 0}
+.recall b{color:var(--ink)}
+details{border:1px solid var(--line);border-radius:10px;margin:16px 0;background:var(--panel)}
+summary{cursor:pointer;padding:11px 16px;font-size:15px;font-weight:600;list-style:none;display:flex;gap:10px;align-items:baseline}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";color:var(--a1);font-weight:700;width:12px}
+details[open] summary::before{content:"−"}
+summary .tag{font-weight:500;color:var(--mute);font-size:13px;margin-left:auto}
+details>div{padding:2px 18px 12px;font-size:16px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:14.5px;width:100%;margin:14px 0}
+th,td{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--mute)}
+.widget{border:1px solid var(--line);border-radius:12px;padding:14px;margin:22px 0;background:var(--panel)}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.btns button{font-size:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:7px 12px;cursor:pointer;min-height:38px}
+.btns button[aria-pressed=true]{background:var(--a1);color:var(--bg);border-color:var(--a1)}
+.wrow{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px;align-items:center}
+.wout{font-family:"Inter Tight",system-ui,sans-serif;font-size:14px}
+.bars{display:grid;gap:4px}
+.bar{display:grid;grid-template-columns:4.5em minmax(0,1fr) 1.5em;gap:8px;align-items:center}
+.bar i{display:block;height:14px;border-radius:3px;background:var(--a2)}
+.bar i.z{background:var(--a3);width:6px!important}
+.note{font-size:14px;color:var(--mute);margin-top:8px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:14px;margin:18px 0}
+.card{border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.card h4{font-family:"Inter Tight",system-ui,sans-serif;margin:0 0 4px;font-size:16px}
+.card p{font-size:15.5px;margin:0}
+input[type=range]{width:100%;accent-color:var(--a1);min-height:30px}
+.verdict{font-weight:600}
+.verdict.bad{color:var(--a2)}.verdict.good{color:var(--a3)}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px;padding:22px max(16px,4vw);max-width:760px;margin:auto}
+.katex{font-size:1.04em}
+.katex-display{overflow-x:auto;overflow-y:hidden;padding:4px 0}
+@media(max-width:700px){.wrow{grid-template-columns:minmax(0,1fr)}body{font-size:16.5px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" class="f-ink"/></marker>
+<marker id="arA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" class="f-a2"/></marker>
+</defs></svg>
+
+<nav><div class="navin">
+<a class="home" href="#top">Modules as spaces</a>
+<a href="#shape">1 · The shape</a><a href="#recipe">2 · The recipe</a><a href="#spaces">3 · Real spaces</a><a href="#families">4 · Families</a><a href="#finite">5 · Finite gl.dim</a><a href="#summary">Summary</a>
+<button id="theme" type="button" aria-label="Switch colour theme">Dark</button>
+</div></nav>
+
+<header id="top">
+<h1>Modules that pretend to be spaces</h1>
+<p class="dek">Why the Auslander–Reiten conjecture fails over $\mathbb Q$, why self-orthogonal modules can outnumber the simple modules, and the one idea behind both.</p>
+</header>
+
+<div class="hero fig">
+<svg viewBox="0 0 1100 330" role="img" aria-label="Three stages: a circle, two linked circles forming a 3-sphere, and a contractible cone">
+<rect x="10" y="10" width="320" height="310" rx="16" class="f-panel"/>
+<text x="30" y="44" font-size="17" font-weight="700">1. A point that drifts</text>
+<circle cx="170" cy="165" r="78" class="sv-a1" stroke-width="3"/>
+<g class="f-a2"><circle cx="248" cy="165" r="7"/><circle cx="225" cy="110" r="6" opacity=".85"/><circle cx="170" cy="87" r="5" opacity=".7"/><circle cx="115" cy="110" r="4.4" opacity=".55"/><circle cx="92" cy="165" r="3.8" opacity=".45"/></g>
+<text x="30" y="282" font-size="15">its syzygies walk along a line of modules</text>
+<text x="30" y="304" font-size="15" class="t-a1">self-extensions look like a circle</text>
+<path d="M338 165 H 380" class="sv-ink" stroke-width="2" marker-end="url(#ar)"/>
+<text x="344" y="152" font-size="13" class="t-mute">glue</text>
+<rect x="390" y="10" width="320" height="310" rx="16" class="f-panel"/>
+<text x="410" y="44" font-size="17" font-weight="700">2. Glue two of them</text>
+<ellipse cx="520" cy="165" rx="70" ry="48" class="sv-a1" stroke-width="10" opacity=".9"/>
+<ellipse cx="600" cy="165" rx="70" ry="48" class="sv-a1" stroke-width="10" opacity=".55"/>
+<path d="M565 128 A70 48 0 0 1 588 140" class="sv-a1" stroke-width="10" opacity=".9"/>
+<text x="410" y="282" font-size="15">the two circles pin each other</text>
+<text x="410" y="304" font-size="15" class="t-a1">self-extensions look like a 3-sphere</text>
+<path d="M718 165 H 760" class="sv-ink" stroke-width="2" marker-end="url(#ar)"/>
+<text x="716" y="152" font-size="13" class="t-mute">+1 vertex</text>
+<rect x="770" y="10" width="320" height="310" rx="16" class="f-panel"/>
+<text x="790" y="44" font-size="17" font-weight="700">3. Contract it</text>
+<ellipse cx="930" cy="215" rx="88" ry="22" class="sv-a1" stroke-width="3"/>
+<path d="M842 215 L930 92 L1018 215" class="sv-a1" stroke-width="3"/>
+<path d="M868 215 L930 92 M900 233 L930 92 M960 233 L930 92 M992 215 L930 92" class="sv-a1" stroke-width="1" opacity=".45"/>
+<circle cx="930" cy="92" r="7" class="f-a3"/>
+<text x="790" y="282" font-size="15">one new vertex makes it contractible</text>
+<text x="790" y="304" font-size="15" class="t-a3">only the identity is left: a counterexample</text>
+</svg>
+<figcaption>The whole story in one picture. Each panel shows a module, drawn as the space whose cohomology its self-extensions imitate.</figcaption>
+</div>
+
+<main>
+
+<p>Two beliefs guided the homological theory of finite-dimensional algebras for decades.</p>
+
+<div class="grid2">
+<div class="card"><h4>The Auslander–Reiten conjecture</h4><p>If $\operatorname{Ext}^i_A(M,M)=0$ and $\operatorname{Ext}^i_A(M,A)=0$ for all $i\ge1$, then $M$ is projective.</p></div>
+<div class="card"><h4>The counting belief</h4><p>A family of indecomposables with no positive Ext between any two members (itself included) has at most $n(A)$ members, the number of simples, as a tilting module does.</p></div>
+</div>
+
+<p>Both fail over $\mathbb Q$. There is a nonprojective module satisfying both ARC conditions, and there are algebras of global dimension four with infinitely many mutually Ext-orthogonal indecomposables.</p>
+
+<p>Written as quivers with relations, the counterexamples look like machine code. Behind them is one idea: <b>the self-extension algebra $\operatorname{Ext}^*(X,X)$ of a module can behave like the cohomology ring of a space, and ordinary ring constructions act on it like gluing and contracting spaces.</b> The article follows that idea in five steps.</p>
+
+<ol class="road">
+<li><a href="#shape">What a counterexample must look like.</a> Two species, and a conservation law that forces an infinite cancellation.</li>
+<li><a href="#recipe">A general recipe</a> that performs this cancellation: circle, sphere, point.</li>
+<li><a href="#spaces">The same recipe fed with a real space.</a> It gives self-orthogonal modules instead of ARC counterexamples, and we see why.</li>
+<li><a href="#families">Doing it for a whole family at once.</a> More orthogonal bricks than simples.</li>
+<li><a href="#finite">Reaching finite global dimension</a> with a rank-one trick.</li>
+</ol>
+
+<p>Everything is over $\mathbb Q$ and finite-dimensional. No topology is assumed; the few facts used are explained when they appear.</p>
+
+<!-- ================= 1 ================= -->
+<p class="kicker">Part 1</p>
+<section id="shape">
+<h2>What a counterexample must look like</h2>
+
+<h3>Three kinds of self-maps</h3>
+<p>Both questions live naturally in the <b>singularity category</b> $D_{\mathrm{sg}}(A)=D^b(\operatorname{mod}A)/K^b(\operatorname{proj}A)$. Three facts are all we need:</p>
+<ul>
+<li>a module is zero there exactly when it has finite projective dimension;</li>
+<li>a syzygy is a shift: $\Omega X\cong X[-1]$;</li>
+<li>maps exist in every integer degree, including negative ones.</li>
+</ul>
+
+<p>For a module $X$ we compare three complexes of self-maps. They fit in one exact triangle:</p>
+$$\underbrace{\mathbf R\!\operatorname{Hom}_A(X,A)\otimes^{\mathbf L}_A X}_{F:\ \text{maps through projectives}}\;\longrightarrow\;\underbrace{\mathbf R\!\operatorname{Hom}_A(X,X)}_{O:\ \text{ordinary self-maps}}\;\longrightarrow\;\underbrace{\mathbf R\!\operatorname{Hom}_{D_{\mathrm{sg}}}(X,X)}_{S:\ \text{singular self-maps}}$$
+<p>Concretely, a self-map of a projective resolution that is nonzero in only finitely many degrees factors through a bounded complex of projectives. Such maps form $F$, and $S$ is what remains when they are discarded. It helps to picture $X$ as a manifold: $O$ is everything, $F$ is the interior, and $S$ is the boundary.</p>
+
+<div class="fig">
+<svg viewBox="0 0 760 250" role="img" aria-label="Three disks: all interior, interior and boundary, pure boundary">
+<g transform="translate(20,20)">
+<circle cx="100" cy="100" r="80" class="f-a1s"/><circle cx="100" cy="100" r="80" class="sv-a1" stroke-width="2" stroke-dasharray="5 5"/>
+<text x="100" y="98" font-size="15" text-anchor="middle">all interior</text>
+<text x="100" y="118" font-size="13" text-anchor="middle" class="t-mute">F = O, S = 0</text>
+<text x="100" y="212" font-size="15" text-anchor="middle" font-weight="700">finite projective dim.</text>
+</g>
+<g transform="translate(270,20)">
+<circle cx="100" cy="100" r="80" class="f-a1s"/><circle cx="100" cy="100" r="80" class="sv-a2" stroke-width="6"/>
+<text x="100" y="98" font-size="15" text-anchor="middle">interior and</text>
+<text x="100" y="118" font-size="15" text-anchor="middle" class="t-a2">boundary</text>
+<text x="100" y="212" font-size="15" text-anchor="middle" font-weight="700">a typical module</text>
+</g>
+<g transform="translate(520,20)">
+<circle cx="100" cy="100" r="80" class="sv-a3" stroke-width="6"/>
+<text x="100" y="98" font-size="15" text-anchor="middle">no interior</text>
+<text x="100" y="118" font-size="13" text-anchor="middle" class="t-a3">F = 0, O = S</text>
+<text x="100" y="212" font-size="15" text-anchor="middle" font-weight="700">pure boundary</text>
+</g>
+</svg>
+<figcaption>Ordinary self-maps $O$ are built from the interior $F$ and the boundary $S$ by a long exact sequence. Finite projective dimension means no boundary at all.</figcaption>
+</div>
+
+<h3>ARC in this language</h3>
+<p>If $\operatorname{Ext}^{>0}(M,A)=0$, the positive ordinary self-extensions of $M$ are exactly its positive singular self-maps. So a counterexample is a module that is nonzero in $D_{\mathrm{sg}}(A)$ (that is, of infinite projective dimension) but has <b>no singular self-maps in positive degrees</b>. In a derived category such objects are everywhere; ARC says a singularity category has none.</p>
+
+<p>What about degree zero and negative degrees? For a counterexample $M$ with $\operatorname{End}(M)=\mathbb Q$, degree zero is just $\mathbb Q$, and the negative degrees turn out to be Tor groups. This splits counterexamples into two species.</p>
+
+<div class="fig">
+<svg viewBox="0 0 760 215" role="img" aria-label="Singular self-maps by degree for Type I and Type II">
+<g id="species"></g>
+</svg>
+<figcaption>Singular self-maps of a counterexample, degree by degree. Positive degrees must vanish. Type I has extra classes in negative degrees, in the simplest case one class in degree −1. Type II has only the identity.</figcaption>
+</div>
+
+<div class="grid2">
+<div class="card"><h4>Type I</h4><p>Besides the identity there are negative singular self-maps; the simplest pattern is one class in degree $-1$. These classes are nonzero maps through projectives. Every counterexample over a symmetric algebra is of this type: there $\operatorname{Hom}(M,M[-1])$ is dual to $\operatorname{End}(M)$, by Auslander–Reiten duality in the stable category.</p></div>
+<div class="card"><h4>Type II</h4><p>Singular self-maps: only the identity. Then there are no maps through projectives at all; the module is pure boundary. Its ordinary and singular self-maps are both just $\mathbb Q$.</p></div>
+</div>
+
+<details><summary>Why negative degrees are Tor groups<span class="tag">proof</span></summary><div>
+<p>Let $M$ be a counterexample with $\operatorname{End}(M)=\mathbb Q$. Since $\operatorname{Ext}^{>0}(M,A)=0$, the dual $M^*=\operatorname{Hom}(M,A)$ sits in degree 0, so $F=M^*\otimes^{\mathbf L}_AM$ lives in degrees $\le0$ with $H^{-j}(F)=\operatorname{Tor}_j(M^*,M)$. Also $O=\mathbb Q$. In degree 0 the long exact sequence reads $M^*\otimes_AM\to\mathbb Q\to\operatorname{End}_{D_{\mathrm{sg}}}(M)\to0$. The last term is nonzero, so the first map is zero, and the sequence then gives $\operatorname{Hom}_{D_{\mathrm{sg}}}(M,M[-j-1])\cong\operatorname{Tor}_j(M^*,M)$ for $j\ge0$. In particular Type II means $F=0$.</p>
+</div></details>
+
+<h3>A conservation law</h3>
+<p>Many algebras are graded, $\Lambda=\Lambda_0\oplus\Lambda_1\oplus\cdots$, with $\Lambda_0$ of finite global dimension: for instance any quiver algebra whose relations are homogeneous for positive arrow weights. Over such an algebra every singular map has a second grading, a <i>weight</i>. Count classes with signs (even degree $+1$, odd degree $-1$) in each weight separately.</p>
+
+<div class="box"><span class="lab">Conservation law</span>
+<p>Over a graded algebra with $\Lambda_0$ of finite global dimension, if a module has only finitely many singular self-maps, their signed count is zero in every weight.</p></div>
+
+<p>Type I passes this test: the identity ($+1$) and the class in degree $-1$ ($-1$) sum to zero. Type II fails it: the identity alone counts $1$. So <b>Type II counterexamples cannot live over graded algebras.</b></p>
+
+<p>Every algebra is a filtered deformation of its radical-graded algebra $\operatorname{gr}A$, which is graded with semisimple degree-zero part. A deformation cannot change the signed count of a finite pattern. So a Type II counterexample over $A$ must come from an <i>infinite</i> pattern over $\operatorname{gr}A$, where every weight cancels, which the deformation regroups so that one class is left. The only way to make $0+0+0+\cdots$ equal $1$ is a telescope:</p>
+
+<div class="fig">
+<svg viewBox="0 0 760 280" role="img" aria-label="Telescope: rows cancel horizontally, the deformation pairs classes diagonally, one class is left">
+<g id="tele"></g>
+</svg>
+<figcaption>Left: before deformation, each weight row holds one even class $u^m$ and one odd class $c\,u^m$; every row sums to zero. Right: the deformation adds a differential $d(u^m)=m\,c\,u^{m-1}$, pairing classes across rows. Over $\mathbb Q$ every multiplier $m$ is invertible, every pair cancels, and only $1$ survives.</figcaption>
+</div>
+
+<details><summary>Why the conservation law holds<span class="tag">sketch</span></summary><div>
+<p>Write $\Lambda=B\ltimes K$ with $B=\Lambda_0$ and $K=\Lambda_{\ge1}$. Tensoring $0\to K\to\Lambda\to B\to0$ with an inflated $B$-module shows that in $D_{\mathrm{sg}}(\Lambda)$ every object $X$ is isomorphic to $(K\otimes^{\mathbf L}_BX)[1]$. So moving by one weight is a functor on $D^b(\operatorname{mod}B)$, and it acts on the finite-rank group $K_0(B)$ by a matrix $\varphi$. The signed count in weight $e$ is $\langle\varphi^eu,v\rangle$ for fixed vectors $u,v$. Such a sequence satisfies a linear recurrence; if it vanishes for all large $e$, it vanishes for all $e$.</p>
+</div></details>
+
+<p>So both species start from an infinite <b>polynomial tower</b> $1,u,u^2,\dots$ and must cancel it. Type II cancels it by a derivative, $u^m\mapsto m\,c\,u^{m-1}$. Type I, as we will see, cancels it by a difference, $u^m\mapsto(1-q^m)u^m$. The rest of the article explains how to build such a tower and how to switch the cancellation on.</p>
+</section>
+
+<!-- ================= 2 ================= -->
+<p class="kicker">Part 2</p>
+<section id="recipe">
+<h2>A general recipe: circle, sphere, point</h2>
+
+<p>We aim for Type II. Here is the target, restated in words.</p>
+<div class="box"><span class="lab">Target</span>
+<p>Find a module $X$ whose only self-extension is the identity, which has no maps through projectives (pure boundary), and whose $\operatorname{Ext}^i(X,A)$ vanishes for large $i$. Then $X$ has infinite projective dimension and a high syzygy $\Omega^dX$ is a counterexample to ARC.</p></div>
+
+<details><summary>Why a high syzygy is a counterexample<span class="tag">proof</span></summary><div>
+<p>With no maps through projectives, singular self-maps equal ordinary ones, which are $\mathbb Q$ in degree 0. So the identity survives in $D_{\mathrm{sg}}$ and the projective dimension is infinite. If $\operatorname{Ext}^i(X,A)=0$ for $i>d$, then $M=\Omega^dX$ has no positive Ext into $A$, so its positive self-extensions are its positive singular self-maps. Those are the same as for $X$, since $M\cong X[-d]$ in $D_{\mathrm{sg}}$, and they vanish.</p>
+</div></details>
+
+<p>The recipe reaches this target in three steps, each a general construction:</p>
+
+<div class="fig">
+<svg viewBox="0 0 980 250" role="img" aria-label="Pipeline: circle input, join, sphere, add one vertex, point">
+<g id="pipe"></g>
+</svg>
+<figcaption>Only the input is specific. Steps 2 and 3 are general constructions that work for any input with the stated properties.</figcaption>
+</div>
+
+<div class="box ok"><span class="lab">The recipe as a theorem</span>
+<p>Let $V$ be a module over any finite-dimensional $\mathbb Q$-algebra $R$ such that</p>
+<ul>
+<li>$\operatorname{Ext}^*_R(V,V)=\mathbb Q\oplus\mathbb Q\tau$ with $\tau$ in degree 1 (a "circle");</li>
+<li>$\tau$ comes from a derivation of $R$ (explained in Step 1);</li>
+<li>$V$ has no maps through projectives, and $\operatorname{Ext}^i(V,R)=0$ for large $i$.</li>
+</ul>
+<p>Then gluing two copies of $V$ and adding one vertex produces an algebra with a Type II counterexample to ARC.</p></div>
+
+<h3>Step 1 · A circle: why the input must drift</h3>
+
+<p>Why should ARC be true? If $\operatorname{Ext}^{>0}(M,A)=0$, then $\operatorname{Ext}^n(M,M)=\underline{\operatorname{Hom}}(\Omega^nM,M)$. So ARC says the syzygies of $M$ must eventually see $M$ again. Either they come back (recurrence), and the isomorphism $\Omega^pM\cong M$ is a nonzero class in $\operatorname{Ext}^p$, or they wander through infinitely many different modules. The natural supply of those is a continuous family, and a module moving in a family has a tangent vector, a class in $\operatorname{Ext}^1$. The input of the recipe accepts this: it drifts forever and pays with exactly one tangent class $\tau$.</p>
+
+<p>The simplest example uses the Kronecker algebra $B$ (arrows $x,y:1\to2$) and its points $V(\lambda)=(\mathbb Q\rightrightarrows\mathbb Q;\ x=1,\ y=\lambda)$. Add a loop $a$ at both vertices with
+$$a^2=0,\qquad ay=ya,\qquad ax=q\,xa .$$
+The resulting 8-dimensional algebra $K$ is $B[a]/(a^2)$ twisted by $x\mapsto qx$. Over $K$ the syzygy of $V(\lambda)$ is $V(q\lambda)$ up to a module of finite projective dimension. So the syzygies walk along the orbit $\lambda,q\lambda,q^2\lambda,\dots$ on the projective line of slopes.</p>
+
+<div class="widget" id="driftw">
+<div class="btns" role="group" aria-label="choose q"></div>
+<div class="wrow">
+<div class="fig-sc"><svg id="driftsvg" viewBox="0 0 320 250" style="width:100%;max-width:340px;display:block;margin:auto" role="img" aria-label="Orbit of the slope on the projective line"></svg></div>
+<div class="wout"><div style="font-weight:600;margin-bottom:6px">dim Extⁿ_K(V(1), V(1))</div><div class="bars" id="driftbars"></div><div class="note" id="driftnote"></div></div>
+</div>
+</div>
+
+<p>Each return of the orbit to $\lambda$ adds self-extensions. For $q=2$ the orbit never returns, and
+$$\operatorname{Ext}^*_K(V,V)=\mathbb Q\oplus\mathbb Q\tau,\qquad\tau\text{ in degree }1,$$
+the cohomology ring of a circle. Rescaling $y\mapsto sy$ is a symmetry of the whole algebra $K$. Its derivative is a derivation $\delta$ of $K$, and $\tau$ is the infinitesimal motion of $V$ along it. <b>So $\tau$ is a property of the algebra acting on $V$, not of $V$ alone.</b> This matters in Step 3.</p>
+
+<p>This drifting point also has no maps through projectives, and its Ext into $K$ stops after degree 1. It satisfies all three conditions of the recipe. Other drifting points work too, for example modules $M_a$ over the 4-dimensional quantum exterior algebra $\mathbb Q\langle x,y\rangle/(x^2,y^2,yx+qxy)$, where $\Omega M_a\cong M_{qa}$.</p>
+
+<h3>Step 2 · Glue two circles into a sphere</h3>
+
+<p>The circle cannot be used directly: its class $\tau$ is in degree 1, and Step 3 can only remove a class in degree 3. Topology knows how to move a circle class up: the <b>join</b> of two circles is the 3-sphere. Picture $S^3$ as two solid tori glued along their boundary torus. Each circle bounds a disk on the other side and disappears; what is left is one class in degree 3.</p>
+
+<p>For modules, take two inputs $(R_1,V_1)$ and $(R_2,V_2)$ and a triangular algebra $T$ whose modules are triples, glued by two maps:</p>
+
+<div class="fig">
+<svg viewBox="0 0 760 200" role="img" aria-label="The glued module: V1 and V2 both map to V1 tensor V2">
+<g font-size="15">
+<rect x="40" y="70" width="170" height="56" rx="10" class="f-a1s"/><rect x="40" y="70" width="170" height="56" rx="10" class="sv-a1" stroke-width="2"/>
+<text x="125" y="96" text-anchor="middle" font-weight="700">V₁</text><text x="125" y="115" text-anchor="middle" font-size="13" class="t-mute">over R₁: circle 1</text>
+<rect x="550" y="70" width="170" height="56" rx="10" class="f-a1s"/><rect x="550" y="70" width="170" height="56" rx="10" class="sv-a1" stroke-width="2"/>
+<text x="635" y="96" text-anchor="middle" font-weight="700">V₂</text><text x="635" y="115" text-anchor="middle" font-size="13" class="t-mute">over R₂: circle 2</text>
+<rect x="285" y="70" width="190" height="56" rx="10" class="f-panel"/><rect x="285" y="70" width="190" height="56" rx="10" class="sv-ink" stroke-width="2"/>
+<text x="380" y="96" text-anchor="middle" font-weight="700">V₁ ⊗ V₂</text><text x="380" y="115" text-anchor="middle" font-size="13" class="t-mute">over R₁⊗R₂: a torus</text>
+<path d="M212 98 H280" class="sv-ink" stroke-width="2" marker-end="url(#ar)"/>
+<path d="M548 98 H480" class="sv-ink" stroke-width="2" marker-end="url(#ar)"/>
+<text x="246" y="88" text-anchor="middle" font-size="13">id</text><text x="514" y="88" text-anchor="middle" font-size="13">id</text>
+<text x="380" y="168" text-anchor="middle" font-size="14" class="t-mute">X = (V₁, V₂, V₁⊗V₂): two solid tori glued along a torus</text>
+</g>
+</svg>
+</div>
+
+<p>A self-map of $X$ is a self-map of $V_1$ and one of $V_2$ that induce the same self-map of $V_1\otimes V_2$. This gives a Mayer–Vietoris sequence:</p>
+<div class="scroll"><table>
+<tr><th>degree</th><th>circle 1 ⊕ circle 2</th><th>torus</th><th>comparison</th><th>result for $X$</th></tr>
+<tr><td>0</td><td>$\mathbb Q\oplus\mathbb Q$</td><td>$\mathbb Q$</td><td>onto</td><td>$\operatorname{End}(X)=\mathbb Q$</td></tr>
+<tr><td>1</td><td>$\tau_1,\ \tau_2$</td><td>$\tau_1,\ \tau_2$</td><td>bijective</td><td>nothing in degrees 1, 2</td></tr>
+<tr><td>2</td><td>none</td><td>$\tau_1\tau_2$</td><td>zero</td><td>one class $c$ in degree 3</td></tr>
+</table></div>
+<p>So $\operatorname{Ext}^*_T(X,X)=\mathbb Q\oplus\mathbb Q c$ with $c$ in degree 3: a sphere. In words, a deformation of $X$ may only move in the direction of circle 1 (to stay compatible with $V_1$) and only in the direction of circle 2 (to stay compatible with $V_2$), so it cannot move. Yet the resolution of $X$ still drifts, and the other two conditions of the recipe pass through the gluing.</p>
+
+<h3>Step 3 · One vertex contracts the sphere</h3>
+
+<p>A class cannot be removed by changing the module. It can be removed by changing the algebra. The key is that $c$ comes from the algebra. A <b>Hochschild class</b> of $T$ is a self-extension of $T$ as a bimodule; tensoring it with any module $Y$ gives a self-extension of $Y$, for all modules at once. The derivation behind $\tau$ in Step 1 is such a class in degree 1, and gluing turns it into a degree-3 class $\eta$ of $T$ with $\eta_X=c$.</p>
+
+<p>Now add one vertex. The smallest example shows why this helps: the quiver $0\rightleftarrows1$ with both composites zero has $\Omega^2S_0=S_0$, so a single new vertex creates a polynomial tower $\mathbb Q[u]$ with $u$ in degree 2. Attaching one new vertex to $T$, with the multiplication twisted by $\eta$, does the same to $X$: over the new algebra $L$ the module $X$ sees a tower of copies of itself, two degrees apart, and the gluing between floor $m-1$ and floor $m$ is $m\,\eta$. This is exactly the telescope of Part 1:</p>
+$$d(u^m)=m\,c\,u^{m-1},\qquad\text{so over }\mathbb Q:\qquad\operatorname{Ext}^*_L(X,X)=\mathbb Q .$$
+<p>Degree 3 was needed because $u$ has degree 2 and the differential raises degree by one. In topology, this is the path space of $S^3$: it is contractible, and its fibre over $S^3$ is the loop space, whose cohomology is $\mathbb Q[u]$.</p>
+
+<details><summary>The algebra with one extra vertex<span class="tag">construction</span></summary><div>
+<p>Put $J=\operatorname{End}_{\mathbb Q}(T)/T$. The bimodule sequence $0\to T\to\operatorname{End}_{\mathbb Q}(T)\to J\to0$ has a middle term with no higher Hochschild cohomology, so a degree-3 class $\eta$ of $T$ is the same as a square-zero extension $T'$ of $T$ by $J$. Then
+$$L=\begin{pmatrix}T' & T\\ DT & \mathbb Q\end{pmatrix},\qquad T\cdot DT=\operatorname{End}_{\mathbb Q}(T)\twoheadrightarrow J\subset T',\quad DT\cdot T=0 .$$
+An exact sequence $0\to T\to P_1\to P_0\to T\to0$ with $P_0,P_1$ projective gives $\Omega^2_LT=T$; this is the variable $u$. When $\eta=0$ the tower splits and nothing cancels; the twist by $\eta$ is what switches on $d(u^m)=m\,c\,u^{m-1}$.</p>
+</div></details>
+
+<h3>The other exit: Type I</h3>
+
+<p>The derivative is one way to cancel a polynomial tower. The other way is a difference. Take a tower and a copy of it twisted by a scalar $q$, so that $u$ acts on the copy as $qu$, and glue them along "identity minus twist". On floor $m$ this map is multiplication by $1-q^m$.</p>
+
+<div class="fig">
+<svg viewBox="0 0 760 290" role="img" aria-label="Type I and Type II exits side by side">
+<rect x="10" y="10" width="360" height="270" rx="14" class="f-panel"/>
+<rect x="390" y="10" width="360" height="270" rx="14" class="f-panel"/>
+<text x="30" y="42" font-size="17" font-weight="700">Type I: a difference</text>
+<text x="410" y="42" font-size="17" font-weight="700">Type II: a derivative</text>
+<g id="exits" font-size="14"></g>
+<text x="30" y="266" font-size="14" class="t-mute">needs q of infinite order</text>
+<text x="410" y="266" font-size="14" class="t-mute">needs every m invertible</text>
+</svg>
+<figcaption>Type I: floor $m$ is multiplied by $1-q^m$. This is invertible for $m\ge1$ when $q$ is not a root of unity, and zero on floor 0, so floor 0 leaves two classes: the identity and the extra class in degree $-1$. Type II: floor $m$ is multiplied by $m$, and only the identity is left.</figcaption>
+</div>
+
+<p>The two exits are related: $(f(u)-f(qu))/((1-q)u)$ is the $q$-derivative of $f$, which becomes the ordinary derivative as $q\to1$. The first counterexamples to ARC, which were also counterexamples to Tachikawa's conjecture for symmetric algebras, used this Type I exit. They built a polynomial tower from a drifting module over the quantum exterior algebra and cancelled it by gluing two twists $\lambda\ne\mu$, with floor $m$ multiplied by $\lambda^m-\mu^m$.</p>
+
+<p>This also shows why $\mathbb Q$ matters. Type I needs a scalar of infinite multiplicative order, and Type II needs the integers $m$ to be invertible.</p>
+</section>
+
+<!-- ================= 3 ================= -->
+<p class="kicker">Part 3</p>
+<section id="spaces">
+<h2>Feeding the recipe a real space</h2>
+
+<p>In Part 2 "circle" and "sphere" were analogies. They can also be literal. This changes the outcome, and the change explains the self-orthogonal pathologies.</p>
+
+<h3>Spaces inside module categories</h3>
+<p>Triangulate a space $Y$. Its faces, ordered by inclusion, form a finite poset, and its incidence algebra $A_Y$ is a finite-dimensional algebra of finite global dimension. The constant module $\mathbb Q_Y$ (a copy of $\mathbb Q$ at every face, identity maps) is resolved by chains of faces, and the resulting complex is the simplicial cochain complex. So
+$$\operatorname{Ext}^*_{A_Y}(\mathbb Q_Y,\mathbb Q_Y)=H^*(Y;\mathbb Q),$$
+with Yoneda product equal to cup product. For a triangulated 3-sphere this is $\mathbb Q\oplus\mathbb Q c$ with $c$ in degree 3, exactly what Step 2 produced.</p>
+
+<div class="fig">
+<svg viewBox="0 0 760 220" role="img" aria-label="A triangle and its face poset">
+<g transform="translate(40,20)">
+<path d="M90 20 L170 160 L10 160 Z" class="f-a1s"/>
+<path d="M90 20 L170 160 L10 160 Z" class="sv-a1" stroke-width="3"/>
+<circle cx="90" cy="20" r="6" class="f-ink"/><circle cx="170" cy="160" r="6" class="f-ink"/><circle cx="10" cy="160" r="6" class="f-ink"/>
+<text x="90" y="190" font-size="14" text-anchor="middle" class="t-mute">a triangulated space</text>
+</g>
+<g transform="translate(300,20)" font-size="14">
+<g class="f-ink"><circle cx="40" cy="150" r="7"/><circle cx="190" cy="150" r="7"/><circle cx="340" cy="150" r="7"/><circle cx="40" cy="80" r="7"/><circle cx="190" cy="80" r="7"/><circle cx="340" cy="80" r="7"/></g>
+<circle cx="190" cy="14" r="8" class="f-a1"/>
+<path d="M40 150 L40 80 M40 150 L190 80 M190 150 L40 80 M190 150 L340 80 M340 150 L190 80 M340 150 L340 80 M40 80 L190 14 M190 80 L190 14 M340 80 L190 14" class="sv-mute" stroke-width="1.6"/>
+<text x="400" y="154">vertices</text><text x="400" y="84">edges</text><text x="400" y="18">triangle</text>
+<text x="190" y="190" text-anchor="middle" class="t-mute">the face poset: its incidence algebra sees the cohomology of the space</text>
+</g>
+</svg>
+</div>
+
+<details><summary>For readers who know local systems<span class="tag">algebraic topology</span></summary><div>
+<p>A module over $A_Y$ whose arrows all act invertibly is a local system, the same as a representation $U$ of $\pi_1(Y)$. For two of them, $\operatorname{Ext}^i_{A_Y}(M_U,M_V)\cong H^i(Y;\operatorname{Hom}(U,V))$, cohomology with local coefficients. Part 4 uses this.</p>
+</div></details>
+
+<h3>Same recipe, different result</h3>
+<p>Feed $\mathbb Q_{S^3}$ into Step 3. Its ordinary self-extensions are again cancelled down to $\mathbb Q$, so the result is <b>self-orthogonal</b>. But it is not an ARC counterexample. The difference is the picture from Part 1:</p>
+
+<div class="fig">
+<svg viewBox="0 0 760 300" role="img" aria-label="Two inputs to the same machine: pure boundary gives ARC, all interior gives a self-orthogonal brick">
+<g id="twoin"></g>
+</svg>
+<figcaption>Same Step 3, two inputs. The glued drifting circles are pure boundary: nothing passes through projectives. The sphere from a triangulation has finite projective dimension, so it is all interior. That interior survives the contraction and reappears as a singular self-map in degree 1.</figcaption>
+</div>
+
+<p>Recall: the interior $F$ consists of maps through projectives, and the boundary $S$ of singular self-maps. A module over an incidence algebra has finite projective dimension, so before Step 3 its sphere lives entirely in the interior and its singular self-maps are zero. After Step 3 the module acquires infinite projective dimension (and infinite injective dimension), and the old interior moves to the boundary one degree up. The result has:</p>
+<ul>
+<li>ordinary self-extensions $\mathbb Q$: a self-orthogonal brick of infinite projective and injective dimension;</li>
+<li>one singular self-map in degree 1, so every syzygy with no positive Ext into $A$ still has $\operatorname{Ext}^1\ne0$: never an ARC counterexample.</li>
+</ul>
+
+<details><summary>Where the degree-1 class comes from<span class="tag">computation</span></summary><div>
+<p>The singular self-maps of the result are modelled by $\mathbb Q[u,u^{-1}]\otimes\Lambda(c)$ with $du=c$: the tower now runs in both directions. On positive powers integration works as before. On negative powers it fails once: $c\,u^{-1}=du/u$ is closed but has no antiderivative, because $\log u$ is not a Laurent polynomial. That class sits in degree $3-2=1$.</p>
+</div></details>
+
+<div class="box"><span class="lab">The dichotomy</span>
+<p>Pure-boundary input (drift) gives ARC counterexamples. Input with interior (a real space) gives self-orthogonal bricks of infinite projective and injective dimension. Real spaces are much easier to find than drifting modules, and they come in families. That is the next part.</p></div>
+</section>
+
+<!-- ================= 4 ================= -->
+<p class="kicker">Part 4</p>
+<section id="families">
+<h2>A whole family at once</h2>
+
+<p class="recall"><b>Pathology produced here:</b> more self-orthogonal bricks than simple modules, even infinitely many, all with the same dimension vector, on an algebra of infinite global dimension.</p>
+
+<p>Step 3 removes a Hochschild class, and a Hochschild class acts on every module at once. So one extra vertex can make a whole family self-orthogonal, provided the family looks like this before Step 3:</p>
+<ul>
+<li>between two different members there is no Ext in any degree;</li>
+<li>each member has Ext only in degree 0 (scalars) and degree 3, linked by the common class.</li>
+</ul>
+<p>In other words, every member is a 3-sphere and different members do not see each other. Two natural sources:</p>
+
+<div class="grid2">
+<div class="card"><h4>Representations of a finite group</h4><p>Take a 3-dimensional space with a covering, with group $G$, whose total space has the rational cohomology of $S^3$. For each representation $U$ of $G$ take the corresponding local system. Averaging over $G$ leaves only $\operatorname{Hom}_G(U,V)$, in degrees 0 and 3. Different irreducibles are invisible to each other.</p></div>
+<div class="card"><h4>Representations of $\mathfrak{sl}_2$</h4><p>The Lie algebra cohomology of $\mathfrak{sl}_2$ is that of the group $SU(2)$, which is the 3-sphere. With coefficients $\operatorname{Hom}(V_a,V_b)$ between irreducibles it is $\mathbb Q$ in degrees 0 and 3 if $a=b$ and zero otherwise.</p></div>
+</div>
+
+<p>After one extra vertex:</p>
+<div class="scroll"><table>
+<tr><th>Input</th><th>Simples of the algebra</th><th>Self-orthogonal bricks</th></tr>
+<tr><td>$G=(\mathbb Z/2)^r$, its $2^r$ sign characters</td><td>at most 7</td><td>$2^r$, all 4-dimensional with one dimension vector</td></tr>
+<tr><td>any finite group $G$</td><td>at most 7</td><td>all representations of $G$, embedded fully faithfully</td></tr>
+<tr><td>$\mathfrak{sl}_2$, irreducibles $V_1,V_2,\dots$</td><td>4</td><td>infinitely many</td></tr>
+</table></div>
+
+<div class="fig">
+<svg viewBox="0 0 760 200" role="img" aria-label="Eight sign characters become eight bricks">
+<g id="chars" font-size="13"></g>
+<text x="380" y="190" font-size="14" text-anchor="middle" class="t-mute">G = (ℤ/2)³: eight characters become eight bricks of one dimension vector, on at most seven simples</text>
+</svg>
+</div>
+
+<p>The bricks are pairwise Hom-orthogonal, and positive Ext vanishes between all pairs. They have infinite projective and injective dimension, as Part 3 predicts, and in fact must:</p>
+
+<details open><summary>Why equal-vector orthogonal bricks have infinite projective dimension<span class="tag">four lines</span></summary><div>
+<p>Let $M_1,M_2$ be such bricks with the same dimension vector. If $\operatorname{pd}M_1<\infty$, the number $\sum_i(-1)^i\dim\operatorname{Ext}^i(M_1,N)$ depends only on the class of $N$ in $K_0$. It equals $\dim\operatorname{End}(M_1)=1$ for $N=M_1$ and $\dim\operatorname{Hom}(M_1,M_2)=0$ for $N=M_2$. Contradiction. The same argument in the other variable gives infinite injective dimension.</p>
+</div></details>
+
+<p>So these algebras have infinite global dimension. Is that forced? Part 5.</p>
+</section>
+
+<!-- ================= 5 ================= -->
+<p class="kicker">Part 5</p>
+<section id="finite">
+<h2>Finite global dimension: the rank-one trick</h2>
+
+<p class="recall"><b>Pathology produced here:</b> arbitrarily many, even infinitely many, mutually self-orthogonal bricks on an algebra of global dimension four.</p>
+
+<h3>The Euler wall</h3>
+<p>If $\operatorname{gl.dim}A<\infty$, the Euler form $\langle X,Y\rangle=\sum_i(-1)^i\dim\operatorname{Ext}^i(X,Y)$ is a bilinear form on $K_0(A)\cong\mathbb Z^{n(A)}$. For a self-orthogonal family it is simply $\dim\operatorname{Hom}(M_i,M_j)$. For the families of Part 4 this matrix is the identity, which has rank equal to the number of members. So in finite global dimension such a family has at most $n(A)$ members. To beat the wall, the members must have maps between them.</p>
+
+<div class="widget" id="eulw">
+<div class="btns" role="group" aria-label="Hom pattern"></div>
+<label for="mslider" class="wout">Number of bricks m = <b id="mval">8</b>, on an algebra with n(A) = 6 simples</label>
+<input type="range" id="mslider" min="1" max="14" value="8">
+<div class="wrow">
+<div class="fig-sc"><svg id="eulsvg" viewBox="0 0 260 260" style="width:100%;max-width:260px;display:block;margin:auto" role="img" aria-label="Euler matrix of the family"></svg></div>
+<div class="wout" id="eulout"></div>
+</div>
+</div>
+
+<p>If every pair of bricks has a one-dimensional space of maps, the Euler matrix is the all-ones matrix. It has rank one however many bricks there are, so $K_0$ gives no bound.</p>
+
+<h3>How to make every pair share one map</h3>
+<p>Start with modules that almost work: bricks $X_1,X_2,\dots$ over an algebra of global dimension two, with no Hom and no $\operatorname{Ext}^1$ between different members, but one unwanted class in $\operatorname{Ext}^2(X_i,X_j)$ for each $i\ne j$.</p>
+
+<p>Example. Take the Kronecker quiver $u\rightrightarrows v$ with arrows $b,c$, add a source $s$ with arrows $a_1,\dots,a_r:s\to u$, and impose $(c-\lambda_ib)a_i=0$ for distinct scalars $\lambda_i$. Let $X_i$ be one-dimensional at each vertex, with $a_i=1$, the other $a_j=0$, $b=1$, $c=\lambda_i$: a point of slope $\lambda_i$ attached to its own arrow. Different slopes leave exactly one class in $\operatorname{Ext}^2$.</p>
+
+<p>Now take two copies of the algebra and glue them, comparing them through two traces with different weights, so that the second copy sees $X_i$ with a weight $w_i$. A mixed class from $X_i$ to $X_j$ has to be compatible with both copies, giving two linear equations:</p>
+
+<div class="fig">
+<svg viewBox="0 0 760 230" role="img" aria-label="Two lines through the origin">
+<g transform="translate(30,15)">
+<rect x="0" y="0" width="330" height="200" rx="12" class="f-panel"/>
+<path d="M30 170 H300 M40 180 V20" class="sv-mute" stroke-width="1.2"/>
+<path d="M40 170 L230 20" class="sv-a1" stroke-width="3"/>
+<path d="M40 170 L300 60" class="sv-a2" stroke-width="3"/>
+<circle cx="40" cy="170" r="7" class="f-a3"/>
+<text x="232" y="16" font-size="14" class="t-a1">copy 1: s = t</text>
+<text x="196" y="58" font-size="14" class="t-a2">copy 2: w_j s = w_i t</text>
+<text x="56" y="160" font-size="14" class="t-a3">only 0</text>
+<text x="165" y="192" font-size="14" text-anchor="middle" font-weight="700">i ≠ j: the Ext² class dies</text>
+</g>
+<g transform="translate(400,15)">
+<rect x="0" y="0" width="330" height="200" rx="12" class="f-panel"/>
+<path d="M30 170 H300 M40 180 V20" class="sv-mute" stroke-width="1.2"/>
+<path d="M40 170 L230 20" class="sv-a1" stroke-width="6" opacity=".5"/>
+<path d="M40 170 L230 20" class="sv-a2" stroke-width="2.5" stroke-dasharray="7 6"/>
+<text x="150" y="70" font-size="14">one common line</text>
+<text x="165" y="192" font-size="14" text-anchor="middle" font-weight="700">i = j: the scalars survive</text>
+</g>
+</svg>
+<figcaption>For different members the two equations are independent (determinant $w_i-w_j\ne0$), so the mixed $\operatorname{Ext}^2$ vanishes. For the same member they coincide, so the endomorphisms stay scalar.</figcaption>
+</div>
+
+<p>The unwanted class does not simply disappear. Gluing two layers trades degree 2 for degree 0, and it comes back as a <b>one-dimensional space of maps</b> $X_i\to X_j$. That is exactly the all-ones pattern the Euler wall allows.</p>
+
+<div class="box ok"><span class="lab">Result</span>
+<p>For every $r$ there is an algebra with six simples and global dimension four carrying $r$ bricks of one dimension vector, with no positive Ext between any two of them. Using infinitely many labels instead (for instance centered intervals $[-n,n]$ on a line, or the irreducibles of $\mathfrak{sl}_2$) gives infinite families on one algebra of global dimension four.</p></div>
+
+<p>Global dimension four is close to optimal. A self-orthogonal module of projective dimension at most two has at most $n(A)$ summands, with equality only for tilting modules, while some of the infinite families above have projective dimension three. Whether global dimension three allows more than $n(A)$ is open.</p>
+
+<h3>A by-product: full count is not tilting</h3>
+<p>Take any six of the bricks above. Their sum is a self-orthogonal module of finite projective dimension with exactly $n(A)=6$ summands. It is not tilting: all six summands have the same class in $K_0$, so they cannot span it. "Self-orthogonal with $n(A)$ summands" no longer implies tilting once projective dimension three is allowed.</p>
+</section>
+
+<!-- ================= summary ================= -->
+<section id="summary">
+<h2>Summary: which idea makes which pathology</h2>
+<div class="scroll"><table>
+<tr><th>Pathology</th><th>How it is made</th><th>Key idea</th></tr>
+<tr><td>A nonprojective $M$ with $\operatorname{Ext}^{>0}(M,M\oplus A)=0$, Type II</td><td>drifting circle, join to a sphere, one vertex</td><td>a derivative cancels the tower ($\times m$)</td></tr>
+<tr><td>The same, Type I, also over symmetric algebras</td><td>drifting module, polynomial tower, two twists</td><td>a difference cancels the tower ($\times(1-q^m)$)</td></tr>
+<tr><td>Self-orthogonal brick of infinite projective and injective dimension</td><td>a real sphere (face poset) and one vertex</td><td>input with interior: one class survives in degree 1</td></tr>
+<tr><td>More orthogonal bricks than simples, even infinitely many</td><td>local systems of a group, or $\mathfrak{sl}_2$, and one vertex</td><td>one Hochschild class acts on the whole family</td></tr>
+<tr><td>The same in global dimension four</td><td>two-trace gluing</td><td>Hom of dimension one between all pairs: rank-one Euler matrix</td></tr>
+<tr><td>Self-orthogonal, $n(A)$ summands, finite pd, not tilting</td><td>$n(A)$ members of an equal-vector family</td><td>equal classes cannot span $K_0$</td></tr>
+</table></div>
+
+<h3>The dictionary</h3>
+<div class="scroll"><table>
+<tr><th>Topology</th><th>Modules</th></tr>
+<tr><td>a space and its cohomology</td><td>a module $X$ and $\operatorname{Ext}^*(X,X)$</td></tr>
+<tr><td>interior and boundary</td><td>maps through projectives and singular self-maps</td></tr>
+<tr><td>a circle</td><td>a drifting module with one tangent class</td></tr>
+<tr><td>join of two circles = 3-sphere</td><td>triangular gluing of two drifting modules</td></tr>
+<tr><td>the class of the 3-sphere</td><td>a Hochschild class of degree 3</td></tr>
+<tr><td>loop space, cohomology $\mathbb Q[u]$</td><td>one new vertex with $\Omega^2=\mathrm{id}$</td></tr>
+<tr><td>contractible path space</td><td>$d(u)=c$: only the identity is left</td></tr>
+<tr><td>local systems on a space</td><td>modules over a face poset</td></tr>
+</table></div>
+</section>
+
+</main>
+<footer>An expository article on the Auslander–Reiten conjecture and self-orthogonal modules over ℚ. December 2026.</footer>
+
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script>
+{
+const root=document.documentElement;
+const tb=document.getElementById('theme');
+const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+const syncBtn=()=>{tb.textContent=isDark()?'Light':'Dark'};
+tb.addEventListener('click',()=>{root.dataset.theme=isDark()?'light':'dark';syncBtn()});
+syncBtn();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',syncBtn);
+const pressed=(box,btn)=>{box.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===btn?'true':'false'))};
+const sup=n=>String(n).split('').map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]).join('');
+const pw=(b,m)=>m===0?'1':(m===1?b:b+sup(m));
+
+/* species: singular self-maps by degree */
+{let s='';const x0=150,dx=70;
+ [['Type I',60],['Type II',150]].forEach(([nm,y],k)=>{
+  s+=`<text x="20" y="${y+5}" font-size="16" font-weight="700">${nm}</text>`;
+  s+=`<rect x="${x0+3.5*dx}" y="${y-24}" width="${3*dx+20}" height="48" rx="8" class="f-a2s"/>`;
+  for(let d=-3;d<=3;d++){const x=x0+(d+3)*dx;s+=`<line x1="${x}" y1="${y-14}" x2="${x}" y2="${y+14}" class="sv-mute" stroke-width="1"/>`;
+   if(k===1)s+=`<text x="${x}" y="${y+42}" font-size="13" text-anchor="middle" class="t-mute">${d}</text>`;}
+  s+=`<line x1="${x0-20}" y1="${y}" x2="${x0+6*dx+20}" y2="${y}" class="sv-mute" stroke-width="1.5"/>`;
+  s+=`<circle cx="${x0+3*dx}" cy="${y}" r="10" class="f-a3"/><text x="${x0+3*dx}" y="${y-18}" font-size="12" text-anchor="middle">id</text>`;
+  if(k===0)s+=`<circle cx="${x0+2*dx}" cy="${y}" r="10" class="f-a1"/>`;
+  s+=`<text x="${x0+5*dx+10}" y="${y+5}" font-size="13" text-anchor="middle" class="t-a2">must be zero</text>`;
+ });
+ s+=`<text x="${x0+3*dx}" y="210" font-size="13" text-anchor="middle" class="t-mute">degree</text>`;
+ document.getElementById('species').innerHTML=s;}
+
+/* telescope */
+{let s='';const yL=[70,120,170,220];
+ s+=`<text x="40" y="30" font-size="15" font-weight="700">graded shadow</text><text x="420" y="30" font-size="15" font-weight="700">after deformation</text>`;
+ for(let side=0;side<2;side++){const ox=side?400:20;
+  for(let m=0;m<4;m++){const y=yL[m];
+   s+=`<text x="${ox+10}" y="${y+5}" font-size="12" class="t-mute">weight ${2*m}</text>`;
+   const okEven=side===1&&m===0;
+   s+=`<rect x="${ox+90}" y="${y-15}" width="70" height="30" rx="7" class="${okEven?'f-a3':'f-a1s'}"/><text x="${ox+125}" y="${y+5}" text-anchor="middle" font-size="15" ${okEven?'font-weight="700"':''}>${pw('u',m)}</text>`;
+   s+=`<rect x="${ox+230}" y="${y-15}" width="80" height="30" rx="7" class="f-a2s"/><text x="${ox+270}" y="${y+5}" text-anchor="middle" font-size="15">${m===0?'c':'c·'+pw('u',m)}</text>`;
+   if(side===0){s+=`<text x="${ox+195}" y="${y+5}" text-anchor="middle" font-size="14" class="t-mute">+1 −1</text>`;}
+   else if(m>0){s+=`<path d="M${ox+160} ${y-6} L${ox+230} ${yL[m-1]+10}" class="sv-a2" stroke-width="2" marker-end="url(#arA)"/><text x="${ox+186}" y="${(y+yL[m-1])/2+2}" font-size="13" class="t-a2">×${m}</text>`;}
+  }
+  s+=`<text x="${ox+125}" y="248" text-anchor="middle" font-size="14" class="t-mute">⋮</text><text x="${ox+270}" y="248" text-anchor="middle" font-size="14" class="t-mute">⋮</text>`;
+  s+=`<text x="${ox+195}" y="272" text-anchor="middle" font-size="14" class="${side?'t-a3':'t-mute'}" font-weight="700">${side?'total: 1':'each row: 0'}</text>`;
+ }
+ document.getElementById('tele').innerHTML=s;}
+
+/* pipeline */
+{const B=[
+ ['Input: a circle','a drifting module V','Ext = ℚ ⊕ ℚτ','|τ| = 1','f-a1s'],
+ ['Step 2: join','glue two copies','Ext = ℚ ⊕ ℚc','|c| = 3','f-a1s'],
+ ['Step 3: +1 vertex','tower u, d(u) = c','Ext = ℚ','pure boundary','f-a3s'],
+ ['Output','high syzygy ΩᵈX','ARC fails','Type II','f-a3s']];
+ let s='';B.forEach((b,i)=>{const x=10+i*245;
+  s+=`<rect x="${x}" y="30" width="215" height="170" rx="14" class="${b[4]}"/>`;
+  s+=`<text x="${x+16}" y="62" font-size="16" font-weight="700">${b[0]}</text>`;
+  s+=`<text x="${x+16}" y="96" font-size="14">${b[1]}</text>`;
+  s+=`<text x="${x+16}" y="134" font-size="15" class="${i>=2?'t-a3':'t-a1'}" font-weight="700">${b[2]}</text>`;
+  s+=`<text x="${x+16}" y="160" font-size="14" class="t-mute">${b[3]}</text>`;
+  if(i<3)s+=`<path d="M${x+218} 115 H${x+242}" class="sv-ink" stroke-width="2" marker-end="url(#ar)"/>`;});
+ s+=`<text x="20" y="232" font-size="13" class="t-mute">the input also has no maps through projectives and bounded Ext into its algebra; both properties survive every step</text>`;
+ document.getElementById('pipe').innerHTML=s;}
+
+/* exits */
+{let t='';
+for(let m=0;m<4;m++){const y=82+m*42;const um=pw('u',m);
+  t+=`<text x="40" y="${y}" ${m===0?'class="t-a3" font-weight="700"':''}>${um}</text>`;
+  t+=`<text x="190" y="${y}" ${m===0?'class="t-a3" font-weight="700"':''}>${um} (twisted)</text>`;
+  t+=`<path d="M${m===0?60:78} ${y-5} H182" class="${m===0?'sv-mute':'sv-a2'}" stroke-width="2" ${m===0?'stroke-dasharray="3 4"':''} marker-end="url(#ar)"/>`;
+  t+=`<text x="${m===0?82:96}" y="${y-10}" font-size="12" class="${m===0?'t-mute':'t-a2'}">×(1−q${sup(m)})</text>`;
+  t+=`<text x="420" y="${y}" ${m===0?'class="t-a3" font-weight="700"':''}>${um}</text>`;
+  if(m>0){t+=`<text x="560" y="${y}">c·${pw('u',m-1)}</text><path d="M${m===1?440:456} ${y-5} H552" class="sv-a2" stroke-width="2" marker-end="url(#ar)"/><text x="490" y="${y-10}" font-size="12" class="t-a2">×${m}</text>`}
+}
+t+=`<text x="30" y="242" font-size="13" class="t-a3" font-weight="700">floor 0: ×0, two classes survive</text>`;
+t+=`<text x="410" y="242" font-size="13" class="t-a3" font-weight="700">floor 0: only 1 survives</text>`;
+document.getElementById('exits').innerHTML=t;}
+
+/* two inputs */
+{let s='';
+ const col=(ox,title,sub,inner,res1,res2,good)=>{
+  s+=`<text x="${ox}" y="26" font-size="16" font-weight="700">${title}</text><text x="${ox}" y="46" font-size="13" class="t-mute">${sub}</text>`;
+  s+=`<circle cx="${ox+70}" cy="120" r="52" class="${inner?'f-a1s':'f-bg'}"/><circle cx="${ox+70}" cy="120" r="52" class="${inner?'sv-a1':'sv-a3'}" stroke-width="${inner?2:6}" ${inner?'stroke-dasharray="5 5"':''}/>`;
+  s+=`<text x="${ox+70}" y="125" font-size="13" text-anchor="middle">${inner?'all interior':'all boundary'}</text>`;
+  s+=`<path d="M${ox+130} 120 H${ox+178}" class="sv-ink" stroke-width="2" marker-end="url(#ar)"/><text x="${ox+154}" y="108" font-size="12" text-anchor="middle" class="t-mute">Step 3</text>`;
+  s+=`<circle cx="${ox+250}" cy="120" r="52" class="f-bg"/><circle cx="${ox+250}" cy="120" r="52" class="${good?'sv-a3':'sv-a2'}" stroke-width="6"/>`;
+  s+=`<text x="${ox+250}" y="116" font-size="13" text-anchor="middle">Ext = ℚ</text><text x="${ox+250}" y="134" font-size="12" text-anchor="middle" class="${good?'t-a3':'t-a2'}">${good?'singular: ℚ':'singular: ℚ ⊕ ℚ[−1]'}</text>`;
+  s+=`<text x="${ox}" y="212" font-size="14" font-weight="700" class="${good?'t-a3':'t-a2'}">${res1}</text><text x="${ox}" y="234" font-size="13" class="t-mute">${res2}</text>`;};
+ col(20,'Glued drifting circles','infinite projective dimension, F = 0',false,'ARC counterexample','after taking a high syzygy',true);
+ col(400,'Sphere from a triangulation','finite projective dimension, S = 0',true,'self-orthogonal brick','pd = id = ∞, but Ext¹ in every syzygy',false);
+ s+=`<text x="380" y="285" font-size="13" text-anchor="middle" class="t-mute">F = maps through projectives (interior), S = singular self-maps (boundary)</text>`;
+ document.getElementById('twoin').innerHTML=s;}
+
+/* drift widget */
+const qs=[{l:'q = 2',q:2},{l:'q = −1',q:-1},{l:'q = 1',q:1}];
+const dBox=document.querySelector('#driftw .btns');
+const dSvg=document.getElementById('driftsvg');
+const dBars=document.getElementById('driftbars');
+const dNote=document.getElementById('driftnote');
+function drawDrift(q){
+  const cx=160,cy=125,R=92;let s='';
+  s+=`<circle cx="${cx}" cy="${cy}" r="${R}" class="sv-a1" stroke-width="2.5"/>`;
+  const pt=v=>{const th=2*Math.atan(v);return[cx+R*Math.sin(th),cy+R*Math.cos(th)]};
+  [[0,'0'],[1,'1'],[-1,'−1']].forEach(([v,t])=>{const[x,y]=pt(v);s+=`<circle cx="${x}" cy="${y}" r="3" class="f-ink"/><text x="${x+(v===0?0:(v>0?12:-12))}" y="${y+(v===0?20:4)}" font-size="13" text-anchor="${v===0?'middle':(v>0?'start':'end')}" class="t-mute">${t}</text>`});
+  s+=`<text x="${cx}" y="${cy-R-10}" font-size="13" text-anchor="middle" class="t-mute">∞</text>`;
+  const seen={};
+  for(let j=0;j<7;j++){const v=Math.pow(q,j);const[x,y]=pt(v);const key=v.toFixed(6);seen[key]=(seen[key]||0)+1;const k=seen[key]-1;
+    s+=`<circle cx="${x}" cy="${y}" r="${Math.max(3,8-j*0.8)+k*2.5}" class="${k?'sv-a2':'f-a2'}" stroke-width="2" opacity="${1-j*0.1}"/>`;
+    if(k===0&&j<5){const dx=(x-cx)/R*20,dy=(y-cy)/R*20;s+=`<text x="${x-dx}" y="${y-dy+4}" font-size="12" text-anchor="middle">${j}</text>`}}
+  s+=`<text x="${cx}" y="${cy+4}" font-size="13" text-anchor="middle" class="t-mute">slopes λ</text>`;
+  dSvg.innerHTML=s;
+  const ret=j=>Math.abs(Math.pow(q,j)-1)<1e-9;
+  const dims=[];for(let n=0;n<8;n++){let d=0;for(let j=0;j<=n;j++){if(ret(j)){if(n===j)d++;if(n===j+1)d++}}dims.push(d)}
+  dBars.innerHTML=dims.map((d,n)=>`<div class="bar"><span>Ext${sup(n)}</span><i class="${d?'':'z'}" style="width:${d*45}%"></i><b>${d}</b></div>`).join('');
+  dNote.textContent=q===2?'The orbit 1, 2, 4, 8, … never returns. Only the tangent class τ in degree 1 is left: a circle.':q===-1?'The orbit returns every second step, and each return adds self-extensions: recurrence.':'The orbit does not move at all: two classes in every positive degree.';
+}
+qs.forEach((o,i)=>{const b=document.createElement('button');b.type='button';b.textContent=o.l;b.addEventListener('click',()=>{pressed(dBox,b);drawDrift(o.q)});dBox.appendChild(b);if(i===0)pressed(dBox,b)});
+drawDrift(2);
+
+/* Euler widget */
+const eBox=document.querySelector('#eulw .btns');
+const eSvg=document.getElementById('eulsvg');
+const eOut=document.getElementById('eulout');
+const slider=document.getElementById('mslider');
+let mode='semi';
+function drawEul(){
+  const m=+slider.value;document.getElementById('mval').textContent=m;
+  const N=240,c=(N-10)/m;let s='';
+  for(let i=0;i<m;i++)for(let j=0;j<m;j++){const on=mode==='ones'||i===j;
+    s+=`<rect x="${5+j*c+1}" y="${5+i*c+1}" width="${c-2}" height="${c-2}" rx="2" class="${on?(i===j?'f-a1':'f-a2'):'f-panel'}"/>`}
+  eSvg.innerHTML=s;
+  const rank=mode==='ones'?1:m;const ok=rank<=6;
+  eOut.innerHTML=`<p>Entry (i, j) = dim Hom(Mᵢ, Mⱼ).</p><p>Rank = <b>${rank}</b>; K₀ has rank 6.</p><p class="verdict ${ok?'good':'bad'}">${ok?(mode==='ones'?'No obstruction, for any number of bricks.':'Possible: the classes can be independent.'):'Impossible in finite global dimension.'}</p>`;
+}
+[{l:'no maps between members',m:'semi'},{l:'one map between every pair',m:'ones'}].forEach((o,i)=>{const b=document.createElement('button');b.type='button';b.textContent=o.l;b.addEventListener('click',()=>{pressed(eBox,b);mode=o.m;drawEul()});eBox.appendChild(b);if(i===0)pressed(eBox,b)});
+slider.addEventListener('input',drawEul);
+drawEul();
+
+/* characters */
+{let c='';
+for(let i=0;i<8;i++){const x=70+i*88;const lab=['+++','++−','+−+','−++','+−−','−+−','−−+','−−−'][i];
+  c+=`<circle cx="${x}" cy="40" r="20" class="f-a1s"/><circle cx="${x}" cy="40" r="20" class="sv-a1" stroke-width="2"/><text x="${x}" y="45" text-anchor="middle">${lab}</text>`;
+  c+=`<path d="M${x} 62 V100" class="sv-mute" stroke-width="1.5" marker-end="url(#ar)"/>`;
+  c+=`<rect x="${x-24}" y="108" width="48" height="34" rx="6" class="f-a3s"/><rect x="${x-24}" y="108" width="48" height="34" rx="6" class="sv-a3" stroke-width="2"/><text x="${x}" y="130" text-anchor="middle">M${String.fromCharCode(8321+i)}</text>`;}
+document.getElementById('chars').innerHTML=c;}
+
+window.addEventListener('load',()=>{if(window.renderMathInElement){renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})}});
+}
+</script>
+</body>
+</html>

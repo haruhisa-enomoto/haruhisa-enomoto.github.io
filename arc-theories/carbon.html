@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A graduate-level web article explaining the general dynamical and homological theory—Type I and Type II mechanisms—behind counterexamples to the Auslander-Reiten conjecture and self-orthogonal module pathologies.">
+<meta name="theme-color" content="#fbfaf6" id="meta-theme-color">
+<meta property="og:type" content="article">
+<meta property="og:title" content="The Hidden Theory Behind Auslander–Reiten Counterexamples">
+<meta property="og:description" content="From syzygy dynamics and conservation laws to the Type I and Type II mechanisms that break classic homological intuitions over ℚ.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23fbfaf6'/%3E%3Ccircle cx='25' cy='32' r='13' fill='none' stroke='%232656b8' stroke-width='4'/%3E%3Ccircle cx='39' cy='32' r='13' fill='none' stroke='%23b83253' stroke-width='4'/%3E%3C/svg%3E">
+<title>The Hidden Theory Behind Auslander–Reiten Counterexamples</title>
+<script>
+(function() {
+  try {
+    var saved = localStorage.getItem('alg-theory-theme');
+    var dark = saved ? (saved === 'dark') : window.matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+  } catch (e) {}
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$']],
+    displayMath: [['$$', '$$']]
+  },
+  options: {
+    skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'svg']
+  }
+};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+:root, :root[data-theme="light"] {
+  color-scheme: light;
+  --paper: #fbfaf6;
+  --surface: #ffffff;
+  --subtle: #f3f0e8;
+  --ink: #201f1d;
+  --ink-soft: #484540;
+  --muted: #7a756d;
+  --hair: rgba(32, 31, 29, 0.13);
+  --rule: rgba(32, 31, 29, 0.25);
+
+  --blue: #2656b8;
+  --blue-soft: rgba(38, 86, 184, 0.09);
+  --rose: #b83253;
+  --rose-soft: rgba(184, 50, 83, 0.09);
+  --teal: #11786c;
+  --teal-soft: rgba(17, 120, 108, 0.09);
+  --amber: #a35806;
+  --amber-soft: rgba(163, 88, 6, 0.10);
+  --violet: #6441a5;
+  --violet-soft: rgba(100, 65, 165, 0.08);
+
+  --serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #101319;
+  --surface: #171c25;
+  --subtle: #1e2430;
+  --ink: #eceef3;
+  --ink-soft: #c7cdd8;
+  --muted: #8b95a7;
+  --hair: rgba(236, 238, 243, 0.12);
+  --rule: rgba(236, 238, 243, 0.25);
+
+  --blue: #7ca7ff;
+  --blue-soft: rgba(124, 167, 255, 0.14);
+  --rose: #ff7c9d;
+  --rose-soft: rgba(255, 124, 157, 0.14);
+  --teal: #52d6c6;
+  --teal-soft: rgba(82, 214, 198, 0.14);
+  --amber: #f5b95a;
+  --amber-soft: rgba(245, 185, 90, 0.14);
+  --violet: #b99aff;
+  --violet-soft: rgba(185, 154, 255, 0.13);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 19px;
+  line-height: 1.8;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Sticky Top Navigation */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: color-mix(in srgb, var(--paper) 90%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--hair);
+  font-family: var(--sans);
+}
+.topbar-inner {
+  max-width: 56rem;
+  margin: 0 auto;
+  padding: 0.55rem 1.4rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.toc-pills {
+  display: flex;
+  gap: 0.9rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.toc-pills::-webkit-scrollbar { display: none; }
+.toc-pills a {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: color 0.15s;
+}
+.toc-pills a:hover { color: var(--ink); }
+.bar-btns {
+  display: flex;
+  gap: 0.45rem;
+  flex-shrink: 0;
+}
+.btn-chip {
+  font-family: var(--sans);
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 0.28rem 0.72rem;
+  border-radius: 999px;
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  color: var(--ink-soft);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.btn-chip:hover { color: var(--ink); border-color: var(--ink-soft); }
+
+/* Editorial Header & Column */
+header.hero {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: clamp(3rem, 7vw, 5rem) 1.4rem 2.2rem;
+  border-bottom: 1px solid var(--hair);
+}
+.kicker {
+  font-family: var(--sans);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--rose);
+  margin: 0 0 0.9rem;
+}
+h1 {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: clamp(1.95rem, 4.8vw, 2.75rem);
+  line-height: 1.18;
+  letter-spacing: -0.015em;
+  margin: 0 0 1.15rem;
+  text-wrap: balance;
+}
+.subtitle {
+  font-size: 1.18rem;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  margin: 0 0 1.45rem;
+}
+.reader-note {
+  font-family: var(--sans);
+  font-size: 0.85rem;
+  line-height: 1.62;
+  color: var(--muted);
+  background: var(--subtle);
+  padding: 0.9rem 1.15rem;
+  border-radius: 8px;
+}
+
+main {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 2.5rem 1.4rem 5.5rem;
+}
+
+section {
+  margin-bottom: 4rem;
+  scroll-margin-top: 4rem;
+}
+
+h2 {
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 1.38rem;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  margin: 0 0 1.25rem;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.ch-num {
+  display: block;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--blue);
+  margin-bottom: 0.28rem;
+}
+
+h3 {
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 1.05rem;
+  margin: 2rem 0 0.7rem;
+  color: var(--ink);
+}
+
+p {
+  margin: 0 0 1.3rem;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+strong { color: var(--ink); font-weight: 600; }
+em { font-style: italic; }
+ul, ol {
+  margin: 0 0 1.4rem;
+  padding-left: 1.45rem;
+  color: var(--ink-soft);
+}
+li { margin-bottom: 0.55rem; }
+mjx-container { color: inherit; }
+
+/* Key Principle Callouts */
+.aha {
+  margin: 1.85rem 0;
+  padding: 1.1rem 1.35rem;
+  border-left: 3px solid var(--rose);
+  background: var(--subtle);
+  border-radius: 0 8px 8px 0;
+}
+.aha p {
+  margin: 0;
+  color: var(--ink);
+  font-size: 1.01rem;
+  line-height: 1.7;
+}
+.aha.blue { border-left-color: var(--blue); }
+.aha.teal { border-left-color: var(--teal); }
+
+/* Optional Cross-Subject Bridge Boxes (Topology / Hochschild / Geometry) */
+aside.bridge {
+  margin: 1.75rem 0;
+  padding: 0.95rem 1.2rem;
+  border: 1px dashed var(--violet);
+  background: var(--violet-soft);
+  border-radius: 9px;
+  font-size: 0.92rem;
+  line-height: 1.68;
+}
+.bridge-head {
+  font-family: var(--sans);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--violet);
+  margin-bottom: 0.4rem;
+}
+aside.bridge p {
+  margin: 0 0 0.6rem;
+  color: var(--ink-soft);
+}
+aside.bridge p:last-child { margin-bottom: 0; }
+
+/* Side-by-Side Type I / Type II Cards */
+.type-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 1.8rem 0;
+}
+@media (max-width: 680px) {
+  .type-grid { grid-template-columns: 1fr; }
+}
+.type-card {
+  background: var(--surface);
+  border: 1px solid var(--hair);
+  border-top: 3px solid var(--teal);
+  border-radius: 10px;
+  padding: 1.15rem 1.2rem;
+  font-size: 0.94rem;
+  line-height: 1.68;
+}
+.type-card.t2 { border-top-color: var(--blue); }
+.type-card h4 {
+  font-family: var(--sans);
+  font-size: 0.92rem;
+  font-weight: 700;
+  margin: 0 0 0.55rem;
+  color: var(--ink);
+}
+.type-card p { margin: 0 0 0.65rem; }
+.type-card p:last-child { margin: 0; }
+
+/* Visual Figures */
+figure.vis {
+  margin: 2.3rem -2.4rem;
+  padding: 1.35rem 1.45rem 1.15rem;
+  background: var(--surface);
+  border: 1px solid var(--hair);
+  border-radius: 12px;
+}
+@media (max-width: 820px) {
+  figure.vis { margin-left: 0; margin-right: 0; padding: 1.05rem; }
+}
+.svg-wrap { width: 100%; overflow-x: auto; }
+.svg-wrap svg { display: block; width: 100%; height: auto; }
+figcaption {
+  margin-top: 0.8rem;
+  font-family: var(--sans);
+  font-size: 0.83rem;
+  line-height: 1.55;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* Interactive Controls */
+.toy-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: center;
+  margin-bottom: 1rem;
+  font-family: var(--sans);
+}
+.toy-btn {
+  font-family: var(--sans);
+  font-size: 0.79rem;
+  font-weight: 600;
+  padding: 0.4rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid var(--rule);
+  background: var(--subtle);
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.toy-btn:hover { color: var(--ink); border-color: var(--ink); }
+.toy-btn.active {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+.toy-note {
+  margin-top: 0.9rem;
+  padding: 0.85rem 1.1rem;
+  border-radius: 8px;
+  background: var(--subtle);
+  font-family: var(--sans);
+  font-size: 0.87rem;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+/* Join Interactive Picker */
+.join-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1rem;
+  font-family: var(--sans);
+}
+.join-picker select {
+  font-family: var(--sans);
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0.46rem 0.78rem;
+  border-radius: 8px;
+  border: 1px solid var(--rule);
+  background: var(--subtle);
+  color: var(--ink);
+}
+.join-star {
+  font-family: var(--mono);
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--rose);
+}
+.join-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  font-family: var(--sans);
+}
+@media (max-width: 640px) {
+  .join-cards { grid-template-columns: 1fr; }
+}
+.j-card {
+  background: var(--subtle);
+  border-radius: 8px;
+  padding: 0.72rem 0.88rem;
+}
+.j-card .lbl {
+  font-size: 0.71rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.j-card .val {
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink);
+  margin-top: 0.24rem;
+}
+
+/* Collapsible Proof Sketches */
+details.sketch {
+  margin: 1.5rem 0;
+  border: 1px solid var(--hair);
+  border-radius: 9px;
+  background: var(--surface);
+  overflow: hidden;
+}
+details.sketch > summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 0.7rem 1.05rem;
+  font-family: var(--sans);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  user-select: none;
+}
+details.sketch > summary::-webkit-details-marker { display: none; }
+details.sketch > summary::before {
+  content: "▸";
+  font-family: var(--mono);
+  color: var(--blue);
+  transition: transform 0.16s ease;
+}
+details.sketch[open] > summary::before { transform: rotate(90deg); }
+details.sketch > summary:hover { background: var(--subtle); }
+.sketch-tag {
+  font-family: var(--mono);
+  font-size: 0.69rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 0.12rem 0.45rem;
+  border-radius: 4px;
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+.sketch-body {
+  padding: 0.95rem 1.15rem 1.1rem;
+  border-top: 1px solid var(--hair);
+  font-size: 0.93rem;
+  line-height: 1.74;
+}
+.sketch-body p:last-child { margin-bottom: 0; }
+
+footer.foot {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 1.9rem 1.4rem 3.8rem;
+  border-top: 1px solid var(--hair);
+  font-family: var(--sans);
+  font-size: 0.82rem;
+  color: var(--muted);
+  display: flex;
+  justify-content: space-between;
+}
+footer.foot a { color: var(--ink-soft); text-decoration: none; }
+footer.foot a:hover { color: var(--ink); }
+</style>
+</head>
+<body>
+
+<nav class="topbar" aria-label="Article navigation">
+  <div class="topbar-inner">
+    <div class="toc-pills">
+      <a href="#ch-1">1. Four Laws</a>
+      <a href="#ch-2">2. Type I &amp; Type II</a>
+      <a href="#ch-3">3. General Machine</a>
+      <a href="#ch-4">4. Self-Orthogonal</a>
+      <a href="#ch-5">5. Finite Global Dim</a>
+    </div>
+    <div class="bar-btns">
+      <button type="button" class="btn-chip" id="sketches-btn">Open Sketches</button>
+      <button type="button" class="btn-chip" id="theme-btn">☾ Dark</button>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <p class="kicker">Expository Essay · Representation Theory of Algebras</p>
+  <h1>The Hidden Theory Behind Auslander–Reiten Counterexamples</h1>
+  <p class="subtitle">
+    Why fifty-year-old intuitions about vanishing $\operatorname{Ext}$ groups almost have to hold—and how four general laws force every counterexample over $\mathbb{Q}$ into one of two mechanisms: Type I or Type II.
+  </p>
+  <div class="reader-note">
+    <strong>Prerequisites &amp; how to read:</strong> Throughout, all algebras and modules are finite-dimensional over $\mathbb{Q}$. The main text assumes <strong>only graduate representation theory of algebras</strong>: quivers with relations, projective resolutions and syzygies $\Omega$, $\operatorname{Ext}$ and $\operatorname{Tor}$, Auslander–Reiten duality, $D^b(\operatorname{mod} A)$, Verdier quotients, Grothendieck groups $K_0$, and classical tilting—and assumes <strong>no prior knowledge of any counterexample</strong>. Dashed violet boxes offer optional side-bridges for readers who also happen to know Hochschild cohomology, algebraic topology, or algebraic geometry.
+  </div>
+</header>
+
+<main>
+<article>
+
+  <!-- ==================== PROLOGUE ==================== -->
+  <section id="prologue">
+    <p>
+      In 1975, Auslander and Reiten posed one of the flagship questions in the homological theory of finite-dimensional algebras. Suppose $M$ is a finitely generated module over a finite-dimensional algebra $A$ satisfying
+      $$\operatorname{Ext}^i_A(M, M) = 0 \quad \text{and} \quad \operatorname{Ext}^i_A(M, A) = 0 \quad \text{for all } i \ge 1.$$
+      Must $M$ be projective?
+    </p>
+    <p>
+      For decades, every class of algebras people could compute by hand—group algebras, hereditary and tilted algebras, radical-square-zero algebras, monomial algebras—answered <em>yes</em>. A closely related intuition grew out of tilting theory: if we drop $\operatorname{Ext}^{>0}_A(M, A) = 0$ and ask only for nonisomorphic indecomposables $M_1, \dots, M_m$ that are mutually <strong>self-orthogonal</strong> ($\operatorname{Ext}^{>0}_A(M_r, M_s) = 0$ for all $r, s$), then at least when $\operatorname{gl.dim} A < \infty$, shouldn't the number of summands $m$ be bounded by the number of simple modules $n(A)$?
+    </p>
+    <p>
+      Over $\mathbb{Q}$, <strong>both statements turn out to be false</strong>: explicit finite-dimensional quiver algebras carry nonprojective counterexamples to the Auslander–Reiten Conjecture (ARC), and via the symmetric trivial extension $A \ltimes DA$ they also refute Tachikawa's Second Conjecture. Yet if someone simply hands you the quiver and thirty relations of such an algebra, verifying $\operatorname{Ext}^i = 0$ feels like reading compiled machine code—you are left wondering whether it works by an isolated miracle.
+    </p>
+    <p>
+      It is not a miracle. Behind these counterexamples sits a general theory built from ordinary derived categories and Grothendieck groups. Even better, the theory works <em>top-down</em>: four universal laws explain why ARC almost has to hold, classify the <strong>only two escape routes (Type I and Type II)</strong> that can circumvent those laws, and dictate the exact algebraic blueprint that builds counterexamples systematically.
+    </p>
+  </section>
+
+  <!-- ==================== CHAPTER 1 ==================== -->
+  <section id="ch-1">
+    <h2><span class="ch-num">Chapter 1</span>Syzygy Dynamics and the Four Universal Laws</h2>
+
+    <p>
+      Why did ARC feel almost inescapable? Suppose $\operatorname{Ext}^i_A(M, A) = 0$ for all $i \ge 1$, and write out a minimal projective resolution $\cdots \to P_2 \to P_1 \to P_0 \to M \to 0$. Dimension shifting identifies $\operatorname{Ext}^n_A(M, M)$ with stable homomorphisms $\underline{\operatorname{Hom}}_A(\Omega^n M, M)$ modulo maps factoring through projectives. If $M$ is not projective, the syzygies $M, \Omega M, \Omega^2 M, \dots$ march on forever inside $\operatorname{mod} A$: if they ever cycle back ($\Omega^p M \cong M$), that isomorphism immediately creates a nonzero class in $\operatorname{Ext}^p_A(M, M) \neq 0$.
+    </p>
+    <p>
+      To make this dynamical picture exact, pass to the Verdier quotient
+      $$D_{\mathrm{sg}}(A) \;:=\; D^b(\operatorname{mod} A) \,/\, K^b(\operatorname{proj} A),$$
+      often called the <strong>singularity category</strong> of $A$. Because bounded complexes of projectives are killed, a module becomes zero in $D_{\mathrm{sg}}(A)$ if and only if it has finite projective dimension, and $0 \to \Omega X \to P \to X \to 0$ identifies $\Omega X \cong X[-1]$.
+    </p>
+    <p>
+      Notice two immediate gifts of $D_{\mathrm{sg}}(A)$. First, if we find an object $X$ of infinite projective dimension whose extensions into $A$ stop at some finite degree ($\operatorname{Ext}^i_A(X, A) = 0$ for $i > d$), then taking its $d$-th syzygy $M := \Omega^d X$ automatically clears $\operatorname{Ext}^{>0}_A(M, A) = 0$, and for every $n \ge 1$ we have $\operatorname{Ext}^n_A(M, M) \cong \operatorname{Hom}_{D_{\mathrm{sg}}(A)}(X, X[n])$. Second, <strong>ARC only demands $\operatorname{Hom}_{D_{\mathrm{sg}}(A)}(X, X[n]) = 0$ for positive degrees $n > 0$</strong>; negative degrees $n < 0$ are unrestricted!
+    </p>
+
+    <h3>Four laws that govern every finite-dimensional algebra</h3>
+    <p>
+      Every finite-dimensional algebra $A$ has a radical filtration $A \supset \operatorname{rad} A \supset \operatorname{rad}^2 A \supset \cdots$, whose associated graded algebra $\operatorname{gr} A = \bigoplus_{p \ge 0} \operatorname{rad}^p A / \operatorname{rad}^{p+1} A$ has semisimple degree-$0$ part $\operatorname{gr}_0 A = A / \operatorname{rad} A$. More generally, call a non-negatively graded algebra $\Lambda = \Lambda_0 \oplus \Lambda_1 \oplus \cdots$ <strong>graded-smooth</strong> if $\operatorname{gl.dim} \Lambda_0 < \infty$ (this includes every quiver algebra with homogeneous relations, as well as any split extension $\Lambda = B \ltimes K$ with $\operatorname{gl.dim} B < \infty$ and square-zero ideal $K$).
+    </p>
+    <p>
+      Up to grouping consecutive degrees into blocks, studying graded modules over any graded-smooth algebra reduces to $\Lambda = B \ltimes K$ with $\operatorname{gl.dim} B < \infty$. Inflate any $X \in D^b(\operatorname{mod} B)$ to $\Lambda$ by letting $K$ act as $0$. The short exact sequence $0 \to K \otimes^{\mathbf{L}}_B X \to \Lambda \otimes^{\mathbf{L}}_B X \to X \to 0$ has middle term in $K^b(\operatorname{proj} \Lambda)$, so in $D_{\mathrm{sg}}(\Lambda)$ shifting $X$ is governed by iterating <strong>one single endofunctor</strong>
+      $$F \;:=\; (K \otimes^{\mathbf{L}}_B -)[1] \quad \text{on } D^b(\operatorname{mod} B).$$
+      Four universal laws immediately constrain any candidate counterexample:
+    </p>
+
+    <ol>
+      <li>
+        <strong>Law 1 (Dynamical Normal Form):</strong> Over $\Lambda = B \ltimes K$, ordinary extensions read $\operatorname{Ext}^n_\Lambda(X, X) = \bigoplus_{i \ge 0} \operatorname{Hom}_B(F^i X, X[n])$. Thus:
+        <ul>
+          <li><em>Self-orthogonality</em> ($\operatorname{Ext}^{>0}_\Lambda(X, X) = 0$) asks only for <strong>forward wandering</strong>: $\operatorname{Hom}_B(F^i X, X[n]) = 0$ for all $i \ge 0$ and $n > 0$.</li>
+          <li><em>Breaking ARC</em> requires <strong>two-sided wandering plus adjoint return</strong>: $\operatorname{Hom}_B(F^i X, X[n]) = 0$ ($i \ge 0, n > 0$), $\operatorname{Hom}_B(X, F^j X[n]) = 0$ ($j > 0, n > 0$), <em>and</em> the left adjoint $F^L$ must reverse $F$ along the orbit ($F^L F^{i+1} X \cong F^i X$, which is equivalent to bounded $\operatorname{Ext}^*_\Lambda(X, \Lambda)$!). In particular, $X, FX, F^2 X, \dots$ have zero positive $\operatorname{Hom}$ between any two of them—an infinite <em>presilting</em> sequence in $D^b(\operatorname{mod} B) \simeq K^b(\operatorname{proj} B)$. Whenever $B$ is hereditary or piecewise hereditary, presilting families have size at most $n(B)$, so the orbit must repeat and ARC holds!</li>
+        </ul>
+      </li>
+      <li>
+        <strong>Law 2 (Weight Conservation):</strong> Because $K_0(B)$ is a finite-dimensional vector space and $F^L F \cong \mathrm{id}$ along the orbit makes $F$ preserve the Euler bilinear form $\langle -, - \rangle$, the Euler characteristic $\chi_e := \sum_{n \in \mathbb{Z}} (-1)^n \dim \operatorname{Hom}_{D_{\mathrm{sg}}(\Lambda)}(X, X[n])_e$ in grading weight $e$ obeys a two-sided linear recurrence. Consequently, <strong>whenever total singular self-Hom is finite-dimensional over a graded-smooth algebra, $\chi_e = 0$ in every single weight $e \in \mathbb{Z}$!</strong>
+      </li>
+      <li>
+        <strong>Law 3 (Flow &amp; Tangent Obstruction):</strong> Why not make an orbit wander forever without repeating by twisting $B$ by an algebra automorphism $\sigma$ of infinite order ($\Lambda = B \ltimes_\sigma B$)? Because if a continuous scaling family of automorphisms moves a module ($M^g \not\cong M$), differentiating that $1$-parameter family produces a nonzero <strong>infinitesimal deformation $\tau \in \operatorname{Ext}^1(M, M) \neq 0$</strong>! Conversely, any module with $\operatorname{Ext}^1(M, M) = 0$ is fixed up to isomorphism by connected automorphism groups—so $B \ltimes_\sigma B$ <strong>satisfies ARC for every automorphism $\sigma$</strong>!
+      </li>
+      <li>
+        <strong>Law 4 (Filtration &amp; Infinite-Shadow Law):</strong> What if $A$ has non-homogeneous relations, making $A$ a filtered deformation of $\operatorname{gr} A$? On any <em>finite-dimensional</em> cochain complex, turning on higher-radical pieces of the differential cancels cocycles against coboundaries in adjacent degrees $(n, n+1)$, leaving the Euler characteristic $\sum_n (-1)^n \dim H^n$ unchanged. Thus a finite graded pattern ($\chi = 0$ by Law 2) can <strong>never</strong> deform into $\mathbb{Q}$ concentrated in degree $0$ ($\chi = 1$). To achieve $\operatorname{Hom}_{D_{\mathrm{sg}}(A)}^*(M, M) = \mathbb{Q}$, <strong>its graded shadow over $\operatorname{gr} A$ must be infinite-dimensional!</strong>
+      </li>
+    </ol>
+
+    <figure class="vis">
+      <div class="svg-wrap">
+        <svg viewBox="0 0 840 245" role="img" aria-label="Summary of the four universal laws governing ARC counterexamples">
+          <defs>
+            <marker id="a-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M0,1 L10,5 L0,9 z" fill="var(--ink-soft)"/>
+            </marker>
+            <marker id="a-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M0,1 L10,5 L0,9 z" fill="var(--rose)"/>
+            </marker>
+            <marker id="a-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M0,1 L10,5 L0,9 z" fill="var(--blue)"/>
+            </marker>
+          </defs>
+
+          <!-- Law 1 -->
+          <rect x="10" y="10" width="198" height="225" rx="10" fill="var(--subtle)"/>
+          <text x="109" y="34" text-anchor="middle" font-family="var(--sans)" font-size="11" font-weight="700" fill="var(--blue)">LAW 1 · ORBIT &amp; RETURN</text>
+          <circle cx="52" cy="98" r="16" fill="var(--surface)" stroke="var(--blue)" stroke-width="1.8"/>
+          <text x="52" y="102" text-anchor="middle" font-family="var(--mono)" font-size="11" font-weight="600" fill="var(--ink)">X</text>
+          <circle cx="109" cy="98" r="16" fill="var(--surface)" stroke="var(--blue)" stroke-width="1.8"/>
+          <text x="109" y="102" text-anchor="middle" font-family="var(--mono)" font-size="10.5" fill="var(--ink)">FX</text>
+          <circle cx="166" cy="98" r="16" fill="var(--surface)" stroke="var(--blue)" stroke-width="1.8"/>
+          <text x="166" y="102" text-anchor="middle" font-family="var(--mono)" font-size="10" fill="var(--ink)">F²X</text>
+          <path d="M 68 90 Q 88 76 93 90" fill="none" stroke="var(--blue)" stroke-width="1.5" marker-end="url(#a-blue)"/>
+          <path d="M 125 90 Q 145 76 150 90" fill="none" stroke="var(--blue)" stroke-width="1.5" marker-end="url(#a-blue)"/>
+          <path d="M 93 108 Q 80 122 68 108" fill="none" stroke="var(--ink-soft)" stroke-width="1.4" marker-end="url(#a-ink)"/>
+          <path d="M 150 108 Q 137 122 125 108" fill="none" stroke="var(--ink-soft)" stroke-width="1.4" marker-end="url(#a-ink)"/>
+          <text x="109" y="138" text-anchor="middle" font-family="var(--mono)" font-size="10" fill="var(--muted)">F<tspan baseline-shift="super" font-size="8">L</tspan> reverses F</text>
+          <text x="109" y="168" text-anchor="middle" font-family="var(--sans)" font-size="11.5" font-weight="600" fill="var(--ink)">2-sided wandering</text>
+          <text x="109" y="187" text-anchor="middle" font-family="var(--sans)" font-size="11" fill="var(--muted)">Infinite presilting orbit</text>
+          <text x="109" y="205" text-anchor="middle" font-family="var(--sans)" font-size="11" fill="var(--muted)">inside D<tspan baseline-shift="super" font-size="8">b</tspan>(mod B)</text>
+
+          <!-- Law 2 -->
+          <rect x="218" y="10" width="198" height="225" rx="10" fill="var(--subtle)"/>
+          <text x="317" y="34" text-anchor="middle" font-family="var(--sans)" font-size="11" font-weight="700" fill="var(--teal)">LAW 2 · CONSERVATION</text>
+          <rect x="252" y="64" width="130" height="58" rx="7" fill="var(--surface)" stroke="var(--teal)" stroke-width="1.6"/>
+          <text x="317" y="88" text-anchor="middle" font-family="var(--mono)" font-size="12" font-weight="600" fill="var(--teal)">χ<tspan baseline-shift="sub" font-size="8.5">e</tspan> = ⟨φ<tspan baseline-shift="super" font-size="8.5">e</tspan>u, v⟩</text>
+          <text x="317" y="109" text-anchor="middle" font-family="var(--mono)" font-size="11.5" fill="var(--ink)">⟹ χ<tspan baseline-shift="sub" font-size="8.5">e</tspan> = 0  (∀ e ∈ ℤ)</text>
+          <text x="317" y="156" text-anchor="middle" font-family="var(--sans)" font-size="11.5" font-weight="600" fill="var(--ink)">Finite rank of K₀(B)</text>
+          <text x="317" y="176" text-anchor="middle" font-family="var(--sans)" font-size="11" fill="var(--muted)">forbids Hom<tspan baseline-shift="sub" font-size="8">sg</tspan>* = ℚ</text>
+          <text x="317" y="195" text-anchor="middle" font-family="var(--sans)" font-size="11" fill="var(--muted)">on homogeneous quivers</text>
+
+          <!-- Law 3 -->
+          <rect x="426" y="10" width="198" height="225" rx="10" fill="var(--subtle)"/>
+          <text x="525" y="34" text-anchor="middle" font-family="var(--sans)" font-size="11" font-weight="700" fill="var(--rose)">LAW 3 · FLOW TANGENT</text>
+          <path d="M 462 114 Q 525 88 588 114" fill="none" stroke="var(--rule)" stroke-width="2"/>
+          <circle cx="512" cy="102" r="7" fill="var(--rose)"/>
+          <line x1="512" y1="102" x2="512" y2="62" stroke="var(--rose)" stroke-width="2" marker-end="url(#a-rose)"/>
+          <text x="546" y="74" font-family="var(--mono)" font-size="11" font-weight="600" fill="var(--rose)">τ ∈ Ext¹ ≠ 0</text>
+          <text x="525" y="156" text-anchor="middle" font-family="var(--sans)" font-size="11.5" font-weight="600" fill="var(--ink)">Sliding along a family</text>
+          <text x="525" y="176" text-anchor="middle" font-family="var(--sans)" font-size="11" fill="var(--muted)">creates a tangent Ext¹;</text>
+          <text x="525" y="195" text-anchor="middle" font-family="var(--sans)" font-size="11" fill="var(--muted)">B ⋉<tspan baseline-shift="sub" font-size="8">σ</tspan> B always obeys ARC</text>
+
+          <!-- Law 4 -->
+          <rect x="634" y="10" width="196" height="225" rx="10" fill="var(--subtle)"/>
+          <text x="732" y="34" text-anchor="middle" font-family="var(--sans)" font-size="11" font-weight="700" fill="var(--amber)">LAW 4 · FILTRATION</text>
+          <rect x="664" y="64" width="136" height="58" rx="7" fill="var(--surface)" stroke="var(--amber)" stroke-width="1.6"/>
+          <text x="732" y="87" text-anchor="middle" font-family="var(--mono)" font-size="11" font-weight="600" fill="var(--amber)">1 + (−1+1) + ⋯</text>
+          <text x="732" y="108" text-anchor="middle" font-family="var(--mono)" font-size="11" fill="var(--ink)">needs ∞ shadow!</text>
+          <text x="732" y="156" text-anchor="middle" font-family="var(--sans)" font-size="11.5" font-weight="600" fill="var(--ink)">Finite gr(A) shadow</text>
+          <text x="732" y="176" text-anchor="middle" font-family="var(--sans)" font-size="11" fill="var(--muted)">keeps χ = 0; reaching</text>
+          <text x="732" y="195" text-anchor="middle" font-family="var(--sans)" font-size="11" fill="var(--muted)">χ = 1 requires ∞ pairs</text>
+        </svg>
+      </div>
+      <figcaption>Figure 1. The four general laws over $\mathbb{Q}$: any counterexample to ARC must navigate around orbit recurrence, weight-wise Euler vanishing, flow tangents, and filtration conservation.</figcaption>
+    </figure>
+
+    <details class="sketch">
+      <summary><span class="sketch-tag">Short Proof</span> Why Law 2 ($\chi_e = 0$) and Law 3 (Voigt's tangent) hold in complete generality</summary>
+      <div class="sketch-body">
+        <p>
+          <strong>Law 2:</strong> Let $\varphi$ be the linear operator induced by $F$ on $K_0(B) \otimes \mathbb{Q}$. Because $F^L F^{i+1} X \cong F^i X$ for large $i$, $\varphi$ restricts to an invertible operator on the eventual orbit span $U \subseteq K_0(B) \otimes \mathbb{Q}$ preserving the Euler form: $\langle \varphi u', \varphi z \rangle = \langle u', z \rangle$. That writes $\chi_e = \langle \varphi^e u, v \rangle$ for <em>all</em> $e \in \mathbb{Z}$. Summing $e \ge 0$ gives the rational function $Z(t) = \langle (1 - t\varphi)^{-1} u, v \rangle$ around $t = 0$, while summing $e < 0$ gives $-Z(t)$ expanded around $t = \infty$. If only finitely many weights are nonzero, $Z(t)$ is a polynomial that vanishes at $t = \infty$—forcing $Z(t) \equiv 0$, so $\chi_e = 0$ for every $e$!
+        </p>
+        <p>
+          <strong>Law 3:</strong> In the affine variety of $d$-dimensional $\Lambda$-modules, $\operatorname{Ext}^1_\Lambda(M, M) = 0$ implies by Voigt's lemma that the $\operatorname{GL}_d$-isomorphism orbit of $M$ is Zariski-open. A connected algebraic group $G$ of algebra automorphisms preserves irreducible components and maps open orbits to open orbits, which must intersect—forcing $M^g \cong M$ for all $g \in G$. Conversely, if $M^g \not\cong M$ along a $1$-parameter subgroup, differentiating the action yields a nonzero tangent cocycle in $\operatorname{Ext}^1_\Lambda(M, M)$.
+        </p>
+      </div>
+    </details>
+
+    <aside class="bridge">
+      <div class="bridge-head">Optional Bridge · For readers familiar with Algebraic Geometry</div>
+      <p>
+        If $B = \operatorname{End}_S(\mathcal{T})$ is the tilting algebra of a smooth projective variety $S$ of dimension $d$, then over the trivial extension $T(B) = B \ltimes DB$ our dynamical functor is the shifted Serre functor $F = -\otimes \omega_S[d+1]$. When $\omega_S$ or $\omega_S^{-1}$ is ample (e.g. $\mathbb{P}^2$ blown up at $\le 8$ points), Serre vanishing forces $F^i X$ to see $X$ again and ARC holds; at $9$ points on a smooth cubic, $F$ translates line bundles along an elliptic curve by a non-torsion shift—giving Law 3's exact obstruction ($\operatorname{Ext}^1 = \mathbb{Q}$, $\operatorname{Ext}^{\ge 2} = 0$)!
+      </p>
+    </aside>
+  </section>
+
+  <!-- ==================== CHAPTER 2 ==================== -->
+  <section id="ch-2">
+    <h2><span class="ch-num">Chapter 2</span>The General Classification: Type I and Type II Escape Routes</h2>
+
+    <p>
+      Look at what the Four Laws do before we ever write down a quiver. For any nonprojective candidate $M$, the identity map $\mathrm{id}_M$ contributes $+1$ in degree $0$ and weight $0$ of $\operatorname{Hom}_{D_{\mathrm{sg}}}^*(M, M)$, while ARC forbids anything in positive degrees $n > 0$. How can any algebra over $\mathbb{Q}$ reconcile $+1$ in degree $0$ with Law 2 ($\chi_0 = 0$)?
+    </p>
+    <p>
+      Logically, there are <strong>only two ways out</strong>—and both occur over $\mathbb{Q}$:
+    </p>
+
+    <div class="type-grid">
+      <div class="type-card t1">
+        <h4>Type I · The Graded (Difference) Escape</h4>
+        <p>
+          <strong>Stay inside homogeneous algebras</strong> ($\Lambda$ graded-smooth). To obey $\chi_0 = 0$ without positive degrees, $M$ keeps a nonzero singular self-map $v$ in a <strong>negative odd degree</strong>—minimally $\deg v = -1$, giving $\operatorname{Hom}_{D_{\mathrm{sg}}}^*(M, M) \cong \mathbb{Q}[v]/(v^2)$ and $\chi_0 = 1 - 1 = 0$!
+        </p>
+        <p>
+          <em>How it clears higher weights:</em> Comparing two scaling twists $q_1, q_2$ multiplies weight $m \neq 0$ by the <strong>$q$-difference factor $1 - q^m \neq 0$</strong> ($q = q_1/q_2 \in \mathbb{Q}^\times$, e.g. $q = 2$).
+        </p>
+      </div>
+      <div class="type-card t2">
+        <h4>Type II · The Filtered (Derivative) Escape</h4>
+        <p>
+          <strong>Leave homogeneous algebras</strong> to achieve $\operatorname{Hom}_{D_{\mathrm{sg}}}^*(M, M) = \mathbb{Q}$ purely in degree $0$ ($\chi = 1$). By Law 2, $A$ <em>cannot</em> be graded-smooth; by Law 4, its shadow over $\operatorname{gr} A$ must be an <strong>infinite null pattern</strong> ($\chi_e = 0$ in each weight).
+        </p>
+        <p>
+          <em>How it clears the infinite shadow:</em> A non-homogeneous differential jumps across weights via the <strong>derivative rule $d(u^m) = m \cdot c \cdot u^{m-1}$</strong>, dividing by $m = 1, 2, 3, \dots$ in $\mathbb{Q}$!
+        </p>
+      </div>
+    </div>
+
+    <p>
+      Notice how symmetric algebras automatically prefer Type I: over any symmetric algebra $E$, Auslander–Reiten duality ($\tau = \Omega^2$) gives $\underline{\operatorname{Hom}}_E(M, \Omega^{-n} M) \cong D\underline{\operatorname{Hom}}_E(M, \Omega^{n-1} M)$, pairing degree $0$ with degree $-1$. Thus <em>every</em> brick-like ARC counterexample over a symmetric algebra has singular self-maps concentrated in degrees $\{0, -1\}$!
+    </p>
+
+    <h3>Why Type II's $(u_2, c_3)$ shadow is forced by algebra—not a lucky guess</h3>
+    <p>
+      What about Type II, where we want $\operatorname{Hom}_{D_{\mathrm{sg}}(A)}^*(M, M) = \mathbb{Q}$? A reader seeing a specific construction with a degree-$2$ polynomial generator $u$ and a degree-$3$ exterior class $c$ ($c^2 = 0$) naturally wonders: <em>"Where on earth did degrees $2$ and $3$ come from? Did someone stumble onto that by luck?"</em>
+    </p>
+    <p>
+      <strong>No—Laws 2 and 4 force it!</strong> Suppose $Y = \operatorname{gr} X$ over $G = \operatorname{gr} A$ has bounded $\operatorname{Ext}^*_G(Y, G)$, no maps factoring through projectives, and a free graded-commutative Yoneda algebra $E = \operatorname{Ext}^*_G(Y, Y)$ (with $E^0 = \mathbb{Q}$ and $E^1 = 0$) that a single filtered derivation $d$ of degree $+1$ and weight $-r < 0$ collapses to $H^*(E, d) = \mathbb{Q}$:
+    </p>
+    <ol>
+      <li>Over $\mathbb{Q}$, $H^*(E, d) = \mathbb{Q}$ forces the free generators of $E$ to pair up into $(u_i, c_i)$ with $d(u_i) = c_i$ and $\deg c_i = \deg u_i + 1$.</li>
+      <li>Every even-degree generator $u$ produces an infinite polynomial ring $\mathbb{Q}[u]$. For each grading weight of $E$ to be finite-dimensional and bounded below, every even generator $u$ <em>must</em> sit in strictly positive weight $\mathrm{wt}(u) > 0$.</li>
+      <li>Then the weight-wise Euler series of $E$ factors over its generators as
+        $$\sum_{e \in \mathbb{Z}} \chi_e\, t^e \;=\; \frac{\prod_{\text{odd } c} \bigl(1 - t^{\mathrm{wt}(c)}\bigr)}{\prod_{\text{even } u} \bigl(1 - t^{\mathrm{wt}(u)}\bigr)}.$$
+        By Law 2, $\chi_e = 0$ for <em>every</em> $e \in \mathbb{Z}$! That rational product vanishes identically <strong>if and only if at least one odd generator $c$ has weight $\mathrm{wt}(c) = 0$</strong>!</li>
+      <li>Because $E^1 = 0$, its partner $u$ has even degree $\deg u \ge 2$ (and weight $r > 0$), so $c = d(u)$ has odd degree $\deg c = \deg u + 1 \ge 3$ and weight $0$.</li>
+    </ol>
+
+    <div class="aha blue">
+      <p><strong>Forced Minimal Blueprint:</strong> Among free graded shadows killed by one differential, $\operatorname{Ext}^*_G(Y, Y) = \mathbb{Q}[u] \otimes \mathbb{Q}[c]/(c^2)$ with $\deg u = 2$, $\deg c = 3$, and Leibniz rule $d(u^m) = m c u^{m-1}$ is the <strong>unique minimal pattern allowed by the conservation laws</strong>. Even better, Type I and Type II share one common skeleton and differ only in how they cancel the polynomial tail $u^m$: Type I multiplies within weight $m$ by $1 - q^m$, while Type II differentiates across weights by $m = \lim_{q \to 1} \frac{1 - q^m}{1 - q}$!</p>
+    </div>
+
+    <p>
+      Switch between the three tabs below to compare the graded shadow against the Type II and Type I exits side-by-side:
+    </p>
+
+    <figure class="vis">
+      <div class="toy-bar" id="hotel-tabs">
+        <button type="button" class="toy-btn active" data-mode="shadow">1. Forced Shadow ($\chi_e = 0$)</button>
+        <button type="button" class="toy-btn" data-mode="deform">2. Type II Exit: Derivative ($\times m$)</button>
+        <button type="button" class="toy-btn" data-mode="graded">3. Type I Exit: $q$-Difference ($\times(1 - 2^m)$)</button>
+      </div>
+      <div class="svg-wrap">
+        <svg id="hotel-svg" viewBox="0 0 820 235" role="img" aria-label="Interactive comparison of Type I and Type II cancellation mechanisms"></svg>
+      </div>
+      <div class="toy-note" id="hotel-note"></div>
+      <figcaption>Figure 2. Interactive view of the two general mechanisms: Type II regroups $(1 - 1) + (1 - 1) + \cdots$ diagonally across weights into $1 + (-1 + 1) + \cdots = 1$, while Type I cancels nonzero weights homogeneously and balances degree $0$ against degree $-1$.</figcaption>
+    </figure>
+
+    <details class="sketch">
+      <summary><span class="sketch-tag">Short Check</span> Why a single scalar $\lambda \neq 0$ in $d(u) = \lambda c$ suffices ("All or Nothing")</summary>
+      <div class="sketch-body">
+        <p>
+          In the minimal shadow $E = \mathbb{Q}[u] \otimes \mathbb{Q}[c]/(c^2)$ where $u$ has bidegree $(\text{deg } 2, \text{wt } a)$ ($a > 0$) and $c$ has bidegree $(\text{deg } 3, \text{wt } 0)$, a filtered deformation only has room for <em>one</em> nonzero differential by bidegree counting: $d_a(u) = \lambda c$ for a single scalar $\lambda \in \mathbb{Q}$ (while $d_r(c) = 0$ for all $r \ge 1$ because weight $-r < 0$ is empty!). If $\lambda = 0$, nothing cancels; as soon as $\lambda \neq 0$, the derivation rule $d_a(u^m) = m\lambda c u^{m-1}$ is an isomorphism on every $m \ge 1$ over $\mathbb{Q}$, collapsing all positive degrees to $0$ in one step!
+        </p>
+      </div>
+    </details>
+
+    <aside class="bridge">
+      <div class="bridge-head">Optional Bridge · For readers familiar with Algebraic Topology</div>
+      <p>
+        In rational homotopy theory, $\mathbb{Q}[c]/(c^2)$ ($\deg c = 3$) is the cohomology ring $H^*(S^3; \mathbb{Q})$ of the $3$-sphere, $\mathbb{Q}[u]$ ($\deg u = 2$) is the cohomology $H^*(\Omega S^3; \mathbb{Q})$ of its based loop space, and $(\mathbb{Q}[u] \otimes \mathbb{Q}[c]/(c^2),\, d(u) = c)$ is literally the Serre spectral sequence of the contractible path-space fibration $\Omega S^3 \to PS^3 \to S^3$! More generally, our structure theorem says every free Type II shadow is the algebraic path fibration over a product of odd spheres and even Eilenberg–MacLane spaces, while a Type I module behaves like a sphere of dimension $-1$.
+      </p>
+    </aside>
+  </section>
+
+  <!-- ==================== CHAPTER 3 ==================== -->
+  <section id="ch-3">
+    <h2><span class="ch-num">Chapter 3</span>The General Type II Machine: Three Functorial Matrix Steps</h2>
+
+    <p>
+      Knowing that Type II <em>wants</em> a shadow $\mathbb{Q}[u_2] \otimes \mathbb{Q}[c_3]/(c_3^2)$ with $d(u) = c$ raises the practical question: <strong>can we systematically build finite-dimensional $\mathbb{Q}$-algebras and modules with that exact shadow, or does it only happen once by accident?</strong>
+    </p>
+    <p>
+      Each stage is a completely general theorem about block-triangular matrix algebras—turning any graded self-injective input into an ARC counterexample with zero guesswork. Let us see the general theorem at each of the three stages alongside its smallest $8$-dimensional toy input.
+    </p>
+
+    <h3>Stage A · Scaling mapping torus $\Longrightarrow$ degree-$1$ drifting seeds</h3>
+    <p>
+      <strong>General construction:</strong> Take <em>any</em> finite-dimensional positively graded self-injective algebra $\Lambda_0 = \mathbb{Q} \oplus (\Lambda_0)_1 \oplus \cdots \neq \mathbb{Q}$ (for instance $\mathbb{Q}[a]/(a^n)$ for any $n \ge 2$, or an exterior algebra), let $h \in \operatorname{Aut}(\Lambda_0)$ rescale degree $d$ by $2^d$, and form the $2 \times 2$ triangular "mapping torus" algebra $M_h = \begin{pmatrix} \Lambda_0 & 0 \\ \Lambda_0 \oplus \Lambda_0^h & \Lambda_0 \end{pmatrix}$. On the glued simple module $Z = (\mathbb{Q}, \mathbb{Q}, 1, 1)$, every self-extension of positive internal degree $d > 0$ gets multiplied by $2^{\pm d} - 1 \neq 0$ and dies—leaving <strong>only</strong> Law 3's single degree-$1$ tangent class:
+      $$\operatorname{Ext}^*_{M_h}(Z, Z) \;=\; \mathbb{Q} \oplus \mathbb{Q}\cdot\tau \qquad (\deg \tau = 1),$$
+      with bounded $\operatorname{Ext}^*_{M_h}(Z, M_h)$ and $\tau$ induced by an explicit <strong>algebra derivation</strong> of $M_h$!
+    </p>
+    <p>
+      <strong>Smallest toy input ($\dim K = 8$):</strong> Taking $\Lambda_0 = \mathbb{Q}[a]/(a^2)$ produces the $8$-dimensional skew-Kronecker algebra $K = B\langle a \rangle / (a^2, ay - ya, ax - 2xa)$ over the Kronecker quiver $B = \mathbb{Q}(1 \rightrightarrows 2)$. On the $2$-dimensional point module $V(\lambda) : \mathbb{Q} \rightrightarrows \mathbb{Q}$ ($x = 1, y = \lambda, a = 0$), taking syzygies over $K$ doubles the slope at each step—$V(1) \to V(2) \to V(4) \to V(8) \to \cdots$—killing all $\operatorname{Ext}^{\ge 2}$ because $2^n \neq 1$ in $\mathbb{Q}^\times$, while keeping the single slope-nudging tangent $\tau \in \operatorname{Ext}^1_K(V(1), V(1))$.
+    </p>
+
+    <details class="sketch">
+      <summary><span class="sketch-tag">5-Line Check</span> Why $\Omega_K V(\lambda)$ drifts to $V(2\lambda)$ on the $8$-dimensional algebra $K$</summary>
+      <div class="sketch-body">
+        <p>
+          Induce $V(\lambda)$ from the Kronecker subalgebra $B$ to $K$: as a vector space, $K \otimes_B V(\lambda) = V(\lambda) \oplus a V(\lambda)$. On the submodule $a V(\lambda)$, $a$ acts as $0$, $y$ acts via $y(av) = a(yv) = \lambda(av)$, and $x$ acts via $x(av) = \frac{1}{2} a(xv) = \frac{1}{2} av$—doubling the ratio $y/x$ from $\lambda$ to $2\lambda$! That gives an exact sequence $0 \to V(2\lambda) \to K \otimes_B V(\lambda) \to V(\lambda) \to 0$ whose middle term has $\operatorname{pd}_K = 1$, so up to projectives $\Omega_K V(\lambda) \simeq V(2\lambda)$ and $\operatorname{Ext}^n_K(V(1), V(1)) = \bigoplus_{j \ge 0} \operatorname{Ext}^{n-j}_B(V(2^j), V(1)) = 0$ for all $n \ge 2$.
+        </p>
+      </div>
+    </details>
+
+    <h3>Stage B · The algebraic join $V_1 * V_2$ $\Longrightarrow$ pushing degree $1 + 1 + 1 = 3$</h3>
+    <p>
+      <strong>General functor:</strong> Given <em>any</em> two modules $(R_1, V_1)$ and $(R_2, V_2)$ over arbitrary algebras, define a $3$-block triangular algebra $T$ whose modules are triples $(W_1, W_2, W_{12})$ over $(R_1, R_2, R_1 \otimes R_2)$ with maps $W_1 \otimes V_2 \to W_{12} \leftarrow V_1 \otimes W_2$, and set $V_1 * V_2 := (V_1, V_2, V_1 \otimes V_2)$. Splitting off the identity scalar $\mathbb{Q}$ to form reduced extensions $\overline{E}(V) := \operatorname{Ext}^{>0}_R(V, V)$ (when $\operatorname{End}_R(V) = \mathbb{Q}$), a short exact resolution of $V_1 * V_2$ proves the universal multiplication rule
+      $$\overline{E}(V_1 * V_2) \;\cong\; \bigl(\overline{E}(V_1) \otimes \overline{E}(V_2)\bigr)[-1]$$
+      (and the exact same formula holds for reduced singular $\operatorname{Hom}_{D_{\mathrm{sg}}}$ whenever duals and self-extensions are bounded!).
+    </p>
+    <p>
+      Feed <em>any two</em> degree-$1$ seeds $(R_1, V_1)$ and $(R_2, V_2)$ from Stage A into this join! Each has $\overline{E}(V_i)$ concentrated in degree $1$, so $X = V_1 * V_2$ has $\overline{E}(X)$ concentrated in degree $1 + 1 + 1 = 3$:
+      $$\operatorname{Ext}^*_T(X, X) \;=\; \mathbb{Q} \oplus \mathbb{Q}\cdot c \qquad (\deg c = 3)!$$
+      Intuitively, on the middle block $V_1 \otimes V_2$, the two gluing maps force any first-order deformation to move along <em>both</em> factors independently, pinning both degree-$1$ tangents rigid ($\operatorname{Ext}^1_T = \operatorname{Ext}^2_T = 0$) and pushing their obstruction into $c \in \operatorname{Ext}^3_T(X, X)$. Crucially, because $\tau_1$ came from an algebra derivation of $R_1$, naturality of the connecting map upgrades $c$ to the value on $X$ of a universal <strong>bimodule $3$-extension $\eta \in \operatorname{Ext}^3_{T \otimes T^{\mathrm{op}}}(T, T)$ of the algebra $T$ itself</strong>!
+    </p>
+
+    <h3>Stage C · One new vertex + bimodule twist $\Longrightarrow$ turning on $d(u) = c$</h3>
+    <p>
+      Why was upgrading $c$ to a bimodule extension $\eta$ of $T$ the key to the whole puzzle? Because we can now deform the <em>algebra</em> $T$! Embed $T \hookrightarrow \operatorname{End}_{\mathbb{Q}}(T)$ by left multiplication with quotient $J = \operatorname{End}_{\mathbb{Q}}(T)/T$; dimension shifting turns $\eta \in \operatorname{Ext}^3_{T\text{-}T}(T, T)$ into an element of $\operatorname{Ext}^2_{T\text{-}T}(T, J)$, i.e., an explicit square-zero algebra extension $0 \to J \to T' \to T \to 0$. Adjoining a single vertex $q$ via the ordinary $2 \times 2$ block matrix algebra
+      $$L \;=\; \begin{pmatrix} T' & T \\ DT & \mathbb{Q} \end{pmatrix} \qquad \bigl(T \cdot DT = \operatorname{End}_{\mathbb{Q}}(T) \twoheadrightarrow J \subset T',\; DT \cdot T = 0\bigr)$$
+      does both halves of Chapter 2's Type II blueprint at once: the untwisted shadow gives $\Omega^2_{L_0} T \cong T$ (creating the degree-$2$ polynomial generator $u$), while the deformed multiplication of $T'$ turns on $d(u^m) = m \cdot c \cdot u^{m-1}$! Over $\mathbb{Q}$, every positive self-extension cancels, $\operatorname{Hom}_{D_{\mathrm{sg}}(L)}^*(X, X) = \mathbb{Q}$, and a high syzygy $M = \Omega^d X$ is a genuine <strong>counterexample to ARC</strong>!
+    </p>
+
+    <figure class="vis">
+      <div class="svg-wrap">
+        <svg viewBox="0 0 860 235" role="img" aria-label="Three-stage functorial Type II pipeline from any graded self-injective seed to an ARC counterexample">
+          <!-- Stage A -->
+          <rect x="12" y="12" width="256" height="211" rx="10" fill="var(--subtle)"/>
+          <text x="140" y="36" text-anchor="middle" font-family="var(--sans)" font-size="11" font-weight="700" fill="var(--blue)">STAGE A · MAPPING TORUS M<tspan baseline-shift="sub" font-size="8.5">h</tspan></text>
+          <rect x="34" y="50" width="212" height="52" rx="7" fill="var(--surface)" stroke="var(--blue)" stroke-width="1.6"/>
+          <text x="140" y="72" text-anchor="middle" font-family="var(--sans)" font-size="11.5" font-weight="700" fill="var(--ink)">Any graded self-injective Λ₀</text>
+          <text x="140" y="91" text-anchor="middle" font-family="var(--mono)" font-size="10.5" fill="var(--muted)">e.g. ℚ[a]/(a²) ⟹ 8-dim K</text>
+          <text x="140" y="132" text-anchor="middle" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--rose)">Ext* = ℚ ⊕ ℚ·τ  (deg τ = 1)</text>
+          <text x="140" y="156" text-anchor="middle" font-family="var(--sans)" font-size="11" fill="var(--ink-soft)">2<tspan baseline-shift="super" font-size="8.5">d</tspan> − 1 kills deg ≥ 2;</text>
+          <text x="140" y="175" text-anchor="middle" font-family="var(--sans)" font-size="11" fill="var(--muted)">τ comes from derivation of M<tspan baseline-shift="sub" font-size="8">h</tspan></text>
+
+          <line x1="274" y1="118" x2="296" y2="118" stroke="var(--ink-soft)" stroke-width="2" marker-end="url(#a-ink)"/>
+
+          <!-- Stage B -->
+          <rect x="302" y="12" width="256" height="211" rx="10" fill="var(--subtle)"/>
+          <text x="430" y="36" text-anchor="middle" font-family="var(--sans)" font-size="11" font-weight="700" fill="var(--rose)">STAGE B · ALGEBRAIC JOIN V₁ * V₂</text>
+          <rect x="324" y="50" width="212" height="52" rx="7" fill="var(--surface)" stroke="var(--rose)" stroke-width="1.6"/>
+          <text x="430" y="72" text-anchor="middle" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--ink)">Ē(V₁ * V₂) = (Ē₁ ⊗ Ē₂)[−1]</text>
+          <text x="430" y="91" text-anchor="middle" font-family="var(--mono)" font-size="10.5" fill="var(--muted)">deg 1 + deg 1 + 1 = deg 3</text>
+          <text x="430" y="132" text-anchor="middle" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--rose)">Ext* = ℚ ⊕ ℚ·c  (deg c = 3)</text>
+          <text x="430" y="156" text-anchor="middle" font-family="var(--sans)" font-size="11" fill="var(--ink-soft)">Tangents pin each other rigid;</text>
+          <text x="430" y="175" text-anchor="middle" font-family="var(--sans)" font-size="11" fill="var(--muted)">c comes from bimodule class η</text>
+
+          <line x1="564" y1="118" x2="586" y2="118" stroke="var(--ink-soft)" stroke-width="2" marker-end="url(#a-ink)"/>
+
+          <!-- Stage C -->
+          <rect x="592" y="12" width="256" height="211" rx="10" fill="var(--subtle)"/>
+          <text x="720" y="36" text-anchor="middle" font-family="var(--sans)" font-size="11" font-weight="700" fill="var(--teal)">STAGE C · 1-VERTEX EXTENSION L</text>
+          <rect x="614" y="50" width="212" height="52" rx="7" fill="var(--surface)" stroke="var(--teal)" stroke-width="1.6"/>
+          <text x="720" y="72" text-anchor="middle" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--teal)">u₂ from q,  d(u<tspan baseline-shift="super" font-size="8.5">m</tspan>) = m·c·u<tspan baseline-shift="super" font-size="8.5">m−1</tspan></text>
+          <text x="720" y="91" text-anchor="middle" font-family="var(--mono)" font-size="10.5" fill="var(--muted)">via square-zero twist T′ of T</text>
+          <text x="720" y="132" text-anchor="middle" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--teal)">Hom<tspan baseline-shift="sub" font-size="8.5">sg</tspan>*(X, X) = ℚ  (deg 0)</text>
+          <text x="720" y="156" text-anchor="middle" font-family="var(--sans)" font-size="11" font-weight="600" fill="var(--ink)">High syzygy Ω<tspan baseline-shift="super" font-size="8.5">d</tspan>X breaks ARC</text>
+          <text x="720" y="175" text-anchor="middle" font-family="var(--sans)" font-size="11" fill="var(--muted)">L ⋉ DL breaks Tachikawa II</text>
+        </svg>
+      </div>
+      <figcaption>Figure 3. Every arrow in the Type II pipeline is a general theorem: any two scaling mapping-torus seeds glue into a degree-$3$ bimodule class, and one extra vertex turns on the forced cancellation $d(u^m) = m c u^{m-1}$.</figcaption>
+    </figure>
+
+    <details class="sketch">
+      <summary><span class="sketch-tag">3-Line Transfer</span> Why one Type II ARC counterexample immediately breaks Tachikawa's Second Conjecture</summary>
+      <div class="sketch-body">
+        <p>
+          Take an ARC counterexample $(A, M)$ from Stage C (which also has $\operatorname{Tor}^A_{\ge 0}(M^*, M) = 0$, where $M^* = \operatorname{Hom}_A(M, A)$), form the symmetric trivial extension $E = A \ltimes DA$, and induce $\widetilde{M} = E \otimes_A M$. Since $\operatorname{Tor}_{>0}^A(DA, M) \cong D\operatorname{Ext}^{>0}_A(M, A) = 0$, derived adjunction splits self-extensions cleanly as
+          $$\operatorname{Ext}^i_E(\widetilde{M}, \widetilde{M}) \;\cong\; \operatorname{Ext}^i_A(M, M) \oplus D\operatorname{Tor}_i^A(M^*, M) \;=\; 0 \quad \text{for all } i \ge 1,$$
+          giving a nonprojective self-orthogonal module over a symmetric algebra—refuting Tachikawa's Second Conjecture!
+        </p>
+      </div>
+    </details>
+
+    <aside class="bridge">
+      <div class="bridge-head">Optional Bridge · For readers familiar with Hochschild Cohomology or Topology</div>
+      <p>
+        <strong>Hochschild &amp; Koszul view:</strong> Bimodule extensions $\operatorname{Ext}^n_{T \otimes T^{\mathrm{op}}}(T, T)$ are the <em>Hochschild cohomology</em> groups $HH^n(T, T)$. Stage A's algebra derivation is a class in $HH^1(R_1)$ (infinitesimal symmetry); Stage B's Mayer–Vietoris connecting map lifts it to $\eta \in HH^3(T)$ (an $A_\infty$ / deformation class); Stage C realizes the curved/Koszul differential $d(u) = \eta$ inside an ordinary finite-dimensional matrix algebra without needing dg algebras.
+      </p>
+      <p>
+        <strong>Topological view:</strong> Stage A builds a circle $S^1$ as the mapping torus of a point; Stage B takes the topological join $S^1 * S^1 = S^3$ (or $r$ copies for $S^{2r-1}$); Stage C kills the volume class of $S^3$ via $PS^3$.
+      </p>
+    </aside>
+  </section>
+
+  <!-- ==================== CHAPTER 4 ==================== -->
+  <section id="ch-4">
+    <h2><span class="ch-num">Chapter 4</span>Why Self-Orthogonal Modules Are Everywhere: One-Sided Wandering, Cones, and the Tensor Obstruction</h2>
+
+    <p>
+      Now watch how the exact same framework explains why <strong>self-orthogonal modules</strong> ($\operatorname{Ext}^{>0}_A(X, X) = 0$, dropping $\operatorname{Ext}^{>0}_A(X, A) = 0$) require none of Stage C's work and appear already in dimension $8$.
+    </p>
+    <p>
+      First, remember Law 1: self-orthogonality asks only for <em>forward</em> wandering, with no backward or adjoint-return condition. Better yet, plug the trivial $1$-dimensional pair $(R_1, V_1) = (\mathbb{Q}, \mathbb{Q})$—which has $\overline{E}(\mathbb{Q}) = 0$!—into Stage B's universal join formula $\overline{E}(\mathbb{Q} * V) \cong (\overline{E}(\mathbb{Q}) \otimes \overline{E}(V))[-1]$:
+    </p>
+    <div class="aha teal">
+      <p><strong>Universal Cone Construction:</strong> Join <em>any</em> module $V$ over <em>any</em> algebra $R$ with $(\mathbb{Q}, \mathbb{Q})$. The resulting module $X = \mathbb{Q} * V$ automatically satisfies $\operatorname{End}_T(X) = \mathbb{Q}$ and $\operatorname{Ext}^i_T(X, X) = 0$ for <em>all</em> $i \ge 1$, while sweeping $V$'s self-extensions into $\operatorname{Ext}^{i+1}_T(X, T)$!</p>
+    </div>
+    <p>
+      Take the simplest non-semisimple module in existence—$R = \mathbb{Q}[a]/(a^2)$ and $V = \mathbb{Q}$—and join it with $(\mathbb{Q}, \mathbb{Q})$: you immediately get an <strong>$8$-dimensional, $3$-vertex quiver algebra</strong> and a $3$-dimensional self-orthogonal brick $X$ of infinite projective dimension! Why doesn't a high syzygy of $X$ break ARC? Because the periodic extensions $\operatorname{Ext}^*_R(\mathbb{Q}, \mathbb{Q}) = \mathbb{Q}[t]$ got swept into $\operatorname{Ext}^i_T(X, T) = \mathbb{Q}$ for <em>every</em> $i \ge 1$, so no syzygy ever clears $\operatorname{Ext}^{>0}(-, T)$.
+    </p>
+    <p>
+      Test how ordinary $\operatorname{Ext}$, singular $\operatorname{Hom}_{D_{\mathrm{sg}}}$, and regular $\operatorname{Ext}(-, T)$ behave across combinations in the join explorer below:
+    </p>
+
+    <figure class="vis">
+      <div class="join-picker">
+        <select id="j-left" aria-label="First module factor">
+          <option value="pt">Trivial Pair (ℚ, ℚ) [pd &lt; ∞: Singular Unit]</option>
+          <option value="dual" selected>Dual-Number Simple (ℚ[a]/(a²), ℚ)</option>
+          <option value="s1">Stage A Seed (Ext* = ℚ[τ]/(τ²), deg 1)</option>
+          <option value="arc">Type II ARC Module [Hom_sg* = ℚ: Zero]</option>
+        </select>
+        <span class="join-star">*</span>
+        <select id="j-right" aria-label="Second module factor">
+          <option value="pt" selected>Trivial Pair (ℚ, ℚ) [pd &lt; ∞: Singular Unit]</option>
+          <option value="dual">Dual-Number Simple (ℚ[a]/(a²), ℚ)</option>
+          <option value="s1">Stage A Seed (Ext* = ℚ[τ]/(τ²), deg 1)</option>
+          <option value="arc">Type II ARC Module [Hom_sg* = ℚ: Zero]</option>
+        </select>
+      </div>
+      <div class="join-cards" id="j-cards"></div>
+      <div class="toy-note" id="j-note"></div>
+      <figcaption>Figure 4. Interactive algebraic join explorer: $(\mathbb{Q}, \mathbb{Q})$ kills ordinary $\operatorname{Ext}^{>0}$ while acting as the identity on $D_{\mathrm{sg}}$, whereas a Type II ARC module acts as an absorbing zero that turns <em>any</em> bounded module into a new ARC counterexample!</figcaption>
+    </figure>
+
+    <h3>Why couldn't Stage A use an easy finite-$\operatorname{pd}$ algebra instead of drifting loops?</h3>
+    <p>
+      A sharp reader will ask one more question: <em>"Over a small finite poset quiver $B$ without oriented cycles ($\operatorname{gl.dim} B \le 3$), it is easy to find a module $X$ that already has $\operatorname{Ext}^*_B(X, X) = \mathbb{Q} \oplus \mathbb{Q}\cdot c$ ($\deg c = 3$). Why couldn't we feed $(B, X)$ directly into Stage C's $d(u) = c$ matrix $L$ and skip drifting loops altogether?"</em>
+    </p>
+    <p>
+      Look at the fundamental <strong>Evaluation Triangle</strong> in $D^b(\operatorname{mod} \mathbb{Q})$, valid for any module $X$ with bounded dual $X^\vee := \mathbf{R}\operatorname{Hom}_A(X, A)$:
+      $$X^\vee \otimes^{\mathbf{L}}_A X \;\xrightarrow{\;\mathrm{ev}\;}\; \mathbf{R}\operatorname{Hom}_A(X, X) \;\longrightarrow\; \mathbf{R}\operatorname{Hom}_{D_{\mathrm{sg}}(A)}(X, X).$$
+      Here $X^\vee \otimes^{\mathbf{L}}_A X$ measures cochain maps factoring through projectives:
+    </p>
+    <ul>
+      <li>If $X$ started with <strong>finite projective dimension</strong> ($\mathbf{R}\operatorname{Hom}_{D_{\mathrm{sg}}(B)}(X, X) = 0$), its degree-$3$ class $c$ lived inside the <strong>tensor term $X^\vee \otimes^{\mathbf{L}}_B X$</strong>. Feeding it into Stage C wipes out ordinary $\operatorname{Ext}^{>0}_L(X, X) = 0$ (producing a loop-free self-orthogonal brick of $\operatorname{pd}_L = \operatorname{id}_L = \infty$!), <em>but</em> the surviving tensor term shifts into $\operatorname{Hom}_{D_{\mathrm{sg}}(L)}^1(X, X) = \mathbb{Q}$—which wakes back up as $\operatorname{Ext}^1_L(\Omega^d X, \Omega^d X) = \mathbb{Q} \neq 0$ on high syzygies!</li>
+      <li>Only when $X^\vee \otimes^{\mathbf{L}} X = 0$ from the outset (which requires $\operatorname{pd} X = \infty$, as in Stage A's drifting seed!) do ordinary $\operatorname{Ext}$ and singular $\operatorname{Hom}_{D_{\mathrm{sg}}}$ collapse <em>together</em> to $\mathbb{Q}$ and yield a true ARC counterexample.</li>
+    </ul>
+
+    <details class="sketch">
+      <summary><span class="sketch-tag">Hand Check</span> The explicit $8$-dimensional quiver for $\mathbb{Q} * (\mathbb{Q}[a]/(a^2), \mathbb{Q})$</summary>
+      <div class="sketch-body">
+        <p>
+          Take three vertices $p, c, d$ with arrows $x : p \to d$, $y : c \to d$, loops $a$ at $c$ and $a'$ at $d$, and relations $a^2 = a'^2 = 0$, $a'y = ya$, $a'x = 0$ ($\dim_{\mathbb{Q}} T = 8$). For the $3$-dimensional module $X = (\mathbb{Q}, \mathbb{Q}, \mathbb{Q})$ with $x = y = 1$, its syzygy $K = \Omega X$ is $3$-dimensional and satisfies $\Omega K \cong K$, while a two-line check gives $\operatorname{Ext}^1_T(X, X) = \operatorname{Ext}^1_T(K, X) = 0$—hence $\operatorname{Ext}^n_T(X, X) = 0$ for all $n \ge 1$ while $\operatorname{pd}_T X = \infty$!
+        </p>
+      </div>
+    </details>
+
+    <aside class="bridge">
+      <div class="bridge-head">Optional Bridge · For readers familiar with Algebraic Topology</div>
+      <p>
+        Think of the evaluation triangle as a compact manifold with boundary $(M, \partial M)$: $X^\vee \otimes^{\mathbf{L}} X$ is the interior, $\mathbf{R}\operatorname{Hom}(X, X)$ is the whole space, and $\mathbf{R}\operatorname{Hom}_{D_{\mathrm{sg}}}(X, X)$ is the boundary. Killing cohomology on a finite-$\operatorname{pd}$ poset $S^3$ leaves a relative echo from the interior, whereas Stage B's drifting $S^3$ is pure boundary! Running this poset incidence dictionary with $(\mathbb{Z}/2)^r$-covers of homology $3$-spheres also constructs $2^r$ mutually orthogonal bricks sharing <em>one</em> dimension vector on at most $7$ simples—and embeds the rational loop homology $H_*(\Omega Z; \mathbb{Q})$ of any simply connected CW complex $Z$ into the negative singular degrees $\operatorname{Hom}_{D_{\mathrm{sg}}}^{\le 0}(M, M)$ of a $3$-dimensional ARC counterexample.
+      </p>
+    </aside>
+  </section>
+
+  <!-- ==================== CHAPTER 5 ==================== -->
+  <section id="ch-5">
+    <h2><span class="ch-num">Chapter 5</span>What About Finite Global Dimension? The Rank-One Matrix Loophole</h2>
+
+    <p>
+      Everything so far exploited infinite global dimension. When $\operatorname{gl.dim} A < \infty$, the singularity category $D_{\mathrm{sg}}(A)$ vanishes, ARC holds trivially, and the Euler bilinear form
+      $$\langle [M], [N] \rangle \;=\; \sum_{i = 0}^{\operatorname{gl.dim} A} (-1)^i \dim_{\mathbb{Q}} \operatorname{Ext}^i_A(M, N)$$
+      is completely well-defined on $K_0(A) \cong \mathbb{Z}^{n(A)}$. Surely linear algebra in $\mathbb{Q}^{n(A)}$ now forces every pairwise self-orthogonal family of indecomposables $M_1, \dots, M_m$ ($\operatorname{Ext}^{>0}_A(M_r, M_s) = 0$ for all $r, s$) to have at most $m \le n(A)$ members?
+    </p>
+    <p>
+      <strong>Surprisingly, no—already at $\operatorname{gl.dim} A = 4$, a finite-dimensional $\mathbb{Q}$-algebra can carry an infinite family of pairwise self-orthogonal bricks!</strong>
+    </p>
+    <p>
+      To see the exact loophole in three lines of linear algebra, suppose $\operatorname{End}_A(M_r) = \mathbb{Q}$ for each $r$ and $\operatorname{Ext}^{>0}_A(M_r, M_s) = 0$ for all $r, s$. Then the $m \times m$ matrix of Euler pairings is simply $E_{rs} = \langle [M_r], [M_s] \rangle = \dim_{\mathbb{Q}} \operatorname{Hom}_A(M_r, M_s)$:
+    </p>
+    <ul>
+      <li>
+        <strong>If $\operatorname{Hom}_A(M_r, M_s) = 0$ for $r \neq s$ (a semibrick):</strong> Then $E = I_m$ has <strong>rank $m$</strong>. Linear algebra wins unconditionally: $m \le \operatorname{rk} K_0(A) = n(A)$, so no self-orthogonal semibrick can ever exceed $n(A)$ in finite global dimension!
+      </li>
+      <li>
+        <strong>The rank-one radical-$\operatorname{Hom}$ loophole:</strong> What if each $M_r$ is still a brick ($\operatorname{End}_A(M_r) = \mathbb{Q}$), <em>but</em> between every distinct pair $r \neq s$ there is a <strong>$1$-dimensional nilpotent radical map</strong> $\dim \operatorname{Hom}_A(M_r, M_s) = 1$? Then $E$ is the <strong>all-ones matrix of rank $1$</strong>—which fits effortlessly inside $K_0(A)$ even for $m = \infty$!
+      </li>
+    </ul>
+
+    <figure class="vis">
+      <div class="svg-wrap">
+        <svg viewBox="0 0 820 205" role="img" aria-label="Comparison of rank m diagonal semibrick matrix versus rank 1 all-ones brick matrix across global dimensions">
+          <!-- Semibrick -->
+          <rect x="12" y="12" width="248" height="181" rx="10" fill="var(--subtle)"/>
+          <text x="136" y="35" text-anchor="middle" font-family="var(--sans)" font-size="11" font-weight="700" fill="var(--rose)">SEMIBRICK (Hom = 0 FOR r ≠ s)</text>
+          <rect x="64" y="48" width="144" height="88" rx="6" fill="var(--surface)" stroke="var(--rose)" stroke-width="1.6"/>
+          <text x="136" y="71" text-anchor="middle" font-family="var(--mono)" font-size="12" fill="var(--ink)">1  0  ⋯  0</text>
+          <text x="136" y="91" text-anchor="middle" font-family="var(--mono)" font-size="12" fill="var(--ink)">0  1  ⋯  0</text>
+          <text x="136" y="109" text-anchor="middle" font-family="var(--mono)" font-size="11.5" fill="var(--muted)">⋮  ⋮  ⋱  ⋮</text>
+          <text x="136" y="126" text-anchor="middle" font-family="var(--mono)" font-size="12" fill="var(--ink)">0  0  ⋯  1</text>
+          <text x="136" y="159" text-anchor="middle" font-family="var(--sans)" font-size="12" font-weight="700" fill="var(--rose)">Rank = m ≤ n(A)</text>
+          <text x="136" y="178" text-anchor="middle" font-family="var(--sans)" font-size="11" fill="var(--muted)">Always bounded by n(A)</text>
+
+          <!-- Radical-Hom Bricks -->
+          <rect x="274" y="12" width="256" height="181" rx="10" fill="var(--subtle)"/>
+          <text x="402" y="35" text-anchor="middle" font-family="var(--sans)" font-size="11" font-weight="700" fill="var(--teal)">BRICKS WITH dim Hom(M<tspan baseline-shift="sub" font-size="8.5">r</tspan>, M<tspan baseline-shift="sub" font-size="8.5">s</tspan>) = 1</text>
+          <rect x="330" y="48" width="144" height="88" rx="6" fill="var(--surface)" stroke="var(--teal)" stroke-width="1.8"/>
+          <text x="402" y="71" text-anchor="middle" font-family="var(--mono)" font-size="12" font-weight="600" fill="var(--teal)">1  1  ⋯  1</text>
+          <text x="402" y="91" text-anchor="middle" font-family="var(--mono)" font-size="12" font-weight="600" fill="var(--teal)">1  1  ⋯  1</text>
+          <text x="402" y="109" text-anchor="middle" font-family="var(--mono)" font-size="11.5" fill="var(--muted)">⋮  ⋮  ⋱  ⋮</text>
+          <text x="402" y="126" text-anchor="middle" font-family="var(--mono)" font-size="12" font-weight="600" fill="var(--teal)">1  1  ⋯  1</text>
+          <text x="402" y="159" text-anchor="middle" font-family="var(--sans)" font-size="12" font-weight="700" fill="var(--teal)">Rank = 1 ≤ n(A)!</text>
+          <text x="402" y="178" text-anchor="middle" font-family="var(--sans)" font-size="11" fill="var(--muted)">Unlocks m = ∞ at gl.dim = 4</text>
+
+          <!-- Global Dimension Map -->
+          <rect x="544" y="12" width="264" height="181" rx="10" fill="var(--subtle)"/>
+          <text x="676" y="35" text-anchor="middle" font-family="var(--sans)" font-size="11" font-weight="700" fill="var(--blue)">SHARP GLOBAL-DIM THRESHOLD</text>
+          <rect x="562" y="48" width="228" height="38" rx="6" fill="var(--blue-soft)" stroke="var(--blue)"/>
+          <text x="676" y="71" text-anchor="middle" font-family="var(--sans)" font-size="11.5" font-weight="700" fill="var(--ink)">gl.dim ≤ 2 : Bound ≤ n(A) holds</text>
+          <rect x="562" y="94" width="228" height="38" rx="6" fill="var(--surface)" stroke="var(--amber)" stroke-width="1.8" stroke-dasharray="4,3"/>
+          <text x="676" y="117" text-anchor="middle" font-family="var(--sans)" font-size="11.5" font-weight="700" fill="var(--amber)">gl.dim = 3 : Still OPEN!</text>
+          <rect x="562" y="140" width="228" height="38" rx="6" fill="var(--teal-soft)" stroke="var(--teal)"/>
+          <text x="676" y="163" text-anchor="middle" font-family="var(--sans)" font-size="11.5" font-weight="700" fill="var(--teal)">gl.dim ≥ 4 : ∞ families exist!</text>
+        </svg>
+      </div>
+      <figcaption>Figure 5. In finite global dimension, $\operatorname{Hom}$-orthogonality forces rank $m \le n(A)$, whereas $1$-dimensional radical maps collapse the Euler matrix to rank $1$ and break classical summand intuition at $\operatorname{gl.dim} = 4$.</figcaption>
+    </figure>
+
+    <p>
+      Realizing this rank-one matrix at $\operatorname{gl.dim} = 4$ uses a clean two-trace gluing trick (sketched below), and a $6$-simple variant produces $7$ pairwise self-orthogonal bricks sharing <em>one</em> dimension vector. Notice what picking any $6$ of them does to classical tilting intuition: their direct sum $T$ has $\operatorname{pd} T < \infty$, $\operatorname{Ext}^{>0}_A(T, T) = 0$, and the exact classical count of $n(A) = 6$ summands—yet <strong>$T$ is not a tilting module</strong>, because all $6$ summands represent the same vector in $K_0(A)$ and cannot generate $D^b(\operatorname{mod} A)$!
+    </p>
+
+    <details class="sketch">
+      <summary><span class="sketch-tag">Linear Algebra Idea</span> How comparing two traces kills $\operatorname{Ext}^2$ while keeping $\operatorname{End} = \mathbb{Q}$</summary>
+      <div class="sketch-body">
+        <p>
+          Take centered interval modules $[-k, k]$ of odd length $2k + 1$ with a marked middle basis vector $e_0$: on one copy of the base algebra, self-pairs already satisfy $\operatorname{Ext}^{>0} = 0$, while distinct lengths $k \neq \ell$ have a $1$-dimensional $\operatorname{Ext}^2$. Glue <em>two</em> copies along two linear functionals—one recording the full interval trace (scaling by $2k + 1$) and one recording the middle coordinate (scaling by $1$). For distinct odd lengths such as $3$ and $5$, any surviving $\operatorname{Ext}^2$ class $(s, t)$ must solve $s - t = 0$ and $5s - 3t = 0$ ($\det = 2 \neq 0$), killing $\operatorname{Ext}^2$ and turning its dual into the $1$-dimensional radical $\operatorname{Hom}$, whereas for equal lengths both equations reduce to $s = t$, preserving $\operatorname{End} = \mathbb{Q}$!
+        </p>
+      </div>
+    </details>
+  </section>
+
+  <!-- ==================== EPILOGUE ==================== -->
+  <section id="epilogue">
+    <h2><span class="ch-num">Epilogue</span>Where the Hidden Theory Stops: Two Open Frontiers</h2>
+
+    <p>
+      Stepping back, the entire story over $\mathbb{Q}$ comes down to one principle: <strong>finite-rank Grothendieck groups force syzygy orbits to conserve weight-wise Euler characteristic, leaving only Type I's $q$-difference exit ($1 - q^m \neq 0$) and Type II's derivative exit ($m \neq 0$ in $d(u^m) = m c u^{m-1}$)—while in finite global dimension, rank-one all-ones matrices bypass $K_0$ rank bounds at $\operatorname{gl.dim} = 4$.</strong>
+    </p>
+    <p>
+      And that exact principle pinpoints the two sharpest questions that nobody knows how to answer today:
+    </p>
+    <ul>
+      <li>
+        <strong>1. ARC over finite fields $\mathbb{F}_p$:</strong> Over $\mathbb{F}_p$, <em>both</em> exits slam shut simultaneously—every nonzero scalar $q \in \mathbb{F}_p^\times$ is a root of unity ($1 - q^m = 0$ infinitely often), and $m = p$ vanishes in $d(u^p) = p c u^{p-1} = 0$! Worse still, over a finite field only finitely many modules of bounded dimension exist, so bounded syzygies <em>must</em> repeat ($\Omega^a M \cong \Omega^b M$); any ARC counterexample over $\mathbb{F}_p$ would need $\dim \Omega^n M \to \infty$, and whether one exists is completely open.
+      </li>
+      <li>
+        <strong>2. Self-orthogonal summand bounds at global dimension $3$:</strong> Every self-orthogonal module of projective dimension $\le 2$ has at most $n(A)$ indecomposable summands, while at $\operatorname{gl.dim} A = 4$ infinite families appear. Whether an algebra of global dimension $3$ can even have $n(A) + 1$ pairwise self-orthogonal indecomposables remains wide open.
+      </li>
+    </ul>
+  </section>
+
+</article>
+</main>
+
+<footer class="foot">
+  <span>Haruhisa Enomoto · Expository Notes</span>
+  <span><a href="#top">↑ Back to top</a></span>
+</footer>
+
+<script>
+(function() {
+  /* 1. Theme Toggle */
+  var themeBtn = document.getElementById('theme-btn');
+  var metaTheme = document.getElementById('meta-theme-color');
+  function updateThemeUI() {
+    var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    themeBtn.textContent = dark ? '☀ Light' : '☾ Dark';
+    if (metaTheme) metaTheme.setAttribute('content', dark ? '#101319' : '#fbfaf6');
+  }
+  updateThemeUI();
+  themeBtn.addEventListener('click', function() {
+    var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    try { localStorage.setItem('alg-theory-theme', next); } catch (e) {}
+    updateThemeUI();
+  });
+
+  /* 2. Open / Close All Sketches */
+  var sketchesBtn = document.getElementById('sketches-btn');
+  var openAll = false;
+  sketchesBtn.addEventListener('click', function() {
+    openAll = !openAll;
+    var list = document.querySelectorAll('details.sketch');
+    for (var i = 0; i < list.length; i++) list[i].open = openAll;
+    sketchesBtn.textContent = openAll ? 'Close Sketches' : 'Open Sketches';
+  });
+
+  /* 3. Interactive Figure 2: Type I vs Type II Cancellation */
+  var hotelSvg = document.getElementById('hotel-svg');
+  var hotelNote = document.getElementById('hotel-note');
+
+  function drawHotel(mode) {
+    var out = [];
+    out.push('<defs><marker id="h-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L10,5 L0,9 z" fill="var(--amber)"/></marker></defs>');
+    out.push('<rect x="0" y="0" width="820" height="235" rx="10" fill="var(--subtle)"/>');
+
+    if (mode === 'graded') {
+      out.push('<text x="410" y="28" text-anchor="middle" font-family="var(--sans)" font-size="11.5" font-weight="700" fill="var(--teal)">TYPE I (HOMOGENEOUS): CANCEL m ≠ 0 BY (1 − 2<tspan baseline-shift="super" font-size="8.5">m</tspan>) AND KEEP DEG −1 IN WEIGHT 0</text>');
+      var ws = [-2, -1, 0, 1, 2];
+      for (var i = 0; i < ws.length; i++) {
+        var w = ws[i], cx = 130 + i * 140;
+        out.push('<rect x="' + (cx - 52) + '" y="46" width="104" height="148" rx="8" fill="var(--surface)" stroke="' + (w === 0 ? 'var(--teal)' : 'var(--hair)') + '" stroke-width="' + (w === 0 ? '2' : '1') + '"/>');
+        out.push('<text x="' + cx + '" y="66" text-anchor="middle" font-family="var(--mono)" font-size="11" font-weight="600" fill="var(--muted)">weight ' + w + '</text>');
+        if (w === 0) {
+          out.push('<circle cx="' + cx + '" cy="102" r="14" fill="var(--blue)"/><text x="' + cx + '" y="106" text-anchor="middle" font-family="var(--mono)" font-size="10.5" font-weight="600" fill="#fff">deg 0</text>');
+          out.push('<circle cx="' + cx + '" cy="146" r="14" fill="var(--rose)"/><text x="' + cx + '" y="150" text-anchor="middle" font-family="var(--mono)" font-size="10.5" font-weight="600" fill="#fff">deg −1</text>');
+          out.push('<text x="' + cx + '" y="182" text-anchor="middle" font-family="var(--mono)" font-size="11" font-weight="600" fill="var(--teal)">χ₀ = 1−1 = 0</text>');
+        } else {
+          out.push('<text x="' + cx + '" y="122" text-anchor="middle" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--amber)">×(1 − 2<tspan baseline-shift="super" font-size="8.5">' + w + '</tspan>)</text>');
+          out.push('<text x="' + cx + '" y="142" text-anchor="middle" font-family="var(--sans)" font-size="11" fill="var(--muted)">killed!</text>');
+          out.push('<text x="' + cx + '" y="182" text-anchor="middle" font-family="var(--mono)" font-size="11" fill="var(--muted)">χ = 0</text>');
+        }
+      }
+      out.push('<text x="410" y="218" text-anchor="middle" font-family="var(--sans)" font-size="12" fill="var(--ink-soft)">Stays completely graded-smooth: Hom<tspan baseline-shift="sub" font-size="8.5">sg</tspan>*(M, M) ≅ ℚ[v]/(v²) with deg v = −1!</text>');
+      hotelNote.innerHTML = '<strong>Type I Mechanism:</strong> Because ARC only forbids <em>positive</em> degrees $n > 0$, a graded-smooth algebra obeys Law 2 ($\\chi_0 = 1 - 1 = 0$) by pairing $\\mathrm{id}_M$ (deg $0$) with one singular class $v$ in deg $-1$, while cancelling all weights $m \\neq 0$ via $1 - 2^m \\neq 0$.';
+    } else {
+      var hdr = mode === 'shadow'
+        ? 'FORCED TYPE II SHADOW gr(A): PAIRS (u<tspan baseline-shift="super" font-size="8.5">m</tspan>, c·u<tspan baseline-shift="super" font-size="8.5">m</tspan>) SUM TO χ = +1 − 1 = 0 IN EACH WEIGHT'
+        : 'TYPE II EXIT (NON-HOMOGENEOUS): d(u<tspan baseline-shift="super" font-size="8.5">m</tspan>) = m·c·u<tspan baseline-shift="super" font-size="8.5">m−1</tspan> RE-PAIRS ACROSS WEIGHTS!';
+      out.push('<text x="410" y="28" text-anchor="middle" font-family="var(--sans)" font-size="11.5" font-weight="700" fill="var(--blue)">' + hdr + '</text>');
+
+      for (var r = 0; r <= 4; r++) {
+        var bx = 110 + r * 150;
+        out.push('<rect x="' + (bx - 54) + '" y="46" width="108" height="148" rx="8" fill="var(--surface)" stroke="var(--hair)"/>');
+        out.push('<text x="' + bx + '" y="66" text-anchor="middle" font-family="var(--mono)" font-size="11" font-weight="600" fill="var(--muted)">weight ' + (2 * r) + '</text>');
+
+        var eLbl = r === 0 ? '1' : (r === 1 ? 'u' : 'u<tspan baseline-shift="super" font-size="8.5">' + r + '</tspan>');
+        var oLbl = r === 0 ? 'c' : (r === 1 ? 'cu' : 'cu<tspan baseline-shift="super" font-size="8.5">' + r + '</tspan>');
+        var eKeep = (mode === 'shadow') || (r === 0);
+        var oKeep = (mode === 'shadow');
+
+        out.push('<circle cx="' + bx + '" cy="102" r="16" fill="' + (eKeep ? 'var(--blue)' : 'var(--subtle)') + '" stroke="' + (eKeep ? 'var(--blue)' : 'var(--rule)') + '"/>');
+        out.push('<text x="' + bx + '" y="106" text-anchor="middle" font-family="var(--mono)" font-size="11" font-weight="600" fill="' + (eKeep ? '#fff' : 'var(--muted)') + '">' + eLbl + '</text>');
+        out.push('<text x="' + bx + '" y="129" text-anchor="middle" font-family="var(--mono)" font-size="9.5" fill="var(--muted)">deg ' + (2 * r) + '</text>');
+
+        out.push('<circle cx="' + bx + '" cy="156" r="16" fill="' + (oKeep ? 'var(--rose)' : 'var(--subtle)') + '" stroke="' + (oKeep ? 'var(--rose)' : 'var(--rule)') + '"/>');
+        out.push('<text x="' + bx + '" y="160" text-anchor="middle" font-family="var(--mono)" font-size="11" font-weight="600" fill="' + (oKeep ? '#fff' : 'var(--muted)') + '">' + oLbl + '</text>');
+        out.push('<text x="' + bx + '" y="183" text-anchor="middle" font-family="var(--mono)" font-size="9.5" fill="var(--muted)">deg ' + (2 * r + 3) + '</text>');
+
+        if (mode === 'deform' && r >= 1) {
+          var px = 110 + (r - 1) * 150;
+          out.push('<line x1="' + (bx - 18) + '" y1="108" x2="' + (px + 20) + '" y2="150" stroke="var(--amber)" stroke-width="2.1" marker-end="url(#h-arr)"/>');
+          out.push('<text x="' + ((bx + px) / 2) + '" y="123" text-anchor="middle" font-family="var(--mono)" font-size="11" font-weight="600" fill="var(--amber)">×' + r + '</text>');
+        }
+      }
+
+      if (mode === 'shadow') {
+        out.push('<text x="410" y="218" text-anchor="middle" font-family="var(--sans)" font-size="12" fill="var(--ink-soft)">(1 − c) + (u − cu) + (u² − cu²) + ⋯ = 0 + 0 + 0 + ⋯  (obeys Law 2 &amp; Law 4!)</text>');
+        hotelNote.innerHTML = '<strong>Forced Graded Shadow:</strong> Over $G = \\operatorname{gr}(A)$, $c$ sits in weight $0$ (deg $3$) and $u$ carries positive weight (deg $2$), putting one $(+1 - 1)$ pair in every column.';
+      } else {
+        out.push('<text x="410" y="218" text-anchor="middle" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--teal)">1 + (u − c) + (u² − 2cu) + (u³ − 3cu²) + ⋯ = 1!  Only deg 0 survives!</text>');
+        hotelNote.innerHTML = '<strong>Type II Mechanism:</strong> Non-homogeneous multiplication jumps diagonally across weights via $d(u^m) = m c u^{m-1}$, dividing by $m = 1, 2, 3, \\dots$ over $\\mathbb{Q}$ so only $\\mathrm{id}$ in degree $0$ remains!';
+      }
+    }
+    hotelSvg.innerHTML = out.join('');
+    if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([hotelNote]);
+  }
+
+  var hBtns = document.querySelectorAll('#hotel-tabs .toy-btn');
+  for (var i = 0; i < hBtns.length; i++) {
+    hBtns[i].addEventListener('click', function() {
+      for (var k = 0; k < hBtns.length; k++) hBtns[k].classList.remove('active');
+      this.classList.add('active');
+      drawHotel(this.getAttribute('data-mode'));
+    });
+  }
+  drawHotel('shadow');
+
+  /* 4. Interactive Figure 4: Algebraic Join Explorer */
+  var jLeft = document.getElementById('j-left');
+  var jRight = document.getElementById('j-right');
+  var jCards = document.getElementById('j-cards');
+  var jNote = document.getElementById('j-note');
+
+  function updateJoin() {
+    var a = jLeft.value, b = jRight.value;
+    var pair = [a, b].sort().join('+');
+    var ext = '', sg = '', reg = '', msg = '';
+
+    if (a === 'pt' && b === 'pt') {
+      ext = 'ℚ (deg 0)';
+      sg = '0 (pd = 1 &lt; ∞)';
+      reg = 'ℚ in deg 1';
+      msg = '<strong>Two Trivial Pairs ($a \\to d \\leftarrow b$):</strong> The glued module $X = (\\mathbb{Q}, \\mathbb{Q}, \\mathbb{Q})$ has projective dimension $1$, so it vanishes in $D_{\\mathrm{sg}}$.';
+    } else if (a === 'pt' || b === 'pt') {
+      var other = a === 'pt' ? b : a;
+      ext = 'ℚ (Ext<sup>&gt;0</sup> = 0!)';
+      if (other === 'dual') {
+        sg = 'ℚ in all n ∈ ℤ';
+        reg = 'ℚ in all deg ≥ 1';
+        msg = '<strong>8-Dim Self-Orthogonal Cone:</strong> Joining $(\\mathbb{Q}[a]/(a^2), \\mathbb{Q})$ with $(\\mathbb{Q}, \\mathbb{Q})$ kills all $\\operatorname{Ext}^{>0}(X,X) = 0$ instantly, while sweeping its periodic resolution into $\\operatorname{Ext}^i(X, T) = \\mathbb{Q}$ ($i \\ge 1$).';
+      } else if (other === 's1') {
+        sg = 'ℚ ⊕ ℚ[−1] (deg 0, 1)';
+        reg = 'ℚ³ in deg 2 only';
+        msg = '<strong>Cone on a Stage A Seed:</strong> Ordinary $\\operatorname{Ext}^{>0}(X,X) = 0$ vanishes and $\\operatorname{Ext}^*(X, T)$ stops at degree $2$, while $D_{\\mathrm{sg}}$ still remembers the degree-$1$ tangent (which reappears on $\\Omega^2 X$)!';
+      } else {
+        sg = 'ℚ (deg 0 only)';
+        reg = 'Bounded';
+        msg = '<strong>Singular Unit Property:</strong> Modules of finite $\\operatorname{pd}$ act as the unit of the singular join, so a high syzygy remains a Type II ARC counterexample!';
+      }
+    } else if (a === 'arc' || b === 'arc') {
+      ext = 'ℚ (Ext<sup>&gt;0</sup> = 0!)';
+      sg = 'ℚ (deg 0 only!)';
+      reg = (a === 'dual' || b === 'dual') ? 'Unbounded' : 'Bounded!';
+      msg = '<strong>Absorbing Zero Property:</strong> Because reduced $\\overline{S}(\\text{Type II}) = 0$, joining it with <em>any</em> module of bounded dual and bounded self-Ext produces a brand-new ARC counterexample after syzygy shift!';
+    } else if (pair === 's1+s1') {
+      ext = 'ℚ (deg 0) ⊕ ℚ·c (deg 3)';
+      sg = 'ℚ ⊕ ℚ[−3] (deg 0, 3)';
+      reg = 'Bounded';
+      msg = '<strong>Stage B of the Type II Machine:</strong> Joining two degree-$1$ seeds pins both tangents rigid and shifts their tensor product to a single degree-$3$ class $c$!';
+    } else {
+      ext = 'ℚ ⊕ (Ē₁ ⊗ Ē₂)[−1]';
+      sg = 'ℚ ⊕ (S̄₁ ⊗ S̄₂)[−1]';
+      reg = 'Unbounded';
+      msg = '<strong>Universal Join Law:</strong> Both reduced ordinary $\\operatorname{Ext}$ and reduced singular $\\operatorname{Hom}_{D_{\\mathrm{sg}}}$ multiply tensorially with a $+1$ degree shift!';
+    }
+
+    jCards.innerHTML =
+      '<div class="j-card"><div class="lbl">Ordinary Ext*(X, X)</div><div class="val" style="color:var(--blue)">' + ext + '</div></div>' +
+      '<div class="j-card"><div class="lbl">Singular Hom<sub>sg</sub>*(X, X)</div><div class="val" style="color:var(--rose)">' + sg + '</div></div>' +
+      '<div class="j-card"><div class="lbl">Regular Ext*(X, T)</div><div class="val" style="color:var(--teal)">' + reg + '</div></div>';
+    jNote.innerHTML = msg;
+    if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([jNote]);
+  }
+
+  jLeft.addEventListener('change', updateJoin);
+  jRight.addEventListener('change', updateJoin);
+  updateJoin();
+})();
+</script>
+</body>
+</html>
