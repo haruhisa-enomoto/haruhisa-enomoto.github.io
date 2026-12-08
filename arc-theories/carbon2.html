@@ -1,0 +1,2083 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spheres, Mirrors, and Odd Cycles: How the Auslander–Reiten Conjecture Fails</title>
+<meta name="description" content="An interactive, story-driven mathematical web book for representation theorists explaining the mechanisms, classification, beauties, and open mysteries behind counterexamples to the Auslander–Reiten Conjecture over Q and over finite fields.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23121a24'/%3E%3Ccircle cx='25' cy='32' r='14' fill='none' stroke='%2325a18e' stroke-width='3.8'/%3E%3Ccircle cx='39' cy='32' r='14' fill='none' stroke='%23e07a38' stroke-width='3.8'/%3E%3Ccircle cx='32' cy='32' r='4.5' fill='%23e84a6f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<script>
+(function() {
+  try {
+    var saved = localStorage.getItem('arc-book-theme');
+    if (saved === 'dark' || saved === 'light') {
+      document.documentElement.setAttribute('data-theme', saved);
+    }
+  } catch (e) {}
+})();
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$']],
+    displayMath: [['$$', '$$']],
+    processEscapes: true,
+    macros: {
+      Ext: '\\operatorname{Ext}',
+      Tor: '\\operatorname{Tor}',
+      Hom: '\\operatorname{Hom}',
+      uHom: '\\underline{\\operatorname{Hom}}',
+      RHom: '\\mathbf{R}\\!\\operatorname{Hom}',
+      End: '\\operatorname{End}',
+      uEnd: '\\underline{\\operatorname{End}}',
+      REnd: '\\mathbf{R}\\!\\operatorname{End}',
+      mod: '\\operatorname{mod}',
+      proj: '\\operatorname{proj}',
+      add: '\\operatorname{add}',
+      perf: '\\operatorname{perf}',
+      gldim: '\\operatorname{gl.dim}',
+      pd: '\\operatorname{pd}',
+      idim: '\\operatorname{id}',
+      rad: '\\operatorname{rad}',
+      soc: '\\operatorname{soc}',
+      coker: '\\operatorname{coker}',
+      im: '\\operatorname{im}',
+      cone: '\\operatorname{cone}',
+      fib: '\\operatorname{fib}',
+      sg: '\\mathrm{sg}',
+      gr: '\\mathrm{gr}',
+      op: '\\mathrm{op}',
+      HH: '\\operatorname{HH}',
+      GL: '\\operatorname{GL}',
+      Aut: '\\operatorname{Aut}',
+      thick: '\\operatorname{thick}'
+    }
+  },
+  options: {
+    skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'svg']
+  },
+  chtml: { scale: 0.98 }
+};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #faf8f3;
+  --surface: #ffffff;
+  --surface-soft: #f2eee5;
+  --surface-tint: #ebe6da;
+  --ink: #18202c;
+  --ink-body: #2c3545;
+  --muted: #667082;
+  --rule: #e2dcd0;
+  --rule-strong: #c8c0b0;
+
+  --teal: #0f766e;
+  --teal-soft: rgba(15, 118, 110, 0.10);
+  --amber: #b85d14;
+  --amber-soft: rgba(184, 93, 20, 0.11);
+  --rose: #be2952;
+  --rose-soft: rgba(190, 41, 82, 0.10);
+  --indigo: #4340a0;
+  --indigo-soft: rgba(67, 64, 160, 0.10);
+  --green: #1b7a4c;
+  --green-soft: rgba(27, 122, 76, 0.11);
+
+  --serif: "Newsreader", Georgia, "STIX Two Text", "Times New Roman", serif;
+  --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --shadow: 0 2px 16px rgba(20, 26, 38, 0.055);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0e1219;
+    --surface: #151b26;
+    --surface-soft: #1c2433;
+    --surface-tint: #232d40;
+    --ink: #eef2f8;
+    --ink-body: #c9d2e0;
+    --muted: #8b97ac;
+    --rule: #283347;
+    --rule-strong: #3c4b66;
+
+    --teal: #47d1c6;
+    --teal-soft: rgba(71, 209, 198, 0.14);
+    --amber: #f4a853;
+    --amber-soft: rgba(244, 168, 83, 0.15);
+    --rose: #f56e91;
+    --rose-soft: rgba(245, 110, 145, 0.15);
+    --indigo: #a19fff;
+    --indigo-soft: rgba(161, 159, 255, 0.15);
+    --green: #53d695;
+    --green-soft: rgba(83, 214, 149, 0.15);
+    --shadow: 0 4px 24px rgba(0, 0, 0, 0.36);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0e1219;
+  --surface: #151b26;
+  --surface-soft: #1c2433;
+  --surface-tint: #232d40;
+  --ink: #eef2f8;
+  --ink-body: #c9d2e0;
+  --muted: #8b97ac;
+  --rule: #283347;
+  --rule-strong: #3c4b66;
+
+  --teal: #47d1c6;
+  --teal-soft: rgba(71, 209, 198, 0.14);
+  --amber: #f4a853;
+  --amber-soft: rgba(244, 168, 83, 0.15);
+  --rose: #f56e91;
+  --rose-soft: rgba(245, 110, 145, 0.15);
+  --indigo: #a19fff;
+  --indigo-soft: rgba(161, 159, 255, 0.15);
+  --green: #53d695;
+  --green-soft: rgba(83, 214, 149, 0.15);
+  --shadow: 0 4px 24px rgba(0, 0, 0, 0.36);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 78px; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink-body);
+  font-family: var(--serif);
+  font-size: 18.5px;
+  line-height: 1.74;
+  -webkit-font-smoothing: antialiased;
+}
+
+.progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 70; pointer-events: none; }
+.progress-bar {
+  height: 100%; width: 0%;
+  background: linear-gradient(90deg, var(--teal), var(--indigo), var(--amber), var(--rose));
+  transition: width 70ms linear;
+}
+
+.topbar {
+  position: sticky; top: 0; z-index: 60;
+  background: color-mix(in srgb, var(--bg) 91%, transparent);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--sans);
+}
+.topbar-inner {
+  max-width: 1080px; margin: 0 auto; padding: 10px 22px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.brand {
+  font-family: var(--serif); font-size: 16.5px; font-weight: 700;
+  color: var(--ink); text-decoration: none; white-space: nowrap;
+}
+.nav-links {
+  display: flex; align-items: center; gap: 3px; overflow-x: auto; scrollbar-width: none;
+}
+.nav-links::-webkit-scrollbar { display: none; }
+.nav-links a {
+  text-decoration: none; color: var(--muted); font-size: 12.5px; font-weight: 600;
+  padding: 5px 9px; border-radius: 6px; white-space: nowrap; transition: color 140ms, background 140ms;
+}
+.nav-links a:hover, .nav-links a.active { color: var(--ink); background: var(--surface-soft); }
+
+.top-actions { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+.pill-btn {
+  appearance: none; border: 1px solid var(--rule); background: var(--surface);
+  color: var(--ink); font-family: var(--sans); font-size: 12.5px; font-weight: 600;
+  padding: 5px 11px; border-radius: 999px; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 5px;
+  transition: background 140ms, border-color 140ms;
+}
+.pill-btn:hover { background: var(--surface-soft); border-color: var(--rule-strong); }
+
+article.book { padding: 0 22px 104px; }
+.col { max-width: 43rem; margin-left: auto; margin-right: auto; }
+.wide { max-width: 57rem; margin-left: auto; margin-right: auto; }
+
+header.hero {
+  padding: 58px 0 38px;
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 42px;
+}
+.kicker {
+  font-family: var(--sans); font-size: 12px; font-weight: 700;
+  letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--teal); margin-bottom: 14px;
+}
+h1 {
+  font-family: var(--serif); font-weight: 700; color: var(--ink);
+  font-size: clamp(34px, 5vw, 52px); line-height: 1.12; letter-spacing: -0.025em;
+  margin: 0 0 18px; text-wrap: balance;
+}
+.dek {
+  font-size: clamp(19px, 2.2vw, 22.5px); line-height: 1.56;
+  color: var(--muted); margin: 0 0 24px; font-weight: 400;
+}
+.meta-bar {
+  font-family: var(--sans); font-size: 13px; color: var(--muted);
+  display: flex; flex-wrap: wrap; gap: 8px 22px;
+  padding-top: 16px; border-top: 1px dashed var(--rule);
+}
+.meta-bar strong { color: var(--ink); font-weight: 600; }
+
+section.chapter { padding-top: 24px; }
+.chap-header {
+  margin: 64px 0 24px;
+  padding-top: 28px;
+  border-top: 2px solid var(--rule);
+}
+.chap-num {
+  display: block; font-family: var(--sans); font-size: 12px; font-weight: 700;
+  letter-spacing: 0.14em; text-transform: uppercase; color: var(--teal);
+  margin-bottom: 8px;
+}
+h2 {
+  font-family: var(--serif); font-weight: 700; color: var(--ink);
+  font-size: clamp(27px, 3.5vw, 36px); line-height: 1.18; letter-spacing: -0.02em;
+  margin: 0 0 12px; text-wrap: balance;
+}
+.signpost {
+  font-family: var(--sans); font-size: 14px; line-height: 1.58;
+  color: var(--muted); background: var(--surface-soft);
+  border-left: 3px solid var(--teal);
+  padding: 10px 15px; border-radius: 0 8px 8px 0; margin: 14px 0 0;
+}
+.signpost strong { color: var(--ink); }
+
+h3 {
+  font-family: var(--serif); font-weight: 700; color: var(--ink);
+  font-size: 23px; line-height: 1.28; margin: 40px 0 12px;
+}
+h4 {
+  font-family: var(--sans); font-weight: 700; color: var(--ink);
+  font-size: 16px; line-height: 1.4; margin: 22px 0 8px;
+}
+p { margin: 0 0 19px; }
+p strong, li strong { color: var(--ink); font-weight: 600; }
+ul, ol { margin: 0 0 22px; padding-left: 25px; }
+li { margin-bottom: 8px; }
+code {
+  font-family: var(--mono); font-size: 0.84em;
+  background: var(--surface-soft); padding: 0.14em 0.38em; border-radius: 5px;
+}
+
+/* Theorem / Idea / Author Voice Callouts */
+.callout {
+  margin: 26px 0; padding: 18px 22px;
+  border-radius: 12px; background: var(--surface);
+  border: 1px solid var(--rule); border-left: 4px solid var(--teal);
+  box-shadow: var(--shadow);
+}
+.callout.indigo { border-left-color: var(--indigo); }
+.callout.amber { border-left-color: var(--amber); }
+.callout.rose { border-left-color: var(--rose); }
+.callout.green { border-left-color: var(--green); }
+.callout-head {
+  font-family: var(--sans); font-size: 12.5px; font-weight: 700;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--teal); margin-bottom: 6px;
+}
+.callout.indigo .callout-head { color: var(--indigo); }
+.callout.amber .callout-head { color: var(--amber); }
+.callout.rose .callout-head { color: var(--rose); }
+.callout.green .callout-head { color: var(--green); }
+.callout p:last-child, .callout ul:last-child, .callout ol:last-child { margin-bottom: 0; }
+
+.author-note {
+  margin: 28px 0; padding: 17px 22px;
+  background: linear-gradient(135deg, var(--amber-soft), transparent 85%);
+  border: 1px solid color-mix(in srgb, var(--amber) 35%, var(--rule));
+  border-radius: 12px;
+  font-size: 17px; line-height: 1.66;
+}
+.author-note-label {
+  font-family: var(--sans); font-size: 11.5px; font-weight: 700;
+  letter-spacing: 0.1em; text-transform: uppercase; color: var(--amber);
+  display: block; margin-bottom: 5px;
+}
+.author-note p:last-child { margin-bottom: 0; }
+
+/* Collapsible Drawers (Proofs, Concrete Calculations, Optional Asides) */
+details.drawer {
+  margin: 20px 0 26px;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: var(--surface);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+details.drawer > summary {
+  list-style: none; cursor: pointer;
+  padding: 12px 18px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  font-family: var(--sans); font-size: 14.5px; font-weight: 600; color: var(--ink);
+  transition: background 140ms; user-select: none;
+}
+details.drawer > summary::-webkit-details-marker { display: none; }
+details.drawer > summary:hover { background: var(--surface-soft); }
+.d-tag {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  padding: 3px 9px; border-radius: 999px; margin-right: 9px; white-space: nowrap;
+}
+.d-tag.proof { color: var(--indigo); background: var(--indigo-soft); }
+.d-tag.calc { color: var(--teal); background: var(--teal-soft); }
+.d-tag.aside { color: var(--amber); background: var(--amber-soft); }
+.d-chev {
+  width: 16px; height: 16px; color: var(--muted); flex-shrink: 0;
+  transition: transform 180ms ease;
+}
+details.drawer[open] > summary .d-chev { transform: rotate(90deg); color: var(--ink); }
+.drawer-body {
+  padding: 16px 22px 18px;
+  border-top: 1px solid var(--rule);
+  background: color-mix(in srgb, var(--surface-soft) 45%, var(--surface));
+  font-size: 16.5px; line-height: 1.7;
+}
+.drawer-body p:last-child, .drawer-body ul:last-child, .drawer-body ol:last-child { margin-bottom: 0; }
+
+/* Figures & Interactive Toys */
+figure.panel {
+  margin: 34px auto;
+  padding: 22px 24px 18px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+}
+.panel-top {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 14px; flex-wrap: wrap; margin-bottom: 14px;
+  font-family: var(--sans);
+}
+.panel-title { font-family: var(--serif); font-size: 20px; font-weight: 700; color: var(--ink); }
+.panel-sub { font-size: 13.5px; color: var(--muted); margin-top: 2px; }
+figcaption {
+  margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--rule);
+  font-family: var(--sans); font-size: 13.8px; line-height: 1.6; color: var(--muted);
+}
+figcaption strong { color: var(--ink); }
+
+svg.diagram { width: 100%; height: auto; display: block; overflow: visible; }
+svg.diagram text { font-family: var(--sans); fill: var(--ink); }
+svg.diagram .ser { font-family: var(--serif); }
+svg.diagram .mono { font-family: var(--mono); }
+
+.btn-group {
+  display: inline-flex; flex-wrap: wrap; gap: 5px;
+  background: var(--surface-soft); padding: 4px; border-radius: 10px;
+  border: 1px solid var(--rule); font-family: var(--sans);
+}
+.seg-btn {
+  appearance: none; border: none; background: transparent; color: var(--muted);
+  font-family: var(--sans); font-size: 12.8px; font-weight: 600;
+  padding: 6px 11px; border-radius: 7px; cursor: pointer; transition: all 140ms;
+}
+.seg-btn:hover { color: var(--ink); }
+.seg-btn.active {
+  background: var(--surface); color: var(--ink);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.13);
+}
+
+.toy-status {
+  margin-top: 14px; padding: 13px 16px; border-radius: 10px;
+  background: var(--surface-soft); font-family: var(--sans);
+  font-size: 14.2px; line-height: 1.6; color: var(--ink-body);
+}
+.toy-controls {
+  display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: center;
+  margin-bottom: 14px; font-family: var(--sans); font-size: 13.5px;
+}
+.toy-controls label { font-weight: 600; color: var(--ink); display: inline-flex; align-items: center; gap: 7px; }
+.toy-controls select {
+  font-family: var(--sans); font-size: 13.5px; font-weight: 600;
+  padding: 6px 10px; border-radius: 8px; border: 1px solid var(--rule-strong);
+  background: var(--surface); color: var(--ink); cursor: pointer;
+}
+
+/* Grids & Tables */
+.grid-2 {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px;
+  margin: 24px 0;
+}
+.card {
+  background: var(--surface); border: 1px solid var(--rule); border-radius: 14px;
+  padding: 18px 20px; box-shadow: var(--shadow);
+}
+.card h4 { font-family: var(--serif); font-size: 19px; margin: 0 0 8px; color: var(--ink); }
+.card p { font-size: 16px; line-height: 1.64; margin: 0; }
+.badge {
+  display: inline-block; font-family: var(--sans); font-size: 11px; font-weight: 700;
+  letter-spacing: 0.05em; text-transform: uppercase;
+  padding: 2px 8px; border-radius: 999px; margin-bottom: 8px;
+}
+.badge.teal { color: var(--teal); background: var(--teal-soft); }
+.badge.amber { color: var(--amber); background: var(--amber-soft); }
+.badge.rose { color: var(--rose); background: var(--rose-soft); }
+.badge.indigo { color: var(--indigo); background: var(--indigo-soft); }
+.badge.green { color: var(--green); background: var(--green-soft); }
+
+.table-wrap { overflow-x: auto; margin: 22px 0; }
+table.matrix-table {
+  width: 100%; border-collapse: collapse; background: var(--surface);
+  border: 1px solid var(--rule); border-radius: 12px; overflow: hidden;
+  font-family: var(--sans); font-size: 14px; line-height: 1.56;
+}
+table.matrix-table th, table.matrix-table td {
+  padding: 13px 15px; border: 1px solid var(--rule); text-align: left; vertical-align: top;
+}
+table.matrix-table th {
+  background: var(--surface-soft); color: var(--ink); font-weight: 700; font-size: 13px;
+}
+
+mjx-container[display="true"] {
+  overflow-x: auto; overflow-y: hidden; padding: 6px 0; margin: 16px 0 !important;
+}
+
+footer.colophon {
+  margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--rule);
+  font-family: var(--sans); font-size: 13.5px; color: var(--muted); line-height: 1.65;
+}
+
+@media (max-width: 820px) {
+  body { font-size: 17px; }
+  .nav-links { display: none; }
+  .grid-2 { grid-template-columns: minmax(0, 1fr); }
+  figure.panel { padding: 16px 15px 14px; }
+}
+@media print {
+  .topbar, .progress { display: none; }
+  body { background: #fff; color: #000; font-size: 11pt; }
+  details.drawer { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#top">ARC Counterexamples: The Story</a>
+    <nav class="nav-links" aria-label="Book chapters">
+      <a href="#prologue">Map</a>
+      <a href="#ch1">1. The Trap &amp; S¹</a>
+      <a href="#ch2">2. Char 0: S³ &amp; PS³</a>
+      <a href="#ch3">3. Char p &amp; Two Species</a>
+      <a href="#ch4">4. Reflection &amp; F₂</a>
+      <a href="#ch5">5. Periodic Table &amp; Open Horizons</a>
+    </nav>
+    <div class="top-actions">
+      <button class="pill-btn" id="proofsToggleBtn" type="button" title="Expand or collapse all proof drawers">
+        <span id="proofsToggleText">Expand Proofs</span>
+      </button>
+      <button class="pill-btn" id="themeBtn" type="button" aria-label="Toggle dark or light theme">
+        <span id="themeIcon" aria-hidden="true">&#9790;</span>
+        <span id="themeLabel">Dark</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<article class="book" id="top">
+
+  <!-- ===================================================================== -->
+  <!-- HERO & PROLOGUE                                                       -->
+  <!-- ===================================================================== -->
+  <header class="hero col">
+    <div class="kicker">An Interactive Monograph for Representation Theorists</div>
+    <h1>Spheres, Mirrors, and Odd Cycles: How the Auslander–Reiten Conjecture Fails</h1>
+    <p class="dek">
+      For fifty years, the Auslander–Reiten Conjecture looked unassailable. When counterexamples finally arrived—first in characteristic zero, then over every finite field including $\mathbb{F}_2$—their quiver presentations looked like alien machine code. Peel away the engineering, and the true story is astonishingly human: drifting modules imitate circles, joining two circles makes a $3$-sphere, and there are only two ways in mathematics to dispose of a $3$-sphere.
+    </p>
+    <div class="meta-bar">
+      <span><strong>Prerequisites:</strong> Textbook representation theory (Auslander–Reiten–Smalø / Assem–Simson–Skowroński) &amp; $D^b(\mod A)$</span>
+      <span><strong>Scope:</strong> Strictly the Auslander–Reiten Conjecture (over $\mathbb{Q}$ and over $\mathbb{F}_p$)</span>
+      <span><strong>Proofs:</strong> Self-contained inside collapsible drawers</span>
+    </div>
+  </header>
+
+  <section id="prologue">
+    <div class="col">
+      <p>
+        In 1975, Maurice Auslander and Idun Reiten posed a deceptively simple question about a finite-dimensional algebra $A$ over a field $k$ and a finite-dimensional left $A$-module $M$:
+      </p>
+      <div class="callout">
+        <div class="callout-head">The Auslander–Reiten Conjecture (ARC)</div>
+        <p>
+          If $M \in \mod A$ satisfies both
+          $$\Ext^i_A(M, M) = 0 \qquad \text{and} \qquad \Ext^i_A(M, A) = 0 \qquad \text{for all } i \ge 1,$$
+          must $M$ be projective? (A nonprojective module $M$ satisfying both vanishings is called an <strong>ARC witness</strong>.)
+        </p>
+      </div>
+      <p>
+        Every representation theorist knows why this conjecture feels like it <em>ought</em> to be true. The two hypotheses pull violently in opposite directions:
+      </p>
+      <ul>
+        <li>Asking for $\Ext^{\gt 0}_A(M, A) = 0$ says that the minimal projective resolution of $M$ stays tightly coupled to the regular algebra—over a self-injective algebra it holds automatically, and for a module of finite projective dimension $d \ge 1$ the top group $\Ext^d_A(M, A)$ can <em>never</em> vanish! So any counterexample must have <strong>infinite projective dimension</strong> $\pd_A M = \infty$.</li>
+        <li>Yet asking for $\Ext^{\gt 0}_A(M, M) = 0$ forbids the infinite resolution of $M$ from ever echoing back onto $M$ itself in any positive degree $i \ge 1$.</li>
+      </ul>
+      <p>
+        <strong>The conjecture is false over every field $k$</strong>—from $\mathbb{Q}$ and $\mathbb{C}$ all the way down to $\mathbb{F}_2$. Even more remarkably, in characteristic zero a completely elementary three-step topological recipe builds a counterexample out of dual numbers, a join, and a $2 \times 2$ matrix algebra; and over every field (including $\mathbb{F}_2$) there exists a finite-dimensional algebra whose <strong>$1$-dimensional simple module</strong> violates ARC.
+      </p>
+      <p>
+        I should confess up front how bewildered I felt the first time I looked at raw quiver-and-relation presentations of ARC counterexamples: cold, they look like decompiled assembly code, and it is painfully easy to drown in dg notation, Koszul duals, or dozens of mysterious quadratic relations. Then you step back two paces, the fog lifts, and a genuinely thrilling picture appears: <strong>finite-dimensional bound-quiver algebras are secretly doing elementary homotopy theory on spheres!</strong>
+      </p>
+      <p>
+        So this book tells that story the way one representation theorist would tell it to another at a blackboard—<strong>using zero dg or Koszul machinery in characteristic zero</strong>, introducing deeper tools only at the exact moment an obstruction forces our hand, and sharing honestly along the way both the moments that gave me goosebumps and the two places in the finite-field proof that still feel over-engineered and beyond what I can verify in my head.
+      </p>
+    </div>
+
+    <!-- GRAND ROADMAP SVG -->
+    <figure class="panel wide" id="fig-roadmap">
+      <div class="panel-top">
+        <div>
+          <div class="panel-title">The Grand Map: One Starting Trail, One $3$-Sphere, Two Highways</div>
+          <div class="panel-sub">Keep this map in mind—every known ARC counterexample in every characteristic travels along one of these two highways.</div>
+        </div>
+      </div>
+
+      <svg class="diagram" viewBox="0 0 920 350" aria-label="Roadmap of ARC counterexamples from drifting syzygies and circles to the 3-sphere fork and the two highways">
+        <defs>
+          <marker id="arrTeal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="var(--teal)"/>
+          </marker>
+          <marker id="arrRose" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="var(--rose)"/>
+          </marker>
+          <marker id="arrAmber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="var(--amber)"/>
+          </marker>
+        </defs>
+
+        <!-- Stage 1: Circle seeds -->
+        <rect x="16" y="42" width="205" height="114" rx="14" fill="var(--surface-soft)" stroke="var(--teal)" stroke-width="2"/>
+        <text x="30" y="67" font-size="11.5" font-weight="700" fill="var(--teal)">CH. 1 · SCALAR DRIFT</text>
+        <text x="30" y="90" font-size="15.5" font-weight="700" class="ser">Drifting family V(qⁿλ)</text>
+        <text x="30" y="111" font-size="12.5" fill="var(--muted)">Needs infinite-order q ∈ kˣ</text>
+        <text x="30" y="136" font-size="13" font-weight="600" fill="var(--teal)">Ext* ≅ H*(S¹) = k ⊕ k[-1]</text>
+
+        <rect x="16" y="194" width="205" height="114" rx="14" fill="var(--surface-soft)" stroke="var(--amber)" stroke-width="2"/>
+        <text x="30" y="219" font-size="11.5" font-weight="700" fill="var(--amber)">CH. 4 · DISCRETE GROWTH</text>
+        <text x="30" y="242" font-size="15.5" font-weight="700" class="ser">Odd cycles (2n+1), DT=T²D</text>
+        <text x="30" y="263" font-size="12.5" fill="var(--muted)">Works over ℤ and over 𝔽₂!</text>
+        <text x="30" y="288" font-size="13" font-weight="600" fill="var(--amber)">Orthogonal rooted marks Xₙ</text>
+
+        <!-- Arrows into S^3 -->
+        <path d="M223,102 C258,102 262,155 296,162" fill="none" stroke="var(--teal)" stroke-width="2.4" marker-end="url(#arrTeal)"/>
+        <path d="M223,248 C258,248 262,192 296,184" fill="none" stroke="var(--amber)" stroke-width="2.4" marker-end="url(#arrAmber)"/>
+
+        <!-- Stage 2: The 3-Sphere Hub -->
+        <rect x="302" y="114" width="212" height="122" rx="16" fill="var(--indigo-soft)" stroke="var(--indigo)" stroke-width="2.6"/>
+        <text x="408" y="140" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--indigo)">THE CENTRAL HUB</text>
+        <text x="408" y="166" text-anchor="middle" font-size="18" font-weight="700" class="ser">A 3-Sphere Module S³</text>
+        <text x="408" y="189" text-anchor="middle" font-size="13" fill="var(--muted)">Join S¹ * S¹ = S³ (or 1-path cut)</text>
+        <text x="408" y="215" text-anchor="middle" font-size="13.5" font-weight="700" fill="var(--indigo)">Ext* = k ⊕ k·c₃  (deg c₃ = +3)</text>
+
+        <!-- Fork Arrows -->
+        <path d="M516,152 C558,144 562,92 602,88" fill="none" stroke="var(--rose)" stroke-width="2.5" marker-end="url(#arrRose)"/>
+        <path d="M516,198 C558,206 562,258 602,262" fill="none" stroke="var(--teal)" stroke-width="2.5" marker-end="url(#arrTeal)"/>
+
+        <!-- Upper Highway: Species II -->
+        <rect x="608" y="24" width="296" height="132" rx="14" fill="var(--surface-soft)" stroke="var(--rose)" stroke-width="2.2"/>
+        <text x="624" y="49" font-size="11.5" font-weight="700" fill="var(--rose)">HIGHWAY II (CH. 2) · CONTRACT IT (CHAR 0)</text>
+        <text x="624" y="73" font-size="16" font-weight="700" class="ser">Path Space PS³:  d(uʳ) = r·c₃ uʳ⁻¹</text>
+        <text x="624" y="96" font-size="12.8" fill="var(--muted)">Needs r ≠ 0 in k (char k = 0) &amp; ungraded twist</text>
+        <text x="624" y="118" font-size="13" font-weight="600" fill="var(--rose)">Singular self-maps = k  (contractible!)</text>
+        <text x="624" y="140" font-size="12.5" fill="var(--ink)">→ Universal 1-vertex matrix L: Ω³X breaks ARC!</text>
+
+        <!-- Lower Highway: Species I -->
+        <rect x="608" y="194" width="296" height="136" rx="14" fill="var(--surface-soft)" stroke="var(--teal)" stroke-width="2.2"/>
+        <text x="624" y="219" font-size="11.5" font-weight="700" fill="var(--teal)">HIGHWAY I (CH. 3–4) · REFLECT IT (ALL FIELDS!)</text>
+        <text x="624" y="243" font-size="16" font-weight="700" class="ser">Mirror +3 ↦ 2 − 3 = −1  (Λ(u₋₁))</text>
+        <text x="624" y="265" font-size="12.8" fill="var(--muted)">Negative singular degree −1 is legal for ARC!</text>
+        <text x="624" y="287" font-size="13" font-weight="600" fill="var(--teal)">Gives Ext*_B(S,S) = k[t₂]  &amp;  A = k ⊕ (I ⊗_B I)</text>
+        <text x="624" y="310" font-size="12.5" fill="var(--ink)">→ 1-dim simple ARC witness over 𝔽₂ &amp; all k!</text>
+      </svg>
+      <figcaption>
+        <strong>How to read this book:</strong> Chapters 1 and 2 walk the upper highway using only elementary finite-dimensional algebras and projective resolutions. Chapter 3 hits the characteristic-$p$ wall and uncovers a conservation law explaining why the lower highway must exist. Chapter 4 walks the lower highway all the way to $\mathbb{F}_2$.
+      </figcaption>
+    </figure>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- CHAPTER 1: THE 50-YEAR TRAP & THE CIRCLE HIDDEN INSIDE                -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="ch1">
+    <div class="col">
+      <div class="chap-header">
+        <span class="chap-num">Chapter 1 &middot; The Classical Trap</span>
+        <h2>Why Every Naive Guess Fails—and the Circle Hidden Inside</h2>
+        <div class="signpost">
+          <strong>Where we are:</strong> Before building any machinery, let us try to break ARC on scratch paper using textbook algebras. Watching our best attempt fail by a single $1$-dimensional group $\Ext^1 = k$ will hand us the fundamental building block of the entire subject.
+        </div>
+      </div>
+
+      <p>
+        Suppose someone locks you in a room and asks you to invent a nonprojective module $M$ with $\Ext^{\gt 0}_A(M, A) = 0$ and $\Ext^{\gt 0}_A(M, M) = 0$. What is your very first move?
+      </p>
+      <p>
+        Naturally, you take $A$ to be a <strong>self-injective algebra</strong>! When $A$ is injective as a left $A$-module, $\Ext^i_A(M, A) = 0$ holds <em>for free</em> for every module $M$ and every $i \ge 1$. Moreover, dimension shifting along a minimal projective resolution turns $\Ext^n_A(M, M)$ into stable homomorphisms out of the $n$-th syzygy:
+      </p>
+      $$\Ext^n_A(M, M) \;\cong\; \uHom_A(\Omega^n M, M) \qquad (n \ge 1).$$
+      <p>
+        On the simplest self-injective algebra $A = k[x]/(x^2)$, the simple module $M = k$ fails immediately because its syzygies repeat: $\Omega k \cong k$, so $\uHom_A(\Omega^n k, k) = \uEnd_A(k) = k \neq 0$ for every $n \ge 1$.
+      </p>
+      <p>
+        <em>"Aha!"</em> you say. <em>"I just need the syzygies $\Omega^n M$ never to repeat!"</em>
+      </p>
+
+      <h3>The Temptation of the Quantum Exterior Plane</h3>
+      <p>
+        There is a famous $4$-dimensional self-injective algebra where syzygies drift along a continuous line without ever repeating. Fix a nonzero scalar $q \in k^\times$ and form the <strong>quantum exterior plane</strong>
+      </p>
+      $$H_q \;:=\; k\langle x, y \rangle \,/\, (x^2,\; y^2,\; yx - q\,xy) \qquad (\dim_k H_q = 4,\text{ basis } 1, x, y, xy).$$
+      <p>
+        For each $\lambda \in k^\times$, consider the $2$-dimensional cyclic left module $V_\lambda := H_q / H_q(x - \lambda y)$. Look at what happens in one line of algebra when you multiply $(x - \lambda y)$ on the left by $(x + q^{-1}\lambda y)$ (using $yx = q\,xy$):
+      </p>
+      $$(x + q^{-1}\lambda y)(x - \lambda y) \;=\; x^2 - \lambda\,xy + q^{-1}\lambda(q\,xy) - q^{-1}\lambda^2 y^2 \;=\; 0!$$
+      <p>
+        Because $\dim_k H_q = 4$ and each cyclic module has dimension $2$, exactness is automatic by dimension count:
+      </p>
+      $$0 \longrightarrow V_{-q^{-1}\lambda} \longrightarrow H_q \longrightarrow V_\lambda \longrightarrow 0 \qquad \Longrightarrow \qquad \Omega V_\lambda \;\cong\; V_{-q^{-1}\lambda}!$$
+      <p>
+        Now set $k = \mathbb{Q}$ and pick $q = -1/2$ (so $-q^{-1} = 2$). Then the syzygies of $V_1$ are
+        $$\Omega^0 V_1 = V_1,\qquad \Omega^1 V_1 = V_2,\qquad \Omega^2 V_1 = V_4,\qquad \Omega^3 V_1 = V_8,\qquad \dots,\qquad \Omega^n V_1 = V_{2^n}!$$
+        These are <strong>pairwise non-isomorphic $2$-dimensional bricks</strong>, and for $\mu \neq \lambda$ the unique top-to-socle map $V_\mu \to V_\lambda$ factors through $H_q$ <em>except</em> when $\mu = -q^{-1}\lambda$! Click through the interactive explorer below to see what happens to $\Ext^n_{H_q}(V_\lambda, V_\lambda)$.
+      </p>
+    </div>
+
+    <!-- INTERACTIVE TOY 1: SYZYGY DRIFT EXPLORER -->
+    <figure class="panel wide" id="toy-drift">
+      <div class="panel-top">
+        <div>
+          <div class="panel-title">Interactive Toy 1: The Syzygy Drift Explorer on $H_q$</div>
+          <div class="panel-sub">Switch $q$ to watch $\Omega^n V_\lambda$ move across the $\mathbb{P}^1$-family of $2$-dimensional modules—and see why $\Ext^1$ refuses to die.</div>
+        </div>
+        <div class="btn-group" id="driftBtns" role="tablist">
+          <button class="seg-btn" type="button" data-mode="q1">q = −1 (Periodic)</button>
+          <button class="seg-btn" type="button" data-mode="q3">−q⁻¹ = ζ₃ (3-Cycle)</button>
+          <button class="seg-btn active" type="button" data-mode="qinf">−q⁻¹ = 2 (Infinite Drift → S¹)</button>
+          <button class="seg-btn" type="button" data-mode="arc">True ARC Witness</button>
+        </div>
+      </div>
+
+      <svg class="diagram" viewBox="0 0 860 235" id="driftSvg" aria-label="Syzygy orbit on P1 and resulting Ext dimensions">
+        <!-- Left side: Module variety P^1 / dimension strata -->
+        <g transform="translate(24, 15)">
+          <text x="155" y="16" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--muted)">WHERE THE SYZYGIES ΩⁿM LIVE</text>
+          <g id="driftArena"></g>
+        </g>
+
+        <line x1="365" y1="18" x2="365" y2="218" stroke="var(--rule)" stroke-width="1.2"/>
+
+        <!-- Right side: Ext^n bar chart -->
+        <g transform="translate(395, 15)">
+          <text x="210" y="16" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--muted)">SELF-EXTENSIONS  dim Extⁿ(M, M)</text>
+          <g id="driftBars"></g>
+        </g>
+      </svg>
+
+      <div class="toy-status" id="driftNote"></div>
+    </figure>
+
+    <div class="col">
+      <p>
+        Look closely at what happened in the $-q^{-1} = 2$ tab. The first time you run this calculation on scratch paper, you want to groan out loud: non-repeating drift killed $\Ext^2, \Ext^3, \Ext^4, \dots$ completely—we came within <em>one single $1$-dimensional group</em> of refuting ARC on a $4$-dimensional algebra!—<strong>yet $\Ext^1_{H_q}(V_\lambda, V_\lambda) = k$ stubbornly survived.</strong> Why? Because $V_\lambda$ sits inside a smooth $1$-parameter curve of modules $\{V_\mu\}_{\mu \in k^\times}$: deforming $\lambda \mapsto \lambda(1 + \varepsilon)$ over $k[\varepsilon]/(\varepsilon^2)$ defines a non-split self-extension $0 \to V_\lambda \to V_{\lambda(1+\varepsilon)} \to V_\lambda \to 0$.
+      </p>
+      <p>
+        Then our first general theorem lands like a cold splash of truth: that lingering $\Ext^1$ was not bad luck on $H_q$. <em>No</em> bounded-dimension syzygy sequence—and in particular, <em>no</em> automorphism-twisted periodic module $\Omega M \cong M^\sigma$ over any finite-dimensional algebra over any field—can ever violate ARC.
+      </p>
+
+      <div class="callout amber">
+        <div class="callout-head">Theorem 1.1 &middot; Universal Syzygy Divergence &amp; No-Drift Law</div>
+        <p>
+          Let $A$ be a finite-dimensional algebra over an arbitrary field $k$.
+        </p>
+        <ol>
+          <li><strong>Unbounded syzygy dimensions:</strong> If $M \in \mod A$ is an ARC witness, then its minimal syzygies $\{\Omega^n M\}_{n \ge 0}$ are pairwise non-isomorphic rigid modules ($\Ext^1_A(\Omega^n M, \Omega^n M) = 0$) with $\lim_{n \to \infty} \dim_k \Omega^n M = \infty$.</li>
+          <li><strong>Automorphism drift never works:</strong> If $M \in \mod A$ is nonprojective with $\Ext^{\gt 0}_A(M, A) = 0$ and $\Omega M \cong M^\sigma$ for some $\sigma \in \Aut_k(A)$, then either $M^{\sigma^m} \cong M$ for some $m \ge 1$ (giving $\Ext^m_A(M, M) \neq 0$, which always happens over algebraic closures of finite fields) or $\{M^{\sigma^n}\}_{n \ge 0}$ are all non-isomorphic—in which case <strong>$\Ext^1_A(M, M) \neq 0$ is forced</strong>!</li>
+        </ol>
+      </div>
+
+      <details class="drawer">
+        <summary>
+          <span><span class="d-tag proof">Proof</span> Ten lines via projective covers and Voigt's Lemma</span>
+          <svg class="d-chev" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 4l6 6-6 6"/></svg>
+        </summary>
+        <div class="drawer-body">
+          <p>
+            <strong>1. Stabilization of syzygies:</strong> Whenever $\Ext^{\gt 0}_A(M, A) = 0$, lifting maps along minimal projective covers $0 \to \Omega^{k+1} M \to P_k \to \Omega^k M \to 0$ induces bijections $\uHom_A(M, N) \xrightarrow{\sim} \uHom_A(\Omega M, \Omega N) \xrightarrow{\sim} \cdots$ for every $N \in \mod A$, and identifies $\Ext^n_A(M, N) \cong \uHom_A(\Omega^n M, N)$ for all $n \ge 1$. (Surjectivity and injectivity use only $\Ext^1_A(\Omega^k M, P) = \Ext^{k+1}_A(M, P) = 0$.)
+          </p>
+          <p>
+            <strong>2. Rigidity &amp; non-repetition:</strong> Applying this to an ARC witness $M$ gives $\Ext^1_A(\Omega^n M, \Omega^n M) \cong \Ext^1_A(M, M) = 0$, so every $\Omega^n M$ is rigid. If $\Omega^a M \cong \Omega^b M$ for $a \lt b$, then $\Ext^{b-a}_A(M, M) \cong \uHom_A(\Omega^{b-a}(\Omega^a M), \Omega^a M) = \uEnd_A(\Omega^a M) \neq 0$, contradicting $\Ext^{\gt 0}_A(M, M) = 0$.
+          </p>
+          <p>
+            <strong>3. Voigt's lemma forces $\dim \Omega^n M \to \infty$:</strong> Base-change to $\bar{k}$ (which preserves minimal resolutions and $\Ext$-vanishing). In the affine variety $\mod_d(A_{\bar{k}})$ of $d$-dimensional modules, any rigid module has an open $\GL_d(\bar{k})$-orbit (Voigt's lemma: the normal space to the orbit embeds into $\Ext^1 = 0$). Since $\mod_d(A_{\bar{k}})$ has only finitely many irreducible components $c_d$, at most $c_d$ syzygies $\Omega^n M$ can have dimension $d$. Thus $\dim_k \Omega^n M \to \infty$—which immediately rules out $\dim_k \Omega^n M = \dim_k M^{\sigma^n} = \text{const}$! $\square$
+          </p>
+        </div>
+      </details>
+
+      <p>
+        And here comes the first real thrill of the subject—the moment you stop treating $\Ext^1 = k$ as a "failed counterexample" and look at what you actually built! When $-q^{-1} = 2$, the graded self-extension algebra of our drifting module is
+      </p>
+      $$\Ext^*_{H_q}(V_\lambda, V_\lambda) \;\cong\; k \oplus k[-1] \;\cong\; H^*(S^1; k).$$
+      <p>
+        Topologically, a drifting module whose higher $\Ext^{\ge 2}$ all vanish and whose only self-extension is its $\Ext^1$ tangent vector is <strong>an algebraic circle $S^1$</strong>! Even better, we do not even need a noncommutative quantum plane to build such a circle: take the $2$-dimensional dual numbers $\Lambda_0 = k[a]/(a^2)$, twist by the scaling automorphism $h(a) = 2a$, and form the $8$-dimensional $2$-vertex mapping-torus algebra $R = \begin{bmatrix} \Lambda_0 & 0 \\ \Lambda_0 \oplus \Lambda_0^h & \Lambda_0 \end{bmatrix}$. Look how innocent its bound quiver is—just two loops and a Kronecker pair of arrows, one commuting with cost $1$ and the other with cost $2$:
+      </p>
+    </div>
+
+    <!-- FIGURE: 8-DIMENSIONAL 2-VERTEX MAPPING-TORUS CIRCLE QUIVER -->
+    <figure class="panel wide" id="fig-circle-quiver">
+      <div class="panel-top">
+        <div>
+          <div class="panel-title">Our Fundamental Building Block: The $8$-Dimensional Algebraic Circle $(R, Z)$</div>
+          <div class="panel-sub">Two dual-number loops glued by an untwisted arrow $u$ and a $2$-scaled arrow $v$: tiny, explicit, and its $2$-dimensional module $Z$ imitates $S^1$.</div>
+        </div>
+      </div>
+
+      <svg class="diagram" viewBox="0 0 860 155" aria-label="Bound quiver of the 8-dimensional mapping-torus circle algebra R with two vertices, two square-zero loops, and two arrows u and v">
+        <g transform="translate(20, 10)">
+          <!-- Loop a1 at vertex 1 -->
+          <path d="M88,52 C42,10 42,126 88,84" fill="none" stroke="var(--indigo)" stroke-width="2.2" marker-end="url(#arrTeal)"/>
+          <text x="34" y="72" text-anchor="middle" font-size="13.5" font-weight="700" fill="var(--indigo)" class="ser">a₁</text>
+
+          <!-- Vertex 1 -->
+          <circle cx="110" cy="68" r="24" fill="var(--surface-soft)" stroke="var(--teal)" stroke-width="2.3"/>
+          <text x="110" y="65" text-anchor="middle" font-size="13" font-weight="700">1</text>
+          <text x="110" y="80" text-anchor="middle" font-size="11" fill="var(--muted)">Z₁ = k</text>
+
+          <!-- Arrows u and v from 1 to 2 -->
+          <path d="M135,55 C195,28 255,28 313,55" fill="none" stroke="var(--teal)" stroke-width="2.3" marker-end="url(#arrTeal)"/>
+          <text x="225" y="27" text-anchor="middle" font-size="13" font-weight="700" fill="var(--teal)">u  (untwisted: Z(u) = 1)</text>
+
+          <path d="M135,81 C195,108 255,108 313,81" fill="none" stroke="var(--amber)" stroke-width="2.3" marker-end="url(#arrAmber)"/>
+          <text x="225" y="119" text-anchor="middle" font-size="13" font-weight="700" fill="var(--amber)">v  (2-twisted: Z(v) = 1)</text>
+
+          <!-- Vertex 2 -->
+          <circle cx="338" cy="68" r="24" fill="var(--surface-soft)" stroke="var(--teal)" stroke-width="2.3"/>
+          <text x="338" y="65" text-anchor="middle" font-size="13" font-weight="700">2</text>
+          <text x="338" y="80" text-anchor="middle" font-size="11" fill="var(--muted)">Z₂ = k</text>
+
+          <!-- Loop a2 at vertex 2 -->
+          <path d="M360,52 C406,10 406,126 360,84" fill="none" stroke="var(--indigo)" stroke-width="2.2" marker-end="url(#arrTeal)"/>
+          <text x="414" y="72" text-anchor="middle" font-size="13.5" font-weight="700" fill="var(--indigo)" class="ser">a₂</text>
+        </g>
+
+        <line x1="468" y1="16" x2="468" y2="140" stroke="var(--rule)" stroke-width="1.2"/>
+
+        <g transform="translate(492, 18)">
+          <text x="0" y="16" font-size="12" font-weight="700" fill="var(--muted)">RELATIONS &amp; CIRCLE PROPERTIES (CHAR k = 0)</text>
+          <text x="0" y="44" font-size="13.8" class="mono">a₁² = 0,   a₂² = 0,   a₂u = ua₁,   a₂v = 2·va₁</text>
+          <text x="0" y="75" font-size="13.2">• Z has k at each vertex with loops = 0 and u = v = 1</text>
+          <text x="0" y="99" font-size="13.2">• <tspan font-weight="700" fill="var(--teal)">Ext*_R(Z, Z) = k ⊕ k[-1]</tspan>,  Ext^{&gt;1}_R(Z, R) = 0</text>
+          <text x="0" y="122" font-size="13.2">• Ext¹ generator = scaling derivation δ(v) = v in HH¹(R)!</text>
+        </g>
+      </svg>
+    </figure>
+
+    <div class="col">
+
+      <details class="drawer">
+        <summary>
+          <span><span class="d-tag calc">Concrete Check</span> Why the $8$-dimensional mapping torus $R$ gives $\Ext^*_R(Z, Z) = k \oplus k[-1]$</span>
+          <svg class="d-chev" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 4l6 6-6 6"/></svg>
+        </summary>
+        <div class="drawer-body">
+          <p>
+            Over $\Lambda_0 = k[a]/(a^2)$, the simple module $k$ has $\Ext^n_{\Lambda_0}(k, k) = k$ in every degree $n \ge 0$, sitting in internal grading weight $n$. Because $h(a) = 2a$ scales weight $n$ by $2^{-n}$ on cohomology, comparing the untwisted and $h$-twisted actions in $R$ produces a short exact Mayer–Vietoris sequence for $E^n = \Ext^n_{\Lambda_0}(k, k)$:
+            $$0 \longrightarrow \coker(2^{-(n-1)} - 1 \text{ on } E^{n-1}) \longrightarrow \Ext^n_R(Z, Z) \longrightarrow \ker(2^{-n} - 1 \text{ on } E^n) \longrightarrow 0.$$
+            Whenever $k$ has characteristic $0$ (or any field where $2$ is not a root of unity), $2^{-m} - 1 \neq 0$ is invertible for <em>every</em> $m \ge 1$, whereas at $m = 0$ we have $2^0 - 1 = 0$! Hence $\ker = 0$ for $n \ge 1$ and $\coker = 0$ for $n \ge 2$, leaving $\Ext^0_R(Z, Z) = k$, $\Ext^1_R(Z, Z) = k$, and $\Ext^{\ge 2}_R(Z, Z) = 0$. (And because $\Lambda_0$ is self-injective, $\Ext^{\gt 0}_{\Lambda_0}(k, \Lambda_0) = 0$ gives $\Ext^{\gt 1}_R(Z, R) = 0$!) $\square$
+          </p>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- CHAPTER 2: CHARACTERISTIC ZERO — S^1 * S^1 = S^3 AND PS^3             -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="ch2">
+    <div class="col">
+      <div class="chap-header">
+        <span class="chap-num">Chapter 2 &middot; The Characteristic-Zero Miracle</span>
+        <h2>$S^1 * S^1 = S^3$ and Contracting the Sphere—With Zero DG Machinery</h2>
+        <div class="signpost">
+          <strong>Where we are:</strong> We have an $8$-dimensional algebra $R$ and a $2$-dimensional "circle" module $Z$ ($\Ext^*_R(Z, Z) = k \oplus k[-1]$). In this chapter—working over $\mathbb{Q}$ (or any characteristic-$0$ field) and using <em>only</em> ordinary finite-dimensional algebras, syzygies, and spectral sequences—we glue two circles into a $3$-sphere $S^3$ and contract $S^3$ via its path space $P S^3$ to obtain a genuine ARC counterexample!
+        </div>
+      </div>
+
+      <h3>Step 0: The Ten-Line Syzygy Trick (Why Seed Modules Can Be Tiny)</h3>
+      <p>
+        Theorem 1.1 warned us that any actual ARC witness $M$ has $\dim \Omega^n M \to \infty$, so $M$ itself tends to be somewhat large. Fortunately, we never have to build $M$ directly! Suppose we instead build a tiny <strong>seed module $X$</strong> over an algebra $A$ such that:
+      </p>
+      <ol>
+        <li><strong>Bounded regular tail:</strong> $\Ext^i_A(X, A) = 0$ for all $i \gt d$ (for some finite integer $d \ge 0$, say $d = 2$ or $3$);</li>
+        <li><strong>Contractible ordinary self-extensions:</strong> $\End_A(X) = k$ and $\Ext^i_A(X, X) = 0$ for all $i \ge 1$;</li>
+        <li><strong>No phantom maps through projectives:</strong> $\RHom_A(X, A) \otimes_A^{\mathbf L} X = 0$ (in plain chain-complex language: if $P_\bullet \to X$ is a projective resolution, the subcomplex $\Hom_A(P_\bullet, A) \otimes_A P_\bullet \subset \End^\bullet_A(P_\bullet)$ of chain self-maps that vanish past some finite stage is <em>acyclic</em>!).</li>
+      </ol>
+      <p>
+        Then the $d$-th syzygy <strong>$M := \Omega^d X$ is automatically an ARC witness over $A$!</strong>
+      </p>
+      <p>
+        Why? Let us see it in two sentences using Buchweitz's <strong>singularity category</strong> $D_{\sg}(A) := D^b(\mod A)/\perf(A)$ (the Verdier quotient killing bounded complexes of projectives, where $\Omega X \cong X[-1]$). For <em>any</em> $X \in D^b(\mod A)$, taking the quotient of $\End^\bullet_A(P_\bullet)$ by finite-support chain maps gives the exact triangle
+      </p>
+      $$\underbrace{\RHom_A(X, A) \otimes_A^{\mathbf L} X}_{\text{maps through projectives}} \;\longrightarrow\; \underbrace{\RHom_A(X, X)}_{\text{ordinary }\Ext^*(X,X)} \;\longrightarrow\; \underbrace{\RHom_{\sg}(X, X)}_{\text{asymptotic syzygy maps}} \;\longrightarrow$$
+      <p>
+        Condition (3) makes the left term zero, so $\RHom_{\sg}(X, X) \simeq \RHom_A(X, X) = k \neq 0$! Shifting to $M = \Omega^d X \cong X[-d]$ clears out the finitely many low-degree groups $\Ext^{\le d}_A(X, A)$ so $\Ext^{\gt 0}_A(M, A) = 0$, while keeping $\Ext^n_A(M, M) \cong \Hom_{\sg}(M, M[n]) \cong \Hom_{\sg}(X, X[n]) = 0$ for all $n \ge 1$, and $M$ cannot be projective because $\uEnd_A(M) \cong \Hom_{\sg}(X, X) = k \neq 0$!
+      </p>
+
+      <details class="drawer">
+        <summary>
+          <span><span class="d-tag proof">Proof</span> Unconditional proof of the finite-support triangle $\RHom_A(X,A)\otimes_A^{\mathbf L}Y \to \RHom_A(X,Y) \to \RHom_{\sg}(X,Y)$</span>
+          <svg class="d-chev" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 4l6 6-6 6"/></svg>
+        </summary>
+        <div class="drawer-body">
+          <p>
+            Choose bounded-above resolutions $P^\bullet \to X$ and $Q^\bullet \to Y$ by finitely generated projective left $A$-modules ($P^i = Q^i = 0$ for $i \gt b$). For $N \ge -b$, the subcomplex $Q^{\gt -N} \in \perf(A)$ has quotient $Q^{\le -N}$ supported in degrees $\le -N$, so any fixed $C \in \perf(A)$ has $\Hom_{D^b}(C, Q^{\le -N}[n]) = 0$ for $N \gg 0$. Thus $Y \to Q^{\le -N}$ is cofinal among morphisms out of $Y$ with perfect cone, giving $\Hom_{\sg}(X, Y[n]) \cong H^n\bigl(\varinjlim_N \Hom^\bullet_A(P^\bullet, Q^{\le -N})\bigr)$.
+          </p>
+          <p>
+            In degree $n$, $\Hom^\bullet_A(P^\bullet, Q^{\le -N})^n = \prod_{i \le -N-n} \Hom_A(P^i, Q^{i+n})$ is the quotient of $\prod_{i \le b} \Hom_A(P^i, Q^{i+n})$ by the finite partial sum $\bigoplus_{i \gt -N-n}$. Passing to $\varinjlim_{N \to \infty}$ kills precisely the direct-sum subcomplex $\bigoplus_{i \le b} \Hom_A(P^i, Q^{i+n}) \cong \operatorname{Tot}^\oplus(\Hom_A(P^\bullet, A) \otimes_A Q^\bullet)$ (since each $P^i$ is f.g. projective). Because $Q^\bullet$ is bounded above and termwise flat, $-\otimes_A Q^\bullet$ preserves quasi-isomorphisms on arbitrary right-module complexes, so that direct-sum subcomplex computes $\RHom_A(X, A) \otimes_A^{\mathbf L} Y$ unconditionally! $\square$
+          </p>
+        </div>
+      </details>
+
+      <h3>Step 1: Why One Circle $S^1$ Isn't Enough—and How the Join Builds $S^3$</h3>
+      <p>
+        Let us ask a naive question right away. In Chapter 1 we built an $8$-dimensional algebra $R$ and a $2$-dimensional circle module $Z$ satisfying $\Ext^*_R(Z, Z) = k \oplus k c_1$ ($\deg c_1 = 1$), $\Ext^{\gt 1}_R(Z, R) = 0$, and $\RHom_R(Z, R) \otimes_R^{\mathbf L} Z = 0$. Why can't we kill $c_1$ directly by adjoining a polynomial generator $u$ with differential $d(u) = c_1$?
+      </p>
+      <p>
+        <strong>Check the degree of $u$!</strong> Since a differential $d$ raises cohomological degree by $+1$, killing a class $c_m$ of odd degree $m$ via $d(u) = c_m$ requires $u$ to have even degree $m - 1$:
+      </p>
+      <ul>
+        <li>For a <strong>circle $S^1$ ($m = 1$)</strong>, $u$ would need degree $1 - 1 = \mathbf{0}$! A polynomial algebra $k[u_0]$ in degree $0$ means $\dim_k \End(Z) = \infty$—impossible for a finite-dimensional module!</li>
+        <li>For a <strong>$3$-sphere $S^3$ ($m = 3$)</strong>, $u$ has degree $3 - 1 = \mathbf{2}$! A polynomial algebra $k[u_2]$ in degree $2$ has dimension <em>at most $1$ in every degree</em> ($1$ in degrees $0, 2, 4, \dots$), which is completely natural for $\Ext^*$ of a finite-dimensional module!</li>
+      </ul>
+
+      <p>
+        I still smile every time I look at that elementary subtraction ($1 - 1 = 0$ versus $3 - 1 = 2$). It explains in two seconds why ARC survived fifty years of casual experimentation: one drifting family only hands you $S^1$, and $S^1$ cannot be contracted inside finite-dimensional modules because its loop space lives in degree $0$. To contract an odd sphere algebraically, you <em>must</em> first promote $S^1$ to $S^3$!
+      </p>
+      <p>
+        And how do you turn two circles into a $3$-sphere in topology? You take their <strong>topological join</strong> $S^1 * S^1 \cong S^3$—the boundary of a $4$-ball $D^2 \times D^2$:
+        $$\partial(D^2 \times D^2) \;=\; (D^2 \times S^1) \,\cup_{S^1 \times S^1}\, (S^1 \times D^2) \;\cong\; S^3.$$
+        What still amazes me is that ordinary one-point extensions and tensor products—tools straight out of Chapter III of Assem–Simson–Skowroński!—execute this <em>exact</em> topological join on arbitrary modules over arbitrary finite-dimensional algebras:
+      </p>
+      <p>
+        Given <em>any</em> two modules $V_1 \in \mod R_1$ and $V_2 \in \mod R_2$:
+      </p>
+      <ol>
+        <li>Form the one-point extensions $A_1 = R_1[V_1] = \begin{bmatrix} R_1 & V_1 \\ 0 & k \end{bmatrix}$ (adding a source vertex $\omega_1$ whose projective $P_{\omega_1}$ has radical $V_1$ and simple top $S_{\omega_1}$) and $A_2 = R_2[V_2]$ (source $\omega_2$). Think of $A_i$ as "coning off" the boundary $V_i$ into a disk $D^2$!</li>
+        <li>Take the tensor product $A := A_1 \otimes_k A_2$ ($D^2 \times D^2$), which has a unique double-source corner idempotent $e_* := e_{\omega_1} \otimes e_{\omega_2}$.</li>
+        <li><strong>Snip off that single corner vertex $(\omega_1, \omega_2)$!</strong> Set
+          $$T \;:=\; (1 - e_*)\, A\, (1 - e_*), \qquad X \;=\; V_1 * V_2 \;:=\; \rad(A e_*) = (1 - e_*)\, A\, e_* \in \mod T.$$</li>
+      </ol>
+    </div>
+
+    <!-- FIGURE + INTERACTIVE TOY 2: JOIN MACHINE -->
+    <figure class="panel wide" id="toy-join">
+      <div class="panel-top">
+        <div>
+          <div class="panel-title">Interactive Toy 2: The Algebraic Join Studio $(R_1, V_1) * (R_2, V_2)$</div>
+          <div class="panel-sub">Deleting the double-source corner $(\omega_1, \omega_2)$ from $R_1[V_1] \otimes R_2[V_2]$ shifts reduced self-extensions by $(p, q) \mapsto p + q + 1$.</div>
+        </div>
+      </div>
+
+      <svg class="diagram" viewBox="0 0 860 215" aria-label="2x2 tensor grid with snipped double-source corner and topological join">
+        <!-- Left: 2x2 block grid of A1 x A2 -->
+        <g transform="translate(22, 14)">
+          <text x="148" y="14" text-anchor="middle" font-size="12" font-weight="700" fill="var(--muted)">TENSOR PRODUCT  R₁[V₁] ⊗ R₂[V₂]</text>
+          <!-- (1,1): R1 x R2 -->
+          <rect x="18" y="28" width="132" height="76" rx="8" fill="var(--surface-soft)" stroke="var(--teal)" stroke-width="1.8"/>
+          <text x="84" y="63" text-anchor="middle" font-size="14" font-weight="700" class="ser">R₁ ⊗ R₂</text>
+          <text x="84" y="83" text-anchor="middle" font-size="11.5" fill="var(--muted)">X has V₁ ⊗ V₂</text>
+
+          <!-- (1,2): R1 x w2 -->
+          <rect x="162" y="28" width="122" height="76" rx="8" fill="var(--surface-soft)" stroke="var(--teal)" stroke-width="1.8"/>
+          <text x="223" y="63" text-anchor="middle" font-size="14" font-weight="700" class="ser">R₁ ⊗ k_{ω₂}</text>
+          <text x="223" y="83" text-anchor="middle" font-size="11.5" fill="var(--muted)">X has V₁</text>
+
+          <!-- (2,1): w1 x R2 -->
+          <rect x="18" y="114" width="132" height="76" rx="8" fill="var(--surface-soft)" stroke="var(--teal)" stroke-width="1.8"/>
+          <text x="84" y="149" text-anchor="middle" font-size="14" font-weight="700" class="ser">k_{ω₁} ⊗ R₂</text>
+          <text x="84" y="169" text-anchor="middle" font-size="11.5" fill="var(--muted)">X has V₂</text>
+
+          <!-- (2,2): Snipped corner w1 x w2 -->
+          <rect x="162" y="114" width="122" height="76" rx="8" fill="var(--rose-soft)" stroke="var(--rose)" stroke-width="2" stroke-dasharray="6 4"/>
+          <line x1="170" y1="122" x2="276" y2="182" stroke="var(--rose)" stroke-width="1.8" opacity="0.65"/>
+          <line x1="276" y1="122" x2="170" y2="182" stroke="var(--rose)" stroke-width="1.8" opacity="0.65"/>
+          <text x="223" y="148" text-anchor="middle" font-size="13" font-weight="700" fill="var(--rose)">DELETE (ω₁, ω₂)</text>
+          <text x="223" y="168" text-anchor="middle" font-size="11.5" fill="var(--rose)">X = rad(P_{ω₁,ω₂})</text>
+        </g>
+
+        <line x1="336" y1="16" x2="336" y2="198" stroke="var(--rule)" stroke-width="1.2"/>
+
+        <!-- Right: Interactive degree calculator output -->
+        <g transform="translate(362, 14)" id="joinSvgOut"></g>
+      </svg>
+
+      <div class="toy-controls" style="margin-top:12px;">
+        <label>Factor 1 ($V_1$):
+          <select id="joinSel1">
+            <option value="s1" selected>Circle S¹  (Ext* = k ⊕ k[-1])</option>
+            <option value="s3">3-Sphere S³  (Ext* = k ⊕ k[-3])</option>
+            <option value="pt">Contracted Seed  (Ext* = k, S̄ = 0)</option>
+            <option value="dual">Dual-Number Witness  (S = Λ(u₋₁))</option>
+          </select>
+        </label>
+        <label>Factor 2 ($V_2$):
+          <select id="joinSel2">
+            <option value="s1" selected>Circle S¹  (Ext* = k ⊕ k[-1])</option>
+            <option value="s3">3-Sphere S³  (Ext* = k ⊕ k[-3])</option>
+            <option value="s5">5-Sphere S⁵  (Ext* = k ⊕ k[-5])</option>
+            <option value="poly">Truncated k[x]/(x³) simple</option>
+          </select>
+        </label>
+      </div>
+      <div class="toy-status" id="joinNote"></div>
+    </figure>
+
+    <div class="col">
+      <div class="callout indigo">
+        <div class="callout-head">Theorem 2.1 &middot; The Unconditional Master Join Theorem</div>
+        <p>
+          For <em>any</em> nonzero modules $V_1 \in \mod R_1$ and $V_2 \in \mod R_2$ over finite-dimensional $k$-algebras, write $\bar{E}(V) := \Ext^{\gt 0}_R(V, V)$ and $\bar{S}(V) := \cone\bigl(k \to \RHom_{\sg, R}(V, V)\bigr)$. On the $3$-block join algebra $T$ and join module $X = V_1 * V_2$:
+        </p>
+        <ol>
+          <li><strong>Ordinary self-extensions ($p + q + 1$ rule):</strong> $\End_T(X) = k$ and $\Ext^n_T(X, X) \cong \bigoplus_{p+q+1=n} \Ext^p_{R_1}(V_1, V_1) \otimes_k \Ext^q_{R_2}(V_2, V_2)$ for all $n \ge 1$ (summing over $p, q \ge 1$).</li>
+          <li><strong>Bounded regular tail &amp; singular multiplication:</strong> $\bar{S}(V_1 * V_2) \simeq \bigl(\bar{S}(V_1) \otimes_k \bar{S}(V_2)\bigr)[-1]$; if $V_1, V_2$ have bounded regular tails and bounded $\Ext^*(V_i, V_i)$, then $X$ has a bounded regular tail over $T$; and if $\RHom_{R_i}(V_i, R_i) \otimes_{R_i}^{\mathbf L} V_i = 0$ for $i = 1, 2$, then $\RHom_T(X, T) \otimes_T^{\mathbf L} X = 0$.</li>
+          <li><strong>Hochschild transport:</strong> If $a \in \Ext^p_{R_1}(V_1, V_1)$ is induced by a Hochschild class in $\HH^p(R_1, R_1)$, then for any $b \in \Ext^q_{R_2}(V_2, V_2)$ the join class $a * b \in \Ext^{p+q+1}_T(X, X)$ is induced by a Hochschild class $\eta \in \HH^{p+q+1}(T, T)$.</li>
+        </ol>
+      </div>
+
+      <details class="drawer">
+        <summary>
+          <span><span class="d-tag proof">Proof</span> Elementary proof from the double-source sequence $0 \to X \to P_* \to S_* \to 0$</span>
+          <svg class="d-chev" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 4l6 6-6 6"/></svg>
+        </summary>
+        <div class="drawer-body">
+          <p>
+            On a single one-point extension $A_i = R_i[V_i]$ with $0 \to V_i \to P_{\omega_i} \to S_{\omega_i} \to 0$, $\omega_i$ is a source, so $\RHom_{A_i}(S_{\omega_i}, S_{\omega_i}) = k$, $\RHom_{A_i}(P_{\omega_i}, V_i) = 0$, $\RHom_{A_i}(S_{\omega_i}, P_{\omega_i}) \simeq (V_i^\vee \oplus \bar{E}(V_i))[-1]$ (with $e_{\omega_i}$-component $\bar{E}(V_i)[-1]$), and $S_{\omega_i} \cong V_i[1]$ in $D_{\sg}(A_i)$, so the finite-support term $F_i := \RHom_{A_i}(S_{\omega_i}, A_i) \otimes_{A_i}^{\mathbf L} S_{\omega_i}$ satisfies $F_i \simeq \bar{S}(V_i)[-1]$.
+          </p>
+          <p>
+            On $A = A_1 \otimes_k A_2$, put $S_* = S_{\omega_1} \boxtimes S_{\omega_2}$ and $P_* = P_{\omega_1} \boxtimes P_{\omega_2}$, sitting in $0 \to X \to P_* \to S_* \to 0$. Because $(\omega_1, \omega_2)$ is a source of $A$, $T$-modules have the same $\RHom$ over $T$ and over $A$, and $\Hom_A(P_*, Z) = 0$ for every $T$-module $Z$, giving $\RHom_T(X, Z) \simeq \RHom_A(S_*, Z)[1]$.
+          </p>
+          <ul>
+            <li>At $Z = X = \fib(P_* \to S_*)$: $\RHom_A(S_*, P_*) \simeq (\bar{E}(V_1) \otimes \bar{E}(V_2))[-2]$ sits in degrees $\ge 4$, so its map to $\RHom_A(S_*, S_*) = k$ vanishes on cohomology, giving $\RHom_T(X, X) \simeq k \oplus (\bar{E}(V_1) \otimes \bar{E}(V_2))[-1]$!</li>
+            <li>At $Z = T = A(1 - e_*)$: Künneth on $\RHom_A(S_*, A)[1]$ minus the $e_*$-summand gives $\RHom_T(X, T) \simeq (V_1^\vee \otimes V_2^\vee \,\oplus\, V_1^\vee \otimes \bar{E}_2 \,\oplus\, \bar{E}_1 \otimes V_2^\vee)[-1]$.</li>
+            <li>For singular maps: Künneth on finite-support direct-sum total complexes gives $\RHom_A(S_*, A) \otimes_A^{\mathbf L} S_* \simeq F_1 \otimes_k F_2 \simeq (\bar{S}(V_1) \otimes \bar{S}(V_2))[-2]$, so the finite-support triangle for $S_*$ (with $X \cong S_*[-1]$ in $D_{\sg}$) yields $\bar{S}(X) \simeq (\bar{S}(V_1) \otimes \bar{S}(V_2))[-1]$. Finally, comparing Mayer–Vietoris sequences of the $2$-step bimodule resolution of $T$ transports $\Delta \in \HH^p(R_1)$ and $b \in \Ext^q_{R_2}(V_2, V_2)$ via the connecting map to $\pm(a * b)$. $\square$</li>
+          </ul>
+        </div>
+      </details>
+
+      <p>
+        Feed two copies of our $8$-dimensional circle $(R, Z)$ into Theorem 2.1! Out comes a $112$-dimensional $3$-block algebra $T$ and an $8$-dimensional module $X = Z * Z$ that is a <strong>pure algebraic $3$-sphere</strong>:
+      </p>
+      $$\Ext^*_T(X, X) \;\cong\; k \oplus k \cdot c_3 \quad (\deg c_3 = 3), \qquad \Ext^{\gt 2}_T(X, T) = 0, \qquad \RHom_T(X, T) \otimes_T^{\mathbf L} X = 0,$$
+      with $c_3 = \eta_X$ induced by an explicit Hochschild $3$-class $\eta \in \HH^3(T, T)$!
+
+      <h3>Step 2: Contracting $S^3$ via the Path-Space Fibration $\Omega S^3 \to P S^3 \to S^3$</h3>
+      <p>
+        Now comes my favorite moment in the characteristic-zero story. In algebraic topology, how does nature contract $S^3$ to a point? Through the <strong>path-space fibration</strong>
+        $$\Omega S^3 \longrightarrow P S^3 \longrightarrow S^3.$$
+        Here $H^*(S^3; \mathbb{Q}) = \mathbb{Q} \oplus \mathbb{Q} c_3$, the based loop space $\Omega S^3$ has polynomial cohomology $H^*(\Omega S^3; \mathbb{Q}) = \mathbb{Q}[u]$ in <strong>degree $2$</strong>, and on the $E_2$-page $(\mathbb{Q} \oplus \mathbb{Q} c_3) \otimes \mathbb{Q}[u]$ of the Serre spectral sequence, the transgression differential $d(u) = c_3$ satisfies the Leibniz rule:
+      </p>
+      $$d(u^r) \;=\; r \, c_3 \, u^{r-1} \qquad (r = 1, 2, 3, \dots).$$
+      <p>
+        In characteristic zero, $r \neq 0$ for every $r \ge 1$! So $u \mapsto c_3$, $u^2 \mapsto 2 c_3 u$, $u^3 \mapsto 3 c_3 u^2$, $\dots$: an infinite row of dominoes knocks out both $c_3$ and the entire polynomial tail $\mathbb{Q}[u]$ at once, leaving $H^*(P S^3; \mathbb{Q}) = \mathbb{Q}$!
+      </p>
+      <p>
+        Can we build an ordinary finite-dimensional algebra $L$ from $(T, X, \eta)$ that runs this <em>exact</em> Serre spectral sequence on $\Ext^*_L(X, X)$? <strong>Yes—by adding a single scalar vertex!</strong>
+      </p>
+
+      <div class="callout green">
+        <div class="callout-head">Theorem 2.2 &middot; One-Vertex Path-Space Contraction in Characteristic Zero</div>
+        <p>
+          Let $T$ be any finite-dimensional algebra over a field $k$ of characteristic $0$, and let $X \in \mod T$ satisfy $\Ext^*_T(X, X) = k \oplus k c_3$ ($\deg c_3 = 3$), $\Ext^{\gt d}_T(X, T) = 0$, $\RHom_T(X, T) \otimes_T^{\mathbf L} X = 0$, and $c_3 = \eta_X$ for some $\eta \in \HH^3(T, T)$.
+        </p>
+        <p>
+          Embed $T \hookrightarrow \End_k(T)$ by left multiplication, put $J := \End_k(T)/T$, let $0 \to J \to T' \to T \to 0$ be the square-zero algebra extension representing $\eta$ under $\HH^3(T, T) \cong \HH^2(T, J)$, and form the $(\dim_k T + 1)^2$-dimensional matrix algebra
+        </p>
+        $$L \;:=\; \begin{bmatrix} T' & T \\ DT & k \end{bmatrix} \qquad \bigl(T \cdot DT = \End_k(T) \twoheadrightarrow J \subset T',\;\; DT \cdot T = 0\bigr).$$
+        <p>
+          View $X$ as an $L$-module via $L \twoheadrightarrow T$. Then $\Ext^*_L(X, X) = k$ (concentrated in degree $0$), $\Ext^{\gt d+1}_L(X, L) = 0$, and $\RHom_L(X, L) \otimes_L^{\mathbf L} X = 0$. Consequently, <strong>$M := \Omega^{d+1}_L X$ is an ARC counterexample over $L$!</strong>
+        </p>
+      </div>
+
+      <details class="drawer">
+        <summary>
+          <span><span class="d-tag proof">Proof</span> Complete $3$-step filtration proof (no dg or $A_\infty$ minimal-model theorems needed!)</span>
+          <svg class="d-chev" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 4l6 6-6 6"/></svg>
+        </summary>
+        <div class="drawer-body">
+          <p>
+            <strong>1. Associativity &amp; the $3$-step filtration:</strong> For a normalized Hochschild $3$-cocycle $\eta : T^{\otimes 3} \to T$, setting $\beta(a, b)(z) := -\eta(a, b, z)$ in $\End_k(T)$ turns $\delta\eta = 0$ into $(\delta\beta)(a, b, x)(z) = \eta(a, b, x)z$, so $\bar{\beta} = \pi \circ \beta : T \times T \to J$ is a $2$-cocycle defining $T' = T \oplus^{\bar{\beta}} J$ (representing $\eta \in \HH^3(T, T) \cong \HH^2(T, J)$ since $\HH^{\gt 0}(T, \End_k(T)) = 0$). Give $L$ the $3$-step decreasing filtration
+            $$F_0 L = L \;\supset\; F_1 L = \begin{bmatrix} J & T \\ DT & 0 \end{bmatrix} \;\supset\; F_2 L = \begin{bmatrix} J & 0 \\ 0 & 0 \end{bmatrix} \;\supset\; F_3 L = 0.$$
+            Because $\bar{\beta}(a, b) \in J = F_2 L$ while $F_1 L \cdot F_1 L \subset F_2 L$ and $F_1 L \cdot F_2 L = 0$, $\gr_F L$ is the <em>untwisted</em> graded algebra $L_0$ ($\eta = 0$).
+          </p>
+          <p>
+            <strong>2. Untwisted $E_2$-page &amp; transgression:</strong> Write $e, q$ for the two diagonal idempotents of $L_0$. Splicing the exact $(L_0, T)$-bimodule sequence
+            $$0 \longrightarrow T(-2) \longrightarrow (L_0 q)(-1) \otimes_k DT \longrightarrow L_0 e \longrightarrow T \longrightarrow 0$$
+            resolves $T$ over $L_0$; applying $\Hom_{L_0}(-, X)$ (since $q X = 0$ kills every odd term!) gives $E_1 = E_2 = \Ext^*_{L_0}(X, X) \cong (k \oplus k c_3) \otimes_k k[u]$ with $\deg u = 2$, filtration weight $-2$. In the multiplicative spectral sequence $(E_r, d_r) \Rightarrow \Ext^*_L(X, X)$ of a filtered projective resolution of $X$, $q X = 0$ identifies $\RHom_L(X, X)$ with $\RHom_\Gamma(X, X)$ over $\Gamma = \cone(L q \otimes_k q L \to L) \simeq [\End_k(T) \to T']$, which is the square-zero dg extension $0 \to T[1] \to \Gamma \to T \to 0$ classified by $\eta \in \HH^3(T, T)$. Its connecting differential sends $u \mapsto \pm \eta_X = \pm c_3 \neq 0$, so by the graded Leibniz rule $d_2(u^r) = \pm r c_3 u^{r-1}$. Since $\operatorname{char} k = 0$, every $r \ge 1$ is invertible, leaving $E_3 = E_\infty = k$!
+          </p>
+          <p>
+            <strong>3. Regular tail &amp; no maps through projectives:</strong> Over $L_0$, $\RHom_{L_0}(T, L_0 q) \simeq T$ (deg $0$) and $\RHom_{\Gamma_0}(T, \Gamma_0) \simeq T[1]$ (deg $-1$), so the finite-filtration spectral sequence gives $\Ext^{\gt d+1}_L(X, L) = 0$. Finally, $(L q \otimes_k q L) \otimes_L^{\mathbf L} X = L q \otimes_k (q X) = 0$ (as $q L$ is right-projective), reducing $\RHom_L(X, L) \otimes_L^{\mathbf L} X$ by the $F$-filtration to shifted copies of $\RHom_T(X, T) \otimes_T^{\mathbf L} X = 0$. Thus Step 0 makes $M = \Omega^{d+1}_L X$ an ARC witness! $\square$
+          </p>
+        </div>
+      </details>
+
+      <h3>Step 3: Step Back and Admire the Whole Characteristic-Zero Proof</h3>
+      <p>
+        Look closely at why Theorem 2.2 feels like a proof "from The Book": nobody had to hunt by computer for a lucky bound quiver or invoke black-box $A_\infty$-minimal models. Because the full linear endomorphism bimodule $\End_k(T) \cong T \otimes_k DT$ is induced, $\HH^{\gt 0}(T, \End_k(T)) = 0$ vanishes <em>universally for every algebra $T$</em>, converting $\eta \in \HH^3(T, T)$ straight into an explicit square-zero extension $T'$, and a $3$-step ungraded filtration on $L = \begin{bmatrix} T' & T \\ DT & k \end{bmatrix}$ runs the Serre spectral sequence of $\Omega S^3 \to P S^3 \to S^3$ right before our eyes!
+      </p>
+      <p>
+        Put our three building blocks side by side, and you have a complete, self-contained refutation of the Auslander–Reiten Conjecture over any field $k$ of characteristic $0$—requiring zero computer searches, zero ad-hoc quiver tweaking, zero Koszul duality, and zero dg categories:
+      </p>
+    </div>
+
+    <!-- FIGURE: COMPLETE 3-STEP CHAR 0 EXISTENCE PIPELINE -->
+    <figure class="panel wide" id="fig-char0-pipeline">
+      <div class="panel-top">
+        <div>
+          <div class="panel-title">The Complete Characteristic-Zero Existence Machine in Three Canonical Steps</div>
+          <div class="panel-sub">Every step is a general functorial construction whose cohomology is computed by hand.</div>
+        </div>
+      </div>
+
+      <svg class="diagram" viewBox="0 0 880 200" aria-label="Three-step characteristic-zero ARC existence pipeline: Mapping-torus circle S1, Join 3-sphere S3, Universal 1-vertex path-space matrix L">
+        <!-- Box 1 -->
+        <rect x="14" y="18" width="256" height="164" rx="14" fill="var(--surface-soft)" stroke="var(--teal)" stroke-width="2"/>
+        <text x="30" y="44" font-size="11.5" font-weight="700" fill="var(--teal)">STEP 1 · CIRCLE GENERATOR (S¹)</text>
+        <text x="30" y="72" font-size="15" font-weight="700" class="ser">Mapping torus R on k[a]/(a²)</text>
+        <text x="30" y="96" font-size="12.8" fill="var(--muted)">Scaling automorphism h(a) = 2a</text>
+        <text x="30" y="124" font-size="13" font-weight="600">• Ext*_R(Z, Z) = k ⊕ k[-1]</text>
+        <text x="30" y="146" font-size="13" font-weight="600">• Ext^{&gt;1}_R(Z, R) = 0</text>
+        <text x="30" y="168" font-size="12.5" fill="var(--teal)">Ext¹ comes from derivation ∈ HH¹(R)</text>
+
+        <path d="M274,100 L306,100" stroke="var(--indigo)" stroke-width="2.4" marker-end="url(#arrTeal)"/>
+
+        <!-- Box 2 -->
+        <rect x="312" y="18" width="256" height="164" rx="14" fill="var(--surface-soft)" stroke="var(--indigo)" stroke-width="2"/>
+        <text x="328" y="44" font-size="11.5" font-weight="700" fill="var(--indigo)">STEP 2 · ALGEBRAIC JOIN (S³)</text>
+        <text x="328" y="72" font-size="15" font-weight="700" class="ser">(T, X) = (R, Z) * (R, Z)</text>
+        <text x="328" y="96" font-size="12.8" fill="var(--muted)">Delete double source from R[Z] ⊗ R[Z]</text>
+        <text x="328" y="124" font-size="13" font-weight="600">• Ext*_T(X, X) = k ⊕ k·c₃  (1+1+1=3)</text>
+        <text x="328" y="146" font-size="13" font-weight="600">• Ext^{&gt;2}_T(X, T) = 0</text>
+        <text x="328" y="168" font-size="12.5" fill="var(--indigo)">c₃ = η_X for explicit η ∈ HH³(T, T)</text>
+
+        <path d="M572,100 L604,100" stroke="var(--green)" stroke-width="2.4" marker-end="url(#arrTeal)"/>
+
+        <!-- Box 3 -->
+        <rect x="610" y="18" width="256" height="164" rx="14" fill="var(--green-soft)" stroke="var(--green)" stroke-width="2.2"/>
+        <text x="626" y="44" font-size="11.5" font-weight="700" fill="var(--green)">STEP 3 · PATH SPACE (PS³)</text>
+        <text x="626" y="72" font-size="15" font-weight="700" class="ser">1-vertex matrix L = [T' T; DT k]</text>
+        <text x="626" y="96" font-size="12.8" fill="var(--muted)">T' = T ⊕^η (End_k(T)/T), 3-step filt.</text>
+        <text x="626" y="124" font-size="13" font-weight="600">• d(uʳ) = r·c₃ uʳ⁻¹ ⇒ Ext*_L(X,X) = k</text>
+        <text x="626" y="146" font-size="13" font-weight="600">• Ext^{&gt;3}_L(X, L) = 0,  RHom_sg = k</text>
+        <text x="626" y="168" font-size="13" font-weight="700" fill="var(--green)">M := Ω³_L X is an ARC witness!</text>
+      </svg>
+    </figure>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- CHAPTER 3: CHARACTERISTIC p & THE TWO SPECIES OF COUNTEREXAMPLES      -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="ch3">
+    <div class="col">
+      <div class="chap-header">
+        <span class="chap-num">Chapter 3 &middot; Hitting the Wall</span>
+        <h2>Why Characteristic $p$ Breaks the Dream—and the Conservation Law Splitting ARC in Two</h2>
+        <div class="signpost">
+          <strong>Where we are:</strong> Chapter 2 solved characteristic $0$ so cleanly that it is tempting to think finite fields are just a minor tweak away. Let us watch Chapter 2 crash head-first into characteristic $p$—and discover a deep conservation law explaining why finite-field counterexamples must belong to a <em>completely different mathematical species</em>.
+        </div>
+      </div>
+
+      <p>
+        Try running Chapter 2 over a finite field $\mathbb{F}_p$ (say $\mathbb{F}_2$). Two disasters strike at the exact same time:
+      </p>
+      <ol>
+        <li><strong>No scalar drift over $\mathbb{F}_q$:</strong> In any finite field $\mathbb{F}_q$, <em>every</em> nonzero scalar $q_0 \in \mathbb{F}_q^\times$ satisfies $q_0^{q-1} = 1$. Every drifting sequence $V_{q_0^n \lambda}$ loops back onto itself in at most $q - 1$ steps!</li>
+        <li><strong>Even worse—Frobenius shatters the path-space dominoes!</strong> Even over an <em>infinite</em> field of characteristic $p \gt 0$ such as $\mathbb{F}_p(t)$ (where $q_0 = t$ <em>does</em> have infinite multiplicative order, so you still get the circle $S^1$ and the $3$-sphere $S^3$!), look at what happens to the transgression differential $d(u^r) = r \, c_3 \, u^{r-1}$ at $r = p$:
+          $$d(u^p) \;=\; p \cdot c_3 \, u^{p-1} \;=\; 0 \quad \text{in characteristic } p!$$</li>
+      </ol>
+      <p>
+        Click the characteristic buttons in the staircase below to watch the domino chain snap in positive characteristic!
+      </p>
+    </div>
+
+    <!-- INTERACTIVE TOY 3: TRANSGRESSION DOMINO STAIRCASE -->
+    <figure class="panel wide" id="toy-domino">
+      <div class="panel-top">
+        <div>
+          <div class="panel-title">Interactive Toy 3: The Transgression Domino Staircase $d(u^r) = r\,c_3\,u^{r-1}$</div>
+          <div class="panel-sub">In characteristic $0$, every pair $(u^r, c_3 u^{r-1})$ cancels. In characteristic $p$, every $p$-th differential vanishes ($p \equiv 0$), leaving infinitely many survivors!</div>
+        </div>
+        <div class="btn-group" id="dominoBtns" role="tablist">
+          <button class="seg-btn active" type="button" data-p="0">char k = 0 (ℚ)</button>
+          <button class="seg-btn" type="button" data-p="2">char k = 2 (𝔽₂)</button>
+          <button class="seg-btn" type="button" data-p="3">char k = 3 (𝔽₃)</button>
+          <button class="seg-btn" type="button" data-p="5">char k = 5 (𝔽₅)</button>
+        </div>
+      </div>
+
+      <svg class="diagram" viewBox="0 0 860 210" id="dominoSvg" aria-label="Spectral sequence E2 page showing u^r transgressing to r c_3 u^{r-1}"></svg>
+      <div class="toy-status" id="dominoNote"></div>
+    </figure>
+
+    <div class="col">
+      <h3>"Wait—Can't We Just Stay on a Clean Graded Algebra?"</h3>
+      <p>
+        Notice that Chapter 2's matrix algebra $L$ had to be <strong>non-homogeneous</strong>: its Hochschild cocycle $\bar{\beta}(a, b) \in J = F_2 L$ mixed filtration weights so that a degree-$2$ class $u$ could cancel a degree-$3$ class $c_3$.
+      </p>
+      <p>
+        What if we refuse to play dirty filtration tricks and instead work on a clean <strong>graded-smooth algebra</strong>—any split square-zero extension
+        $$\Lambda \;=\; B_0 \ltimes K \qquad (K^2 = 0,\;\; \gldim B_0 \lt \infty),$$
+        such as a symmetric trivial extension $B_0 \ltimes D B_0$, or <em>any</em> nonnegatively graded algebra $\Lambda = \bigoplus_{d \ge 0} \Lambda_d$ with $\gldim \Lambda_0 \lt \infty$?
+      </p>
+      <p>
+        On $\Lambda = B_0 \ltimes K$, define the orbit functor $F := (K \otimes_{B_0}^{\mathbf L} -)[1]$ on $D^b(\mod B_0)$. Tensoring $0 \to K \to \Lambda \to B_0 \to 0$ with any $X \in D^b(\mod B_0)$ gives an exact triangle
+        $$(K \otimes_{B_0}^{\mathbf L} X) \longrightarrow (\Lambda \otimes_{B_0}^{\mathbf L} X) \longrightarrow X \xrightarrow{\;\theta_X\;} F(X),$$
+        whose middle term is perfect over $\Lambda$! So inside $D_{\sg}(\Lambda)$, <strong>$X \cong F(X) \cong F^2(X) \cong \cdots$</strong>: $D_{\sg}(\Lambda)$ is literally a dynamical orbit category!
+      </p>
+      <p>
+        And right here, a stunning <strong>Euler-characteristic conservation law</strong> drops out of ten lines of undergraduate linear algebra on the Grothendieck group $K_0(B_0)$. When I first checked this proof for myself, it genuinely floored me—because before you construct a single example in positive characteristic, finite-dimensional linear algebra already predicts the <em>exact $2$-dimensional singular endomorphism ring</em> that any graded counterexample is forced to carry:
+      </p>
+
+      <div class="callout rose">
+        <div class="callout-head">Theorem 3.1 &middot; The Graded Euler-Balance Law (Why $\REnd_{\sg}(M) = k$ Is Impossible on $B_0 \ltimes K$)</div>
+        <p>
+          Let $\Lambda = B_0 \ltimes K$ with $\gldim B_0 \lt \infty$. An inflated object $0 \neq X \in D^b(\mod B_0)$ produces an ARC witness over $\Lambda$ if and only if (after replacing $X$ by some iterate $F^N X$) the left-adjoint counits $F^L(F^{i+1} X) \to F^i X$ are isomorphisms for all $i \ge 0$ and $\Hom_{B_0}(F^a X, F^b X[n]) = 0$ for all $a, b \ge 0$ and all $n \ge 1$ (an <em>infinite presilting orbit</em>!).
+        </p>
+        <p>
+          Whenever this holds, every weight-$e$ singular space $H^\bullet_e$ ($e = a - b \in \mathbb{Z}$) has <strong>Euler characteristic $\chi(H^\bullet_e) = 0$</strong>. In particular, at weight $e = 0$, $\chi_{B_0}(X, X) = 0$: since $H^0_0 = \End_{B_0}(X) \neq 0$ and $H^{\gt 0}_0 = 0$, <strong>$X$ MUST carry a nonzero self-map in an odd negative degree $n \le -1$!</strong>
+        </p>
+        <p>
+          Consequently, <em>no graded-smooth algebra over any field can ever carry a Chapter 2 witness ($\REnd_{\sg}(M) = k$)!</em> The minimal possible singular endomorphism algebra on a graded-smooth algebra is $2$-dimensional: the graded dual numbers $\Lambda(u_{-1}) = k[u]/(u^2)$ with $\deg u = -1$ ($\chi = 1 - 1 = 0$).
+        </p>
+      </div>
+
+      <details class="drawer">
+        <summary>
+          <span><span class="d-tag proof">Proof</span> The $K_0(B_0)$ linear-recurrence proof (ten lines of pure linear algebra!)</span>
+          <svg class="d-chev" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 4l6 6-6 6"/></svg>
+        </summary>
+        <div class="drawer-body">
+          <p>
+            Suppose $X \in D^b(\mod B_0)$ has cohomology in $[a, b]$ (width $w = b - a$). Because $K \otimes_{B_0}^{\mathbf L} -$ is right $t$-exact, $F^e X = (K \otimes_{B_0}^{\mathbf L} -)^e X[e]$ sits in degrees $\le b - e$, so $\Hom_{B_0}(F^e X, X[n]) = 0$ whenever $n \lt e - w$; combined with positive-degree vanishing ($n \le 0$), $H^\bullet_e = 0$ for all $e \gt w$.
+          </p>
+          <p>
+            Iterating the invertible left-adjoint counit $F^L F^{i+1} X \xrightarrow{\sim} F^i X$ gives $\RHom_{B_0}(F^a X, F^b X) \simeq H^\bullet_{a-b}$ for all $a, b \ge 0$. Put $x_a := [F^a X]$ in the finite-dimensional vector space $V := K_0(B_0) \otimes_{\mathbb{Z}} \mathbb{Q}$ ($\dim_{\mathbb{Q}} V = r \lt \infty$). Under the Euler form, $\langle x_a, x_b \rangle = c_{a-b} := \chi(H^\bullet_{a-b})$, with $c_e = 0$ for all $e \gt w$. For each $m \ge 0$, any linear dependence among the $r + 1$ vectors $x_{m+w+1}, \dots, x_{m+w+1+r} \in V$ yields a nonzero tuple $q \in \mathbb{Q}^{r+1}$ annihilating $c_e$ for all $e \le m$. By finite-dimensionality of $\mathbb{Q}^{r+1}$, the nested subspaces of such recurrences have a nonzero common element—giving a fixed two-sided linear recurrence $\sum_{s=0}^d q_s c_{e+s} = 0$ ($q_0 \neq 0$) valid for all $e \in \mathbb{Z}$! Since $c_e = 0$ for $e \gt w$, downward induction forces <strong>$c_e = 0$ for every $e \in \mathbb{Z}$</strong>. At $e = 0$, $\sum_{n=-w}^0 (-1)^n \dim_k H^n_0 = c_0 = 0$ with $H^0_0 \neq 0$ forces $H^n_0 \neq 0$ for some odd $n \le -1$. $\square$
+          </p>
+        </div>
+      </details>
+
+      <h3>Wait—Why Is a Degree $-1$ Singular Self-Map Legal for ARC?!</h3>
+      <p>
+        The first time you see $\REnd_{\sg}(M) \cong \Lambda(u_{-1})$ ($\deg u = -1$), a small alarm bell goes off in your head: <em>"Hold on! Doesn't an extra nonzero map in $\Hom_{\sg}(M, M[-1])$ break ARC?!"</em>
+      </p>
+      <p>
+        <strong>Not at all—and seeing why unlocks the entire finite-field breakthrough!</strong> Remember our finite-support triangle $\RHom_A(M, A) \otimes_A^{\mathbf L} M \to \RHom_A(M, M) \to \RHom_{\sg}(M, M)$ for a brick ARC witness $M$ ($\End_A(M) = k$, $\Ext^{\gt 0}_A(M, M) = 0$, $\Ext^{\gt 0}_A(M, A) = 0$):
+      </p>
+      <ul>
+        <li>In <strong>positive degrees $n \ge 1$</strong>, $\Hom_{\sg}(M, M[n]) \cong \Ext^n_A(M, M) = 0$ — ARC strictly forbids positive singular self-maps!</li>
+        <li>In <strong>degree $0$</strong>, $\Hom_{\sg}(M, M) \cong \uEnd_A(M) = k$.</li>
+        <li>In <strong>negative degrees $-(j + 1) \le -1$</strong>, $\RHom_A(M, A)$ is just the ordinary dual $M^* = \Hom_A(M, A)$ in degree $0$, so the connecting isomorphism gives
+          $$\Hom_{\sg}\bigl(M,\, M[-(j+1)]\bigr) \;\cong\; \Tor^A_j(M^*, M) \qquad (j \ge 0)!$$</li>
+      </ul>
+      <p>
+        ARC asks for $\Ext^{\gt 0}_A(M, A) = 0$—it <strong>never</strong> asks for $M^* = \Hom_A(M, A)$ or $M^* \otimes_A M$ to vanish! Having a $1$-dimensional negative singular class $u_{-1}$ simply means $M^* \otimes_A M \cong k$ and $\Tor^A_{\ge 1}(M^*, M) = 0$! (In fact, over any symmetric algebra $A$, Auslander–Reiten duality forces $\Hom_{\sg}(M, M[-1]) \cong D\uEnd_A(M) = k$, so symmetric ARC witnesses <em>must</em> have $u_{-1}$!)
+      </p>
+
+      <div class="grid-2">
+        <div class="card">
+          <span class="badge rose">Species II &middot; Contracted</span>
+          <h4>$\REnd_{\sg}(M) \cong k$ &nbsp;($\chi = 1$)</h4>
+          <p>
+            Cancels the $S^3$ class $c_3$ completely via a non-homogeneous filtration ($M^* \otimes_A^{\mathbf L} M = 0$). Yields our elementary characteristic-$0$ counterexample (Theorem 2.2), but is forbidden on graded-smooth algebras and blocked by $d(u^p) = 0$ in characteristic $p$ (currently <strong>open over $\mathbb{F}_q$</strong>!).
+          </p>
+        </div>
+        <div class="card">
+          <span class="badge teal">Species I &middot; Reflected</span>
+          <h4>$\REnd_{\sg}(M) \cong \Lambda(u_{-1})$ &nbsp;($\chi = 1 - 1 = 0$)</h4>
+          <p>
+            Does <em>not</em> cancel the $S^3$ class—instead, <strong>reflects it</strong> from forbidden positive degree $+3$ into legal negative degree $-1$ ($M^* \otimes_A M = k$)! Compatible with graded and symmetric algebras, and <strong>works over every field $k$, including $\mathbb{F}_2$!</strong>
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- ===================================================================== -->
+  <!-- CHAPTER 4: REFLECTING +3 -> -1 AND CONQUERING FINITE FIELDS (F_2)     -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="ch4">
+    <div class="col">
+      <div class="chap-header">
+        <span class="chap-num">Chapter 4 &middot; The All-Field Highway</span>
+        <h2>Mirrors, Odd Cycles, and Winning Over $\mathbb{F}_2$</h2>
+        <div class="signpost">
+          <strong>Where we are:</strong> Chapter 3 taught us two huge lessons: over $\mathbb{F}_2$ we cannot cancel the $S^3$ class $c_3$ against a polynomial tail ($d(u^2) = 0$), and we cannot drift along scalar multiples $q^n \lambda$ ($\mathbb{F}_2^\times = \{1\}$). Instead, we do three things: <strong>reflect $+3$ into $-1$</strong>, replace scalar drift by <strong>growing odd cycles $DT = T^2 D$</strong>, and finish with a <strong>$10$-line central socle extension $k \oplus (I \otimes_B I)$</strong>.
+        </div>
+      </div>
+
+      <h3>Act I: The Degree-Reflection Mirror $+q \longmapsto 2 - q$</h3>
+      <p>
+        How do you turn a forbidden positive extension in degree $+3$ into a harmless negative singular self-map in degree $-1$—without ever dividing by $2$, $3$, or $p$?
+      </p>
+      <p>
+        Imagine comparing <em>two</em> ways a module restricts to a root, and taking a cone that dualizes the leftover obstruction. When you dualize a cohomology class in degree $+q$, $k$-linear duality $D = \Hom_k(-, k)$ immediately flips its degree to $-q$; and taking two mapping fibers shifts $-q$ up by $+2$ to
+      </p>
+      $$\text{new degree} \;=\; 2 - q!$$
+      <p>
+        Look at the mirror diagram below—I love this picture because, <em>for the second time in our story</em>, $S^1$ fails and $S^3$ saves the day for a brand-new arithmetic reason ($2 - 1 = +1$ stays positive, while $2 - 3 = -1$ crosses into negative territory!):
+      </p>
+    </div>
+
+    <!-- FIGURE: DEGREE REFLECTION MIRROR -->
+    <figure class="panel wide" id="fig-mirror">
+      <div class="panel-top">
+        <div>
+          <div class="panel-title">The Reflection Mirror $q \longmapsto 2 - q$ Centered at Degree $+1$</div>
+          <div class="panel-sub">Positive degrees ($\ge +1$) break ARC; nonpositive singular degrees ($\le 0$) are completely legal!</div>
+        </div>
+      </div>
+
+      <svg class="diagram" viewBox="0 0 860 195" aria-label="Number line showing reflection q to 2 - q across +1 sending +3 to -1 while +1 stays at +1">
+        <!-- Legal & Forbidden zones -->
+        <rect x="34" y="54" width="388" height="72" rx="10" fill="var(--green-soft)" stroke="var(--green)" stroke-width="1.5"/>
+        <text x="52" y="75" font-size="11.5" font-weight="700" fill="var(--green)">LEGAL FOR ARC  (singular degrees ≤ 0: Tor^A(M*, M))</text>
+
+        <rect x="438" y="54" width="388" height="72" rx="10" fill="var(--rose-soft)" stroke="var(--rose)" stroke-width="1.5"/>
+        <text x="808" y="75" text-anchor="end" font-size="11.5" font-weight="700" fill="var(--rose)">FORBIDDEN FOR ARC  (degrees ≥ +1: Ext^{&gt;0}(M, M))</text>
+
+        <!-- Axis line -->
+        <line x1="56" y1="104" x2="804" y2="104" stroke="var(--ink)" stroke-width="1.8"/>
+
+        <!-- Degree ticks: -2, -1, 0, +1, +2, +3, +4 -->
+        <!-- x positions: 100, 205, 310, 480, 585, 690, 780 -->
+        <g font-size="13" font-weight="700" text-anchor="middle">
+          <circle cx="110" cy="104" r="4.5" fill="var(--muted)"/><text x="110" y="121" fill="var(--muted)">−2</text>
+          <circle cx="230" cy="104" r="7" fill="var(--teal)"/><text x="230" y="122" fill="var(--teal)">−1</text>
+          <circle cx="350" cy="104" r="5.5" fill="var(--ink)"/><text x="350" y="121">0 (id)</text>
+          <circle cx="480" cy="104" r="6.5" fill="var(--amber)"/><text x="480" y="122" fill="var(--amber)">+1 (mirror)</text>
+          <circle cx="595" cy="104" r="4.5" fill="var(--muted)"/><text x="595" y="121" fill="var(--muted)">+2</text>
+          <circle cx="710" cy="104" r="7" fill="var(--indigo)"/><text x="710" y="122" fill="var(--indigo)">+3 (S³)</text>
+        </g>
+
+        <!-- Mirror vertical line at +1 -->
+        <line x1="480" y1="22" x2="480" y2="152" stroke="var(--amber)" stroke-width="2" stroke-dasharray="5 4"/>
+        <text x="480" y="16" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--amber)">MIRROR AXIS  q = +1</text>
+
+        <!-- Circle S^1 self-reflection +1 -> +1 -->
+        <path d="M472,95 C455,62 505,62 488,95" fill="none" stroke="var(--amber)" stroke-width="2.2" marker-end="url(#arrAmber)"/>
+        <text x="480" y="168" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--amber)">Circle S¹ (+1 ↦ 2−1 = +1): stuck in forbidden zone!</text>
+
+        <!-- 3-Sphere S^3 reflection +3 -> -1 -->
+        <path d="M710,94 C610,12 330,12 236,94" fill="none" stroke="var(--teal)" stroke-width="2.8" marker-end="url(#arrTeal)"/>
+        <rect x="352" y="18" width="236" height="24" rx="12" fill="var(--surface)" stroke="var(--teal)" stroke-width="1.5"/>
+        <text x="470" y="34" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--teal)">3-Sphere S³:  +3 ↦ 2 − 3 = −1  (SAFE!)</text>
+      </svg>
+    </figure>
+
+    <div class="col">
+      <p>
+        There are two concrete ways to build this $+3 \mapsto -1$ mirror:
+      </p>
+      <ul>
+        <li><strong>When $k^\times$ has an infinite-order scalar $q$ (e.g. $\mathbb{Q}$ or $\mathbb{F}_2(t)$):</strong> Inflate a $3$-sphere seed to a symmetric trivial extension $E = B \ltimes DB$ (getting a polynomial self-extension ring $k[\varpi_5]$) and compare the untwisted and $q$-scaled actions in a $2 \times 2$ lower-triangular algebra. Since $1 - q^{-m} \neq 0$ for all $m \ge 1$, all positive degrees cancel while the dual $S^3$ class lands at $-1$. (This is the conceptual engine behind Gorenstein-projective counterexamples over any field possessing an infinite-order scalar $q \in k^\times$, including $\mathbb{Q}$ and $\mathbb{F}_2(t)$.)</li>
+        <li><strong>Over $\mathbb{Z}$ and over EVERY field $k$ (including $\mathbb{F}_2$!):</strong> Suppose an algebra $D_0$ ($\gldim D_0 \lt \infty$) has a source vertex $p$, a sink vertex $q$, a path $u \in e_q D_0 e_p$ ($\Pi := D_0 e_q$ simple projective), and a sequence of modules $\{X_i\}$ with $\RHom_{D_0}(X_i, X_i) = k$, $\RHom_{D_0}(X_i, \Pi) \simeq k[-2]$, and $\RHom_{D_0}(X_i, \Pi) \xrightarrow{\sim} \RHom_{D_0}(X_i, X_j)$ for all $i \neq j$.
+          <br>First, cut the tensor square by <em>one single path relation</em>:
+          $$C \;:=\; (D_0 \otimes_k D_0) \,/\, (k \cdot u \otimes u), \qquad N_i \;:=\; (X_i \boxtimes X_i) / (u \otimes u)(X_i \boxtimes X_i).$$
+          By Künneth, $\{N_i\}$ immediately becomes an infinite family of <strong>mutually orthogonal $3$-spheres</strong> ($\RHom_C(N_i, N_j) = 0$ for $i \neq j$, $\Ext^*_C(N_i, N_i) = k \oplus k[-3]$)!
+          <br>Second, on $T := C \otimes_k D_0$ and $Y_i := N_i \boxtimes X_i$, compare two ordinary unital algebra projections $\rho, \sigma : C \otimes D_0 \rightrightarrows C$ using the source augmentation $\varepsilon : D_0 \to k$ at $p$ ($\varepsilon(u) = 0$):
+          $$\rho\bigl([a_1 \otimes a_2] \otimes b\bigr) := \varepsilon(b)\,[a_1 \otimes a_2], \qquad \sigma\bigl([a_1 \otimes a_2] \otimes b\bigr) := \varepsilon(a_2)\,[a_1 \otimes b].$$
+          Look at what $\rho$ and $\sigma$ do to $\Ext^3$: $\rho$ keeps the punctured square $C$, inducing $r_* = 1$; whereas $\sigma$ kills $a_2 = u$ ($\varepsilon(u) = 0$) and therefore <em>factors through the unpunctured product $D_0 \otimes D_0$</em> where $\Ext^3(X_i \boxtimes X_i, X_i \boxtimes X_i) = 0$, inducing $s_* = 0$! Their difference is
+          $$r_* - s_* \;=\; 1 - 0 \;=\; 1,$$
+          which is invertible over $\mathbb{Z}$ and over $\mathbb{F}_2$! Taking cones $E_i = \cone(N_i \to Y_i)$ across the root-evaluation fiber reflects $+3 \mapsto 2 - 3 = -1$, producing an infinite orthogonal family with $\REnd(E_i) \simeq \Lambda(u_{-1})$ over every field!</li>
+      </ul>
+
+      <details class="drawer">
+        <summary>
+          <span><span class="d-tag proof">Proof</span> Complete verification of the single-path $3$-sphere $C$ and the $2 - q$ reflection cone</span>
+          <svg class="d-chev" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 4l6 6-6 6"/></svg>
+        </summary>
+        <div class="drawer-body">
+          <p>
+            <strong>1. Single-path $3$-sphere:</strong> Over $U = D_0 \otimes D_0$, $k(u \otimes u) \cong U(e_q \otimes e_q) \otimes_k (e_p \otimes e_p)U$ is projective on both sides, so $0 \to k(u \otimes u) \to U \to C \to 0$ is flat and $C \otimes_U^{\mathbf L} (X_i \boxtimes X_i) \simeq N_i$ (as $u \otimes u$ embeds $\Pi \boxtimes \Pi \hookrightarrow X_i \boxtimes X_i$). Adjunction and Künneth give
+            $$\RHom_C(N_i, N_j) \;\simeq\; \cone\!\Bigl(\RHom_{D_0}(X_i, \Pi)^{\otimes 2} \xrightarrow{\;f_{ij}^{\otimes 2}\;} \RHom_{D_0}(X_i, X_j)^{\otimes 2}\Bigr).$$
+            For $i \neq j$, $f_{ij}$ is a quasi-isomorphism so the cone vanishes; for $i = j$, $(k[-2])^{\otimes 2} = k[-4] \to k$ is $0$ for degree reasons, giving $k \oplus k[-3]$!
+          </p>
+          <p>
+            <strong>2. Degree reflection $q \mapsto 2 - q$:</strong> In the triangular dg category $\mathcal{G}$ on $\mathcal{C}, \mathcal{T}$ with $\operatorname{Mix}(X, Y) = \fib\bigl(\RHom_{\mathcal{C}}(X, sY) \oplus \RHom_{\mathcal{C}}(X, rY) \xrightarrow{\delta_0} D\RHom_{\mathcal{C}}(rY, X)\bigr)$, $\RHom_{\mathcal{G}}(E_i, E_j)$ is the fiber of $\Phi_{ij} : \RHom_{\mathcal{C}}(N_i, N_j) \oplus \RHom_{\mathcal{T}}(Y_i, Y_j) \to \operatorname{Mix}(N_i, Y_j)$. For $i \neq j$, both terms are $0$. For $i = j$, $H^0(\delta_0) : k^2 \to D\End(N_i) = k$, $(x, y) \mapsto x - y$, is surjective (cancelling $D\End(N_i)$ inside $\operatorname{Mix}$!), leaving $H^m(\operatorname{Mix}) = \Ext^m(N_i, N_i)^{\oplus 2}$ for $m \ge 1$, an exact sequence $0 \to D\Ext^1 \to H^0(\operatorname{Mix}) \to k \cdot \alpha_i \to 0$, and $H^m(\operatorname{Mix}) = D\Ext^{1-m}(N_i, N_i)$ for $m \le -1$. In the long exact sequence of $\fib(\Phi_{ii})$, $(a, b) \mapsto (s_* b - a, r_* b - a)$ is bijective in all degrees $\ge 1$ because $r_* - s_* = 1 - 0 = 1$, killing all degrees $\ge 2$, leaving $D\Ext^1 = 0$ in degree $+1$, $k \cdot \operatorname{id}_{E_i} \oplus D\Ext^2 = k$ in degree $0$, and $D\Ext^{2-n}(N_i, N_i)$ in negative degrees $n \le -1$ (so $q = 3$ lands at $n = 2 - 3 = -1$, with trivial square in the off-diagonal block). $\square$
+          </p>
+        </div>
+      </details>
+
+      <h3>Act II: How to Drift Over $\mathbb{F}_2$—Rooted Odd Cycles and $DT = T^2 D$</h3>
+      <p>
+        Wait: where could an infinite family of pairwise orthogonal modules $\{X_n\}_{n \ge 1}$ over $\mathbb{F}_2$ possibly come from when $\mathbb{F}_2$ has no continuous parameters?
+      </p>
+      <p>
+        Think about finite fields for one second: over $\mathbb{F}_2$, a fixed finite-dimensional algebra has only <em>finitely many</em> modules of any bounded dimension! So $X_1, X_2, X_3, \dots$ <strong>must grow discretely in vector-space dimension</strong>—encoding the integer $n$ in their combinatorial shape rather than in a scalar $\lambda \in k^\times$.
+      </p>
+      <p>
+        Here is the combinatorial gem that works over $\mathbb{Z}$ and every field at once. For each integer $n \ge 1$, take an <strong>odd cycle of length $2n + 1$</strong> with basis $e_0, e_1, \dots, e_{2n}$ (indices modulo $2n + 1$), a marked root line $k \cdot e_0$, and two permutation operators—the cyclic shift $T$ and the index-doubling map $D$:
+      </p>
+      $$T(e_i) \;=\; e_{i+1}, \qquad D(e_i) \;=\; e_{2i \bmod (2n+1)}, \qquad D T \;=\; T^2 D.$$
+      <p>
+        Notice why the cycle length <em>must</em> be odd: $2$ is invertible modulo $2n + 1$, so doubling $D$ is a genuine bijection on the basis even when the ground field is $\mathbb{F}_2$ (where $2 = 0$ as a scalar, yet $i \mapsto 2i \bmod (2n+1)$ on indices is completely untouched by the field characteristic!).
+      </p>
+      <p>
+        Play with the lab below to watch how $D T = T^2 D$ distinguishes unequal odd cycle lengths from equal odd cycle lengths over $\mathbb{F}_2$!
+      </p>
+    </div>
+
+    <!-- INTERACTIVE TOY 4: ODD-CYCLE DOUBLING LAB -->
+    <figure class="panel wide" id="toy-cycles">
+      <div class="panel-top">
+        <div>
+          <div class="panel-title">Interactive Toy 4: The Rooted Odd-Cycle Doubling Lab ($DT = T^2 D$)</div>
+          <div class="panel-sub">Pick two odd cycle lengths $2x+1$ and $2y+1$ and test their cochain operator $P(z) \mapsto P(z^2) - (z^x + z^y)P(z)$ over $\mathbb{F}_2$ or $\mathbb{Q}$.</div>
+        </div>
+      </div>
+
+      <div class="toy-controls">
+        <label>Cycle A ($2x+1$):
+          <select id="cycSelA">
+            <option value="1" selected>Length 3  (x = 1)</option>
+            <option value="2">Length 5  (x = 2)</option>
+            <option value="3">Length 7  (x = 3)</option>
+            <option value="4">Length 9  (x = 4)</option>
+          </select>
+        </label>
+        <label>Cycle B ($2y+1$):
+          <select id="cycSelB">
+            <option value="1">Length 3  (y = 1)</option>
+            <option value="2" selected>Length 5  (y = 2)</option>
+            <option value="3">Length 7  (y = 3)</option>
+            <option value="4">Length 9  (y = 4)</option>
+          </select>
+        </label>
+        <label>Ground field:
+          <select id="cycField">
+            <option value="F2" selected>𝔽₂  (char 2!)</option>
+            <option value="Q">ℚ  (char 0)</option>
+          </select>
+        </label>
+      </div>
+
+      <svg class="diagram" viewBox="0 0 860 235" id="cycSvg" aria-label="Two rooted odd cycles with shift rim arrows and doubling chords"></svg>
+      <div class="toy-status" id="cycNote"></div>
+    </figure>
+
+    <div class="col">
+      <p>
+        Isn't that polynomial check in Toy 4 a gem? In five lines of high-school algebra, $P(z^2) - (z^x + z^y)P(z) = 0$ distinguishes $x = y$ from $x \neq y$ over $\mathbb{F}_2$ just as cleanly as over $\mathbb{Q}$.
+      </p>
+      <p>
+        <strong>And right here, I want to be completely honest with you about where the effortless beauty stops and heavy engineering currently takes over—and where my own mental verification hits its first wall.</strong> Because $\deg P = x + y$ grows with the cycle lengths $2x + 1$ and $2y + 1$, a naive quiver encoding $DT = T^2 D$ leaves a growing pile of unwanted degree-$2$ cokernel classes. Packaging that polynomial mechanism into <em>one fixed finite ordinary $\mathbb{Z}$-algebra $D_0$</em> ($\gldim D_0 \lt \infty$) so that $\RHom_{D_0}(X_i, \Pi) \xrightarrow{\sim} \RHom_{D_0}(X_i, X_j)$ is an isomorphism for <em>all</em> $i \neq j$ simultaneously currently routes through four implicit "simultaneous forward/backward first-return state equations," localized root parameters, and <strong>$67$ quadratic relators</strong>.
+      </p>
+      <p>
+        Frankly, after Chapter 2—where $\End_k(T)$ killed Hochschild cohomology universally without writing down a single quiver relation!—those $67$ relators feel ugly to me, like reading compiler microcode instead of conceptual representation theory. Small pairs of lengths ($3, 5, 7$) have been checked computationally over $\mathbb{Q}, \mathbb{F}_2, \mathbb{F}_3$ and a full Lean formalization of the finite-field proof is actively underway, so I trust that $D_0$ works; but I cannot honestly claim to verify $67$ integral pivot eliminations in my head, and I cannot shake the conviction that a much cleaner, relator-free functorial construction of $D_0$ is waiting to be discovered.
+      </p>
+
+      <h3>Act III: One Existential Climb—Followed by Two Ten-Line Jewels</h3>
+      <p>
+        Before we reach the gorgeous ten-line finale, there is <strong>one more place in the all-field pipeline that I cannot verify purely in my head and find frustratingly indirect</strong>: passing from the infinite sequence of reflected spheres $\{E_n\}$ (from Act I) to a single finite-dimensional orbit algebra $B$.
+      </p>
+      <p>
+        Here is why that step is genuinely subtle: by Theorem 3.1, to guarantee a bounded regular tail $\Ext^{\gt d}(X, \Lambda) = 0$ over a square-zero orbit algebra, it is <em>not</em> enough for an advancing bimodule functor $F$ to send $E_n \mapsto E_{n+1}$ orthogonally on the marks—its left-adjoint counit $F^L F E_n \to E_n$ must be an isomorphism when tested against <em>every regular projective of the ambient category</em>! Currently, proving that returning-adjoint property argues that inserting two cycle sites induces a full derived equivalence on <em>arbitrary</em> abstract local modules of a localized punctured-cube category (recovering hidden module arrows from bulk covariance residuals), glues two one-sided lifts across a two-sided Verdier quotient via <strong>existential Neeman–Thomason compact-object lifting</strong>, and then removes negative dg algebra degrees via Tang's scalar-vertex shortening. Because that compact-lifting step is existential, unlike Chapter 2's explicit chalkboard matrix $L = \begin{bmatrix} T' & T \\ DT & k \end{bmatrix}$, <em>no human being has ever actually looked at an explicit multiplication table for the resulting $\mathbb{F}_2$ algebra $B$!</em>
+      </p>
+      <p>
+        <strong>And then—right after that steep existential climb—the clouds part, and the finale is pure magic.</strong> What that orbit machinery hands us at the summit is a finite-dimensional algebra $B$ (over $\mathbb{Z}$, hence over <em>every</em> field $k$) and a $1$-dimensional simple left module $S = k$ satisfying two crystal-clear conditions:
+      </p>
+      $$\Ext^i_B(S, B) \;=\; 0 \quad (\text{for ALL } i \ge 0,\text{ including } \Hom_B(S, B) = 0!), \qquad \Ext^*_B(S, S) \;\cong\; k[t] \quad (\deg t = 2).$$
+      <p>
+        Wait—where did the polynomial ring $k[t]$ in degree $2$ come from? Nothing mysterious at all! Under the corner-cover dictionary $B = \End_{A'}(A' \oplus M)^{\op}$, the self-extensions of the new simple $S$ compute the self-extensions of $k$ over the singular endomorphism ring $H = \Lambda(u_{-1})$ ($\deg u = -1$). Over $\Lambda(u_{-1})$, the minimal free resolution of $k$ is periodic in steps of degree $2$:
+        $$\cdots \longrightarrow \Lambda(u)\, b_2 \xrightarrow{\;\cdot u\;} \Lambda(u)\, b_1 \xrightarrow{\;\cdot u\;} \Lambda(u)\, b_0 \longrightarrow k \longrightarrow 0 \qquad (\deg b_n = -2n).$$
+        Shifting $b_n \mapsto b_{n-1}$ defines the degree-$2$ Yoneda generator $t \in \Ext^2_{\Lambda(u)}(k, k)$, whose powers span $k[t]$ with coefficient $1$ in <strong>every</strong> characteristic!
+      </p>
+
+      <details class="drawer">
+        <summary>
+          <span><span class="d-tag proof">Proof</span> The Corner–Cover Dictionary ($M$ over $A'$ $\leftrightarrow$ infinite-grade simple $S$ over $B$) &amp; DG Shortening</span>
+          <svg class="d-chev" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 4l6 6-6 6"/></svg>
+        </summary>
+        <div class="drawer-body">
+          <p>
+            <strong>1. Corner–cover equivalence:</strong> Let $B$ be basic, $e_S$ a primitive idempotent with simple left module $S$, $e = 1 - e_S$, and $A' = e B e$. Because $e B = A' \oplus M$ ($M := e B e_S$) is a projective right $B$-module, $e B \otimes_B^{\mathbf L} - = e(-)$ is exact and kills $S$, so $(A', B)$-adjunction gives $\RHom_B\bigl(S, \RHom_{A'}(e B, e B)\bigr) \simeq \RHom_{A'}(e S, e B) = 0$. Hence right multiplication $\psi : B \to \RHom_{A'}(e B, e B)^{\op}$ is a quasi-isomorphism (meaning $B \cong \End_{A'}(A' \oplus M)^{\op}$ and $\Ext^{\gt 0}_{A'}(M, A' \oplus M) = 0$) if and only if $\RHom_B(S, B) = 0$! Moreover, replacing $A' \oplus M$ by $A' \oplus P^\bullet$ ($P^\bullet \to M$ projective) turns maps factoring through $A'$ into a strict dg ideal $\mathcal{I} \subset \tilde{B}$ with quotient $\tilde{B}/\mathcal{I} \simeq \REnd_{\sg, A'}(M)^{\op} = H^{\op}$ and $(\tilde{B}/\mathcal{I}) \otimes_{\tilde{B}}^{\mathbf L} S \simeq S$, giving $\RHom_B(S, S) \simeq \RHom_H(k, k)^{\op}$.
+          </p>
+          <p>
+            <strong>2. Removing negative dg algebra degrees (Tang's scalar-vertex shortening):</strong> Whenever an intermediate step produces a dg algebra $Q$ with finite-dimensional cohomology in $[-d, 0]$ ($d \ge 1$, $L := H^{-d}(Q)$ of dimension $m$) carrying a degree-$0$ module $X \notin \perf(Q)$ with $\Hom_{D(Q)}(X, X[\gt 0]) = 0 = \Hom_{D(Q)}(X, Q[\gt 0])$, form $T = \begin{bmatrix} Q & DQ \\ 0 & k \end{bmatrix}$ with projectives $u = T e_1, v = T e_2$, set $w = v[d - 1]$, and take a basis $\varepsilon : u \to w^m[1]$ of $\Hom(u, w[1]) = DL$ to form $w^m \to W \to u \to w^m[1]$. Then $G = W \oplus w$ generates $\perf(T)$, $Q' = \RHom_T(G, G)^{\op}$ has cohomology strictly in $[1 - d, 0]$, and $\RHom_T(G, (X, 0))$ remains in degree $0$ of the <em>exact same dimension $\dim_k X$</em> with all ARC vanishings preserved! After at most $d$ steps, $Q^{(d)}$ has cohomology only in degree $0$, i.e. an ordinary finite-dimensional algebra! $\square$
+          </p>
+        </div>
+      </details>
+
+      <p>
+        Now sit back and savour the <strong>final ten lines of the all-field construction</strong>. Of every theorem in this entire book, Theorem 4.1 below is my personal darling: pure, jewel-like first-year graduate algebra with zero derived or dg machinery in sight, turning $(B, S)$ either into a nonprojective counterexample $Y$ with the <em>exact same dimension vector as the projective cover $P_S$</em>, or—by opening a single central socle line in Quillen's $A = k \oplus (I \otimes_B I)$—into a <strong>$1$-dimensional simple ARC counterexample over every field $k$</strong>:
+      </p>
+    </div>
+
+    <!-- FIGURE: TWIN EXTENSIONS & QUILLEN CENTRAL SOCLE EXTENSION -->
+    <figure class="panel wide" id="fig-endgame">
+      <div class="panel-top">
+        <div>
+          <div class="panel-title">Two Ten-Line End-Games From $(B, S)$ With $\Ext^{\ge 0}_B(S, B) = 0$ and $\Ext^*_B(S, S) = k[t_2]$</div>
+          <div class="panel-sub">Left: flip the projective cover upside-down on $B$ itself. Right: square the augmentation ideal to get a $1$-dimensional simple witness!</div>
+        </div>
+      </div>
+
+      <svg class="diagram" viewBox="0 0 860 198" aria-label="Comparison of opposite extension Y on B and Quillen central socle extension A = k + I tensor_B I">
+        <!-- Left card: Twin extensions -->
+        <rect x="16" y="14" width="402" height="170" rx="14" fill="var(--surface-soft)" stroke="var(--teal)" stroke-width="1.8"/>
+        <text x="34" y="40" font-size="11.5" font-weight="700" fill="var(--teal)">END-GAME 1 · TWIN EXTENSIONS ON B ITSELF</text>
+        <text x="34" y="68" font-size="14.5" class="mono">0 ──▶ K ──▶ P_S ──▶ S ──▶ 0</text>
+        <text x="308" y="68" font-size="12" font-weight="700" fill="var(--muted)">(projective cover)</text>
+        <text x="34" y="102" font-size="14.5" class="mono" fill="var(--teal)">0 ──▶ S ──▶  Y  ──▶ K ──▶ 0</text>
+        <text x="308" y="102" font-size="12" font-weight="700" fill="var(--teal)">(class t ∈ Ext²)</text>
+        <text x="34" y="136" font-size="13.2">• Same dimension vector:  [Y] = [S] + [K] = [P_S]!</text>
+        <text x="34" y="159" font-size="13.2">• S ↪ Y while Hom(S, B) = 0  ⟹  <tspan font-weight="700" fill="var(--teal)">Y is an ARC witness!</tspan></text>
+
+        <!-- Right card: Central socle extension -->
+        <rect x="442" y="14" width="402" height="170" rx="14" fill="var(--surface-soft)" stroke="var(--indigo)" stroke-width="1.8"/>
+        <text x="460" y="40" font-size="11.5" font-weight="700" fill="var(--indigo)">END-GAME 2 · CENTRAL SOCLE EXTENSION (DIM + 1)</text>
+        <text x="460" y="68" font-size="14.8" font-weight="700" class="ser">A := k ⊕ (I ⊗_B I),   (a⊗b)(c⊗d) = (abc)⊗d</text>
+        <text x="460" y="100" font-size="13.5" class="mono" fill="var(--indigo)">0 ──▶ k·h ──▶ A ──▶ B ──▶ 0</text>
+        <text x="460" y="134" font-size="13.2">• Opens one central socle line k·h = Tor²_B(k, k) (dim A = dim B + 1)</text>
+        <text x="460" y="159" font-size="13.2">• Kills t and all tᵐ  ⟹  <tspan font-weight="700" fill="var(--indigo)">1-dim simple M = k is an ARC witness!</tspan></text>
+      </svg>
+    </figure>
+
+    <div class="col">
+      <div class="callout teal">
+        <div class="callout-head">Theorem 4.1 &middot; The Opposite-Extension &amp; Central-Socle Reductions (Over Arbitrary Fields)</div>
+        <p>
+          Let $B$ be a finite-dimensional algebra over an arbitrary field $k$ with a $1$-dimensional simple left module $S$ satisfying $\Ext^i_B(S, B) = 0$ for all $i \ge 0$ and $\Ext^*_B(S, S) \cong k[t]$ ($\deg t = 2$).
+        </p>
+        <ol>
+          <li><strong>The opposite extension on $B$:</strong> Let $0 \to K \to P_S \to S \to 0$ be the projective cover of $S$. Then $\Ext^1_B(K, S) \cong \Ext^2_B(S, S) = k \cdot t$, and the unique nonsplit extension $0 \to S \to Y \to K \to 0$ is an indecomposable nonprojective ARC witness over $B$ with the exact same dimension vector as $P_S$.</li>
+          <li><strong>The $1$-dimensional simple witness:</strong> Write $B = k \oplus I$ ($I = \ker(B \to k)$) and define $A := k \oplus (I \otimes_B I)$ with product $(a \otimes b)(c \otimes d) := (abc) \otimes d$. Then $\dim_k A = \dim_k B + 1$, $A$ sits in a central socle extension $0 \to k h \to A \to B \to 0$, and <strong>its $1$-dimensional simple module $M = k$ is an ARC witness over $A$</strong> ($\pd_A k = \infty$, $\Ext^{\gt 0}_A(k, k) = 0$, $\Ext^{\gt 0}_A(k, A) = 0$, $\Hom_A(k, A) = k h$).</li>
+        </ol>
+      </div>
+
+      <details class="drawer">
+        <summary>
+          <span><span class="d-tag proof">Proof</span> Both proofs in full—pure first-year homological algebra!</span>
+          <svg class="d-chev" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 4l6 6-6 6"/></svg>
+        </summary>
+        <div class="drawer-body">
+          <p>
+            <strong>(1) Opposite extension:</strong> Apply $\Hom_B(S, -)$ to $0 \to K \to P_S \to S \to 0$: since $\Ext^{\ge 0}_B(S, P_S) = 0$, we get $\Hom_B(S, K) = 0$ and $\Ext^j_B(S, S) \xrightarrow{\sim} \Ext^{j+1}_B(S, K)$ for all $j \ge 0$. Now apply $\Hom_B(S, -)$ to $0 \to S \to Y \to K \to 0$: under $\Ext^m_B(S, K) \cong \Ext^{m-1}_B(S, S)$, the connecting map $\Ext^{m-1}_B(S, S) \to \Ext^{m+1}_B(S, S)$ is multiplication by the Yoneda splice $t$, which is <em>bijective in every degree $m - 1 \ge 0$</em>! Hence $\Hom_B(S, Y) = k$ and $\Ext^{\gt 0}_B(S, Y) = 0$. Applying $\Hom_B(-, Y)$ to $0 \to K \to P_S \to S \to 0$ gives $\Ext^{\gt 0}_B(K, Y) = 0$, and then $0 \to S \to Y \to K \to 0$ gives $\Ext^{\gt 0}_B(Y, Y) = 0$! Likewise $\Ext^{\ge 0}_B(S, B) = 0$ gives $\Ext^{\gt 0}_B(K, B) = 0$ and $\Ext^{\gt 0}_B(Y, B) = 0$, while $0 \neq S \hookrightarrow Y$ and $\Hom_B(S, B) = 0$ forbid $Y$ from being projective!
+          </p>
+          <p>
+            <strong>(2) Central socle extension:</strong> Since $\Ext^1_B(k, k) = 0$, $I^2 = I$, so $\mu : I \otimes_B I \to I$ ($a \otimes b \mapsto ab$) is surjective with $1$-dimensional kernel $\Tor^B_1(k, I) \cong \Tor^B_2(k, k) = k \cdot h$ ($\dim_k A = \dim_k B + 1$). If $h = \sum x_i \otimes y_i$ with $\sum x_i y_i = 0$, then $h(a \otimes b) = ((\sum x_i y_i)a) \otimes b = 0$ and $(a \otimes b)h = \sum (a b x_i) \otimes_B y_i = a \otimes_B (b \sum x_i y_i) = 0$, so $I_A h = h I_A = 0$, and $I^2 = I$ gives $I_A^2 = I_A$ ($\Ext^1_A(k, k) = 0$).
+          </p>
+          <p>
+            Put $X := B \otimes_A^{\mathbf L} k \in D^-(\mod B)$. Tensoring $0 \to k h \to A \to B \to 0$ with $k$ gives $H^0(X) = S$, $H^{-1}(X) = S$, and $H^{-i}(X) \cong \Tor^A_{i-1}(k, k)$ for $i \ge 2$. In the two-layer truncation $S[1] \to \tau^{\ge -1} X \to S \xrightarrow{t_0} S[2]$, $t_0$ cannot vanish (else $\Ext^1_A(k, k) = \Hom_{D(B)}(X, S[1]) \neq 0$), so $t_0 = \lambda t$ ($\lambda \in k^\times$). By induction on $m \ge 1$, multiplication by $\lambda t$ on $k[t]$ is bijective, killing $\Ext^m_A(k, k) = \Hom_{D(B)}(\tau^{\ge -1} X, S[m]) = 0$ and hence $\Tor^A_m(k, k) = 0$ for all $m \ge 1$! Thus $X = \tau^{\ge -1} X \in \thick(S)$, giving $\RHom_A(k, B) \simeq \RHom_B(X, B) = 0$ and $\RHom_A(k, A) \simeq \RHom_A(k, k h) = k$ in degree $0$. Finally, $k$ is not projective (splitting $I_A = A e'$ would force $h = h e' \in h I_A = 0$), so $\pd_A k = \infty$. $\square$
+          </p>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- CHAPTER 5: THE 2x2 PERIODIC TABLE & BONUS CONSTRUCTIONS               -->
+  <!-- ===================================================================== -->
+  <section class="chapter" id="ch5">
+    <div class="col">
+      <div class="chap-header">
+        <span class="chap-num">Chapter 5 &middot; The Landscape &amp; Open Horizons</span>
+        <h2>The $2 \times 2$ Periodic Table of ARC Counterexamples—and What Remains Wide Open</h2>
+        <div class="signpost">
+          <strong>Where we arrive:</strong> Stepping back to survey the whole mountain range, every primary ARC counterexample construction is governed by two independent choices: <em>how you fuel non-returning syzygies</em> (continuous scalar drift vs. discrete odd cycles) and <em>how you dispose of the $3$-sphere class $c_3$</em> (reflection into $-1$ vs. non-homogeneous contraction).
+        </div>
+      </div>
+    </div>
+
+    <div class="wide table-wrap">
+      <table class="matrix-table">
+        <thead>
+          <tr>
+            <th style="width:19%">Orbit Fuel \<br>Fate of $S^3$</th>
+            <th style="width:40.5%">Species I &middot; Reflected ($\REnd_{\sg}(M) \cong \Lambda(u_{-1})$, $\chi = 0$)<br><span style="font-weight:400;color:var(--muted)">Reflects $+3 \mapsto -1$; compatible with graded &amp; symmetric algebras</span></th>
+            <th style="width:40.5%">Species II &middot; Contracted ($\REnd_{\sg}(M) \cong k$, $\chi = 1$)<br><span style="font-weight:400;color:var(--muted)">Cancels $c_3$ via non-homogeneous filtration; forbidden on graded-smooth algebras</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <strong>Row A: Continuous Scalar Drift</strong><br>
+              $V(\lambda) \mapsto V(q\lambda)$<br>
+              <span class="badge teal" style="margin-top:6px;">Needs $q \in k^\times$ not a root of $1$</span>
+            </td>
+            <td>
+              <strong>Quadrant I-A: Two-Twist Difference ($1 - q^{-m} \neq 0$)</strong>
+              <ul style="margin:8px 0 0;padding-left:18px;">
+                <li><strong>Mechanism:</strong> Frobenius $q$-seed $\to$ $2$-Gorenstein cover $\to$ tensor square ($S^3$) $\to$ trivial extension $k[\varpi_5]$ $\to$ $(1, q)$-twist cone.</li>
+                <li><strong>Field scope &amp; output:</strong> Works over every field $k$ possessing an infinite-order scalar $q \in k^\times$ (both characteristic $0$ and transcendental characteristic $p$, such as $\mathbb{F}_2(t)$); produces Gorenstein-projective ARC witnesses over Gorenstein and symmetric algebras.</li>
+              </ul>
+            </td>
+            <td>
+              <strong>Quadrant II-A: Path-Space Transgression ($d(u^r) = r c_3 u^{r-1}$)</strong>
+              <ul style="margin:8px 0 0;padding-left:18px;">
+                <li><strong>Mechanism:</strong> Mapping-torus circles $S^1$ $\to$ join $S^1 * S^1 = S^3$ carrying $\eta \in \HH^3(T)$ $\to$ universal $1$-vertex matrix $L = \begin{bmatrix} T' & T \\ DT & k \end{bmatrix}$ (Theorem 2.2).</li>
+                <li><strong>Field scope &amp; output:</strong> Works over every field $k$ of characteristic $0$ with <em>zero</em> dg or Koszul machinery; produces contractible ARC witnesses ($\REnd_{\sg}(M) = k$) and infinite-grade simples with $\Ext^*_\Delta(T, T) = k$.</li>
+              </ul>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <strong>Row B: Discrete Odd Cycles</strong><br>
+              Lengths $2n + 1$, $DT = T^2 D$<br>
+              <span class="badge amber" style="margin-top:6px;">Works over $\mathbb{Z}$ &amp; all fields (incl. $\mathbb{F}_2$)</span>
+            </td>
+            <td>
+              <strong>Quadrant I-B: Integral Punctured-Cube Reflection ($1 - 0 = 1$)</strong>
+              <ul style="margin:8px 0 0;padding-left:18px;">
+                <li><strong>Mechanism:</strong> Rooted $(2n+1)$-cycle $\mathbb{Z}$-algebra $D_0$ $\to$ $1$-path quotient $C = D_0^{\otimes 2}/(u^{\otimes 2})$ ($S^3$) $\to$ punctured vs. unpunctured projections $C \otimes D_0 \rightrightarrows C$ ($+3 \mapsto -1$) $\to$ lifted insertion successor + shortening to $(B, S)$ with $\Ext^*_B(S, S) = k[t_2]$.</li>
+                <li><strong>Milestones:</strong> Opposite extension $(B, Y)$ ($[Y] = [P_S]$) and Quillen's $A = \mathbb{Z} \oplus (I \otimes_B I)$ giving a <strong>$1$-dimensional simple ARC witness over $\mathbb{F}_2$ and every field $k$</strong>!</li>
+              </ul>
+            </td>
+            <td>
+              <strong>Quadrant II-B: WIDE-OPEN FRONTIER OVER $\mathbb{F}_q$</strong>
+              <ul style="margin:8px 0 0;padding-left:18px;">
+                <li><strong>Open Problem:</strong> Does there exist a finite-dimensional algebra over a finite field $\mathbb{F}_q$ carrying an ARC witness $M$ with $\REnd_{\sg}(M) = \mathbb{F}_q$ (equivalently, a simple $S$ with $\Ext^{\ge 0}_B(S, B) = 0$ and $\Ext^{\gt 0}_B(S, S) = 0$)?</li>
+                <li><strong>Known walls:</strong> Forbidden on graded-smooth algebras (Thm 3.1) and cannot use a polynomial transgression ($d(u^p) = 0$); any $\mathbb{F}_q$-construction would require a divided-power shadow $d(\gamma_m) = c \gamma_{m-1}$ inside an ungraded finite algebra!</li>
+              </ul>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="col">
+      <h3>Bonus Box: Once You Have One Witness, What Else Can You Build?</h3>
+      <p>
+        One of the delights of representation theory is that a single counterexample immediately unlocks an entire menagerie of extreme module-theoretic behaviors via short functorial recipes:
+      </p>
+      <div class="grid-2">
+        <div class="card">
+          <span class="badge indigo">Amplifier 1 &middot; Injective Witnesses</span>
+          <h4>Injective ARC Counterexamples Over Every Field</h4>
+          <p>
+            From any ARC witness $X \in \mod B$, form $\tilde{A} = \begin{bmatrix} B & 0 \\ DX & \End_B(X)^{\op} \end{bmatrix}$. The injective module $I$ at the new block satisfies $\RHom_{\tilde{A}}(I, \tilde{A}) \simeq \RHom_B(X, B)$ and becomes an <strong>injective ARC witness</strong> ($1$-dimensional simple injective when $\dim X = 1$!).
+          </p>
+        </div>
+        <div class="card">
+          <span class="badge rose">Amplifier 2 &middot; Derived Embedding</span>
+          <h4>Embedding Any $D^b(\mod R)$ Into $D_{\sg}$ ($\operatorname{char} k = 0$)</h4>
+          <p>
+            Take any Species II witness $(L, M)$ in characteristic $0$ (Theorem 2.2) and form $\Delta = \End_L(L \oplus M)^{\op}$; its new simple $T$ satisfies $\RHom_\Delta(T, \Delta) = 0$ and $\RHom_\Delta(T, T) = k$. For <em>any</em> algebra $R$, $U \mapsto T \otimes_k U$ embeds $D^b(\mod R) \hookrightarrow D_{\sg}(\Delta \otimes R)$ fully faithfully—turning every nonzero self-orthogonal $R$-module into an ARC witness!
+          </p>
+        </div>
+        <div class="card">
+          <span class="badge teal">Amplifier 3 &middot; Arbitrary Endomorphism Rings</span>
+          <h4>Prescribing $\End(M) = R$ via Fiber Products</h4>
+          <p>
+            Glue our $1$-dimensional simple witness $(A, k)$ to <em>any</em> augmented finite-dimensional $k$-algebra $\varepsilon_R : R \to k$ along $A \times_k R$. Then $R$ itself becomes an ARC witness over $A \times_k R$ with ordinary endomorphism ring $\End(R) \cong R$ and stable endomorphism ring $\uEnd(R) \cong k$!
+          </p>
+        </div>
+        <div class="card">
+          <span class="badge green">Sharp Positive Boundaries</span>
+          <h4>Where ARC Still Holds—and the Commutative Mystery</h4>
+          <p>
+            ARC <em>holds</em> for all split algebras with $\rad^3 A = 0$ (so Loewy length $4$ is sharp!), for all $B_0 \ltimes K$ with $B_0$ piecewise hereditary, and for all automorphism twists $B_0 \ltimes_\sigma B_0$. Most famously, ARC for <strong>commutative local rings</strong> remains completely untouched and wide open!
+          </p>
+        </div>
+      </div>
+
+      <h3>Three Wide-Open Dreams for Representation Theorists</h3>
+      <p>
+        Refuting a fifty-year-old conjecture is not the end of a story—when the mechanism turns out to link quiver representations, homotopy spheres, Grothendieck-group recurrences, and $DT = T^2 D$ cycle dynamics, it feels much more like the opening chapter! If I could hand three wishes to the representation theorists reading this page, they would be:
+      </p>
+      <ol>
+        <li><strong>A chalkboard-explicit all-field construction:</strong> Replace the $67$-relator odd-cycle presentation of $D_0$ and the existential Neeman–Thomason compact-lifting step in Chapter 4 by a direct, functorial, relator-free construction—so that building an $\mathbb{F}_2$ counterexample becomes every bit as transparent and human-checkable as Chapter 2's characteristic-zero matrix $L = \begin{bmatrix} T' & T \\ DT & k \end{bmatrix}$.</li>
+        <li><strong>Cracking Quadrant II-B over finite fields $\mathbb{F}_q$:</strong> Can a finite-dimensional algebra over $\mathbb{F}_2$ ever admit a <em>contractible</em> ARC witness ($\REnd_{\sg}(M) = \mathbb{F}_2$, equivalently a simple $S$ with $\Ext^{\ge 0}_B(S, B) = 0$ and $\Ext^{\gt 0}_B(S, S) = 0$)? Either a divided-power filtration miracle makes it possible, or a new mod-$p$ conservation law forbids it—either answer would be thrilling!</li>
+        <li><strong>The untouched commutative mountain:</strong> Everything in our $2 \times 2$ periodic table relies crucially on directed quiver asymmetry (triangular blocks, one-point extensions, $DT = T^2 D$). Whether the Auslander–Reiten Conjecture holds for <strong>commutative Noetherian (or Artinian) local rings</strong> remains as mysterious and wide open today as it was in 1975.</li>
+      </ol>
+    </div>
+
+    <footer class="colophon col">
+      <p>
+        <strong>Colophon &amp; quick recap:</strong> In characteristic $0$, Chapters 1–2 give a complete, self-contained counterexample to the Auslander–Reiten Conjecture via $S^1 * S^1 = S^3$ and the universal $1$-vertex path-space matrix $L = \begin{bmatrix} T' & T \\ DT & k \end{bmatrix}$ with zero dg or Koszul prerequisites. Over arbitrary fields including $\mathbb{F}_2$, Chapters 3–4 explain why graded-smooth and positive-characteristic constructions reflect $+3 \mapsto 2 - 3 = -1$ into $\REnd_{\sg}(M) \cong \Lambda(u_{-1})$ and combine rooted odd cycles ($DT = T^2 D$) with twin extensions and Quillen's central socle extension $A = k \oplus (I \otimes_B I)$. Use the <em>Expand Proofs</em> button in the top bar anytime to read every proof in full.
+      </p>
+    </footer>
+  </section>
+
+</article>
+
+<script>
+(function() {
+  var NS = 'http://www.w3.org/2000/svg';
+  function el(tag, attrs, text) {
+    var node = document.createElementNS(NS, tag);
+    if (attrs) {
+      Object.keys(attrs).forEach(function(k) { node.setAttribute(k, attrs[k]); });
+    }
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  /* ---------------------------------------------------------------------
+   * Theme Toggle, Expand/Collapse All Proofs, Progress Bar & Active Nav
+   * --------------------------------------------------------------------- */
+  var root = document.documentElement;
+  var themeBtn = document.getElementById('themeBtn');
+  var themeIcon = document.getElementById('themeIcon');
+  var themeLabel = document.getElementById('themeLabel');
+
+  function isDark() {
+    var attr = root.getAttribute('data-theme');
+    if (attr === 'dark') return true;
+    if (attr === 'light') return false;
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  }
+  function syncThemeUI() {
+    var dark = isDark();
+    themeIcon.innerHTML = dark ? '&#9728;' : '&#9790;';
+    themeLabel.textContent = dark ? 'Light' : 'Dark';
+  }
+  syncThemeUI();
+  themeBtn.addEventListener('click', function() {
+    var next = isDark() ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('arc-book-theme', next); } catch (e) {}
+    syncThemeUI();
+  });
+
+  var proofsBtn = document.getElementById('proofsToggleBtn');
+  var proofsTxt = document.getElementById('proofsToggleText');
+  var allOpen = false;
+  proofsBtn.addEventListener('click', function() {
+    allOpen = !allOpen;
+    document.querySelectorAll('details.drawer').forEach(function(d) { d.open = allOpen; });
+    proofsTxt.textContent = allOpen ? 'Collapse Proofs' : 'Expand Proofs';
+  });
+
+  var progressBar = document.getElementById('progressBar');
+  var navAnchors = Array.prototype.slice.call(document.querySelectorAll('.nav-links a'));
+  var trackedSecs = navAnchors.map(function(a) {
+    return document.querySelector(a.getAttribute('href'));
+  }).filter(Boolean);
+
+  function onScroll() {
+    var docH = document.documentElement.scrollHeight - window.innerHeight;
+    var pct = docH > 0 ? Math.min(100, Math.max(0, (window.scrollY / docH) * 100)) : 0;
+    progressBar.style.width = pct + '%';
+
+    var cur = trackedSecs[0];
+    for (var i = 0; i < trackedSecs.length; i++) {
+      if (trackedSecs[i].getBoundingClientRect().top <= 130) cur = trackedSecs[i];
+    }
+    if (cur) {
+      navAnchors.forEach(function(a) {
+        a.classList.toggle('active', a.getAttribute('href') === '#' + cur.id);
+      });
+    }
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  /* ---------------------------------------------------------------------
+   * Interactive Toy 1: Syzygy Drift Explorer on H_q
+   * --------------------------------------------------------------------- */
+  var driftArena = document.getElementById('driftArena');
+  var driftBars = document.getElementById('driftBars');
+  var driftNote = document.getElementById('driftNote');
+  var driftModes = {
+    q1: {
+      ext: [1, 1, 1, 1, 1, 1],
+      note: '<strong>Periodic trap (−q⁻¹ = 1, exterior algebra):</strong> ΩⁿV_λ = V_λ stays stuck at a single point on ℙ¹! Every syzygy maps back onto V_λ, so Extⁿ(V_λ, V_λ) = k is nonzero in <em>every</em> degree n ≥ 0.'
+    },
+    q3: {
+      ext: [1, 1, 0, 1, 1, 0],
+      note: '<strong>Root-of-unity loop (−q⁻¹ = ζ₃):</strong> ΩⁿV_λ hops around a 3-cycle on ℙ¹ (and over any finite field 𝔽_q, <em>every</em> scalar has finite order!). Every return Ω³ᵐV_λ ≅ V_λ revives Ext³ᵐ = k and its tangent Ext³ᵐ⁺¹ = k.'
+    },
+    qinf: {
+      ext: [1, 1, 0, 0, 0, 0],
+      note: '<strong>Infinite scalar drift (−q⁻¹ = 2 over ℚ):</strong> V₁ → V₂ → V₄ → V₈ → ⋯ never returns, killing Ext², Ext³, Ext⁴, … completely! <strong>Yet Ext¹ = k refuses to die</strong> because moving along the 1-parameter curve ℙ¹ gives a tangent self-extension. Result: <strong>an algebraic circle S¹</strong> (Ext* = k ⊕ k[-1])!'
+    },
+    arc: {
+      ext: [1, 0, 0, 0, 0, 0],
+      note: '<strong>True ARC Witness (Theorem 1.1):</strong> Every syzygy ΩⁿM must be rigid (Ext¹ = 0, isolated open orbit—no curve to slide along!), and none may repeat. By Voigt\'s lemma, ΩⁿM gets evicted to higher and higher module dimensions: <strong>dim ΩⁿM → ∞</strong>!'
+    }
+  };
+
+  function renderDrift(mode) {
+    driftArena.innerHTML = '';
+    driftBars.innerHTML = '';
+    var cfg = driftModes[mode];
+
+    if (mode !== 'arc') {
+      driftArena.appendChild(el('circle', {
+        cx: 155, cy: 112, r: 70, fill: 'none',
+        stroke: 'var(--rule-strong)', 'stroke-width': 2.2, 'stroke-dasharray': '5 4'
+      }));
+      driftArena.appendChild(el('text', {
+        x: 155, y: 202, 'text-anchor': 'middle', 'font-size': 12, fill: 'var(--muted)'
+      }, 'ℙ¹ curve of 2-dim modules {V_μ}'));
+
+      var angles = mode === 'q1' ? [-90] :
+                   mode === 'q3' ? [-90, 30, 150] :
+                   [-115, -55, -5, 40, 78, 108, 132];
+      for (var i = 0; i < angles.length; i++) {
+        var rad = angles[i] * Math.PI / 180;
+        var x = 155 + 70 * Math.cos(rad);
+        var y = 112 + 70 * Math.sin(rad);
+        if (i > 0) {
+          var prev = angles[i - 1] * Math.PI / 180;
+          var x0 = 155 + 70 * Math.cos(prev);
+          var y0 = 112 + 70 * Math.sin(prev);
+          driftArena.appendChild(el('line', {
+            x1: x0, y1: y0, x2: x, y2: y,
+            stroke: 'var(--teal)', 'stroke-width': 2, opacity: 0.7
+          }));
+        }
+        if (mode === 'q3' && i === 2) {
+          var r0 = angles[0] * Math.PI / 180;
+          driftArena.appendChild(el('line', {
+            x1: x, y1: y, x2: 155 + 70 * Math.cos(r0), y2: 112 + 70 * Math.sin(r0),
+            stroke: 'var(--rose)', 'stroke-width': 2, 'stroke-dasharray': '4 3'
+          }));
+        }
+        driftArena.appendChild(el('circle', {
+          cx: x, cy: y, r: i === 0 ? 7.5 : Math.max(4, 7 - i * 0.45),
+          fill: i === 0 ? 'var(--rose)' : 'var(--teal)'
+        }));
+        if (i < 4) {
+          var lx = 155 + 93 * Math.cos(rad);
+          var ly = 116 + 90 * Math.sin(rad);
+          driftArena.appendChild(el('text', {
+            x: lx, y: ly, 'text-anchor': 'middle', 'font-size': 11.5, 'font-weight': 700
+          }, mode === 'q1' ? 'ΩⁿV (all n)' : 'Ω' + i));
+        }
+      }
+    } else {
+      var radii = [24, 42, 60, 78];
+      for (var s = 0; s < radii.length; s++) {
+        driftArena.appendChild(el('ellipse', {
+          cx: 155, cy: 112, rx: radii[s] * 1.45, ry: radii[s] * 0.92,
+          fill: 'none', stroke: 'var(--rule)', 'stroke-width': 1.4
+        }));
+        var ang = (-135 + s * 48) * Math.PI / 180;
+        var px = 155 + radii[s] * 1.45 * Math.cos(ang);
+        var py = 112 + radii[s] * 0.92 * Math.sin(ang);
+        driftArena.appendChild(el('circle', { cx: px, cy: py, r: 6.5, fill: 'var(--green)' }));
+        driftArena.appendChild(el('text', {
+          x: px + 16, y: py + 4, 'font-size': 11.5, 'font-weight': 700, fill: 'var(--green)'
+        }, 'Ω' + s + ' (rigid)'));
+      }
+      driftArena.appendChild(el('text', {
+        x: 155, y: 202, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 600, fill: 'var(--green)'
+      }, 'Jumping across growing dimension strata: dim ΩⁿM → ∞'));
+    }
+
+    for (var n = 0; n < cfg.ext.length; n++) {
+      var val = cfg.ext[n];
+      var bx = 28 + n * 66;
+      var bh = val > 0 ? 105 : 10;
+      var by = 156 - bh;
+      var col = n === 0 ? 'var(--indigo)' : (val > 0 ? 'var(--rose)' : 'var(--green)');
+      driftBars.appendChild(el('rect', {
+        x: bx, y: by, width: 38, height: bh, rx: 6, fill: col, opacity: val > 0 ? 0.88 : 0.45
+      }));
+      driftBars.appendChild(el('text', {
+        x: bx + 19, y: by - 8, 'text-anchor': 'middle', 'font-size': 12.5, 'font-weight': 700, fill: col
+      }, val > 0 ? 'k' : '0'));
+      driftBars.appendChild(el('text', {
+        x: bx + 19, y: 178, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 600
+      }, 'Ext' + n));
+    }
+    driftBars.appendChild(el('text', {
+      x: 210, y: 202, 'text-anchor': 'middle', 'font-size': 12, fill: 'var(--muted)'
+    }, mode === 'arc' ? 'All Ext^{>0}(M, M) = 0 — ARC broken!' : 'Any red bar in degree n ≥ 1 blocks ARC'));
+
+    driftNote.innerHTML = cfg.note;
+  }
+
+  document.getElementById('driftBtns').addEventListener('click', function(e) {
+    var btn = e.target.closest('button[data-mode]');
+    if (!btn) return;
+    document.querySelectorAll('#driftBtns .seg-btn').forEach(function(b) { b.classList.toggle('active', b === btn); });
+    renderDrift(btn.getAttribute('data-mode'));
+  });
+  renderDrift('qinf');
+
+  /* ---------------------------------------------------------------------
+   * Interactive Toy 2: Algebraic Join Studio (p + q + 1 rule)
+   * --------------------------------------------------------------------- */
+  var joinData = {
+    s1:   { name: 'Circle S¹', ext: [1], sg: [1] },
+    s3:   { name: '3-Sphere S³', ext: [3], sg: [3] },
+    s5:   { name: '5-Sphere S⁵', ext: [5], sg: [5] },
+    pt:   { name: 'Contracted Seed', ext: [], sg: [] },
+    dual: { name: 'Dual-Number Witness', ext: [], sg: [-1] },
+    poly: { name: 'Truncated k[x]/(x³) simple', ext: [1, 2], sg: [-2, -1, 1, 2] }
+  };
+  var joinOut = document.getElementById('joinSvgOut');
+  var joinNote = document.getElementById('joinNote');
+  var sel1 = document.getElementById('joinSel1');
+  var sel2 = document.getElementById('joinSel2');
+
+  function combineJoin(arr1, arr2) {
+    var counts = {};
+    arr1.forEach(function(p) {
+      arr2.forEach(function(q) {
+        var d = p + q + 1;
+        counts[d] = (counts[d] || 0) + 1;
+      });
+    });
+    return counts;
+  }
+
+  function renderJoin() {
+    var a = joinData[sel1.value];
+    var b = joinData[sel2.value];
+    var extJoin = combineJoin(a.ext, b.ext);
+    var sgJoin = combineJoin(a.sg, b.sg);
+
+    joinOut.innerHTML = '';
+    joinOut.appendChild(el('text', {
+      x: 235, y: 14, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700, fill: 'var(--muted)'
+    }, 'JOIN COHOMOLOGY  X = V₁ * V₂   (DEGREE SHIFT: p + q + 1)'));
+
+    var degs = [-1, 0, 1, 2, 3, 4, 5, 6, 7];
+    joinOut.appendChild(el('text', { x: 0, y: 74, 'font-size': 12.5, 'font-weight': 700, fill: 'var(--indigo)' }, 'Ext*(X,X)'));
+    joinOut.appendChild(el('text', { x: 0, y: 144, 'font-size': 12.5, 'font-weight': 700, fill: 'var(--teal)' }, 'Hom_sg'));
+
+    for (var i = 0; i < degs.length; i++) {
+      var d = degs[i];
+      var cx = 104 + i * 44;
+      var eDim = (d === 0 ? 1 : 0) + (extJoin[d] || 0);
+      var sDim = (d === 0 ? 1 : 0) + (sgJoin[d] || 0);
+
+      joinOut.appendChild(el('rect', {
+        x: cx - 16, y: 52, width: 32, height: 32, rx: 7,
+        fill: eDim > 0 ? (d === 0 ? 'var(--surface-soft)' : 'var(--indigo-soft)') : 'transparent',
+        stroke: eDim > 0 ? 'var(--indigo)' : 'var(--rule)', 'stroke-width': eDim > 0 ? 2 : 1
+      }));
+      joinOut.appendChild(el('text', {
+        x: cx, y: 73, 'text-anchor': 'middle', 'font-size': 12.5, 'font-weight': 700,
+        fill: eDim > 0 ? 'var(--indigo)' : 'var(--muted)'
+      }, eDim > 0 ? (eDim === 1 ? 'k' : 'k' + eDim) : '0'));
+
+      joinOut.appendChild(el('rect', {
+        x: cx - 16, y: 122, width: 32, height: 32, rx: 7,
+        fill: sDim > 0 ? (d > 0 ? 'var(--rose-soft)' : 'var(--teal-soft)') : 'transparent',
+        stroke: sDim > 0 ? (d > 0 ? 'var(--rose)' : 'var(--teal)') : 'var(--rule)', 'stroke-width': sDim > 0 ? 2 : 1
+      }));
+      joinOut.appendChild(el('text', {
+        x: cx, y: 143, 'text-anchor': 'middle', 'font-size': 12.5, 'font-weight': 700,
+        fill: sDim > 0 ? (d > 0 ? 'var(--rose)' : 'var(--teal)') : 'var(--muted)'
+      }, sDim > 0 ? (sDim === 1 ? 'k' : 'k' + sDim) : '0'));
+
+      joinOut.appendChild(el('text', {
+        x: cx, y: 176, 'text-anchor': 'middle', 'font-size': 11.5, fill: 'var(--muted)'
+      }, 'deg ' + d));
+    }
+
+    if (sel1.value === 's1' && sel2.value === 's1') {
+      joinNote.innerHTML = '<strong>S¹ * S¹ = S³:</strong> Degree 1 + Degree 1 + 1 = <strong>Degree 3</strong>! Two circles with Ext¹ = k combine into a pure 3-sphere with Ext*(X, X) = k ⊕ k[-3]—ready to be contracted by k[u₂] in Theorem 2.2!';
+    } else if (sel1.value === 'pt') {
+      joinNote.innerHTML = '<strong>Join Absorption Bonus Theorem!</strong> Because the contracted seed V₁ has reduced singular complex S̄(V₁) = 0, S̄(V₁ * V₂) ≃ (0 ⊗ S̄(V₂))[-1] = 0 for <em>every</em> bounded partner V₂—so high syzygies of V₁ * V₂ automatically become brand-new ARC witnesses!';
+    } else if (sel1.value === 'dual' && sel2.value === 's1') {
+      joinNote.innerHTML = '<strong>Singular cancellation (−1 + 1 + 1 = +1):</strong> Pairing negative singular degree −1 with positive singular degree +1 shifts to (−1) + 1 + 1 = +1 in Hom_sg—still positive, showing why Λ(u₋₁) behaves quite differently from a contracted seed!';
+    } else {
+      var keys = Object.keys(extJoin);
+      joinNote.innerHTML = '<strong>' + a.name + ' * ' + b.name + ':</strong> Reduced Ext degrees combine via (p, q) ↦ p + q + 1' +
+        (keys.length ? ' (producing reduced ordinary classes in degree(s) ' + keys.join(', ') + ').' : ' (no positive reduced ordinary classes!).');
+    }
+  }
+  sel1.addEventListener('change', renderJoin);
+  sel2.addEventListener('change', renderJoin);
+  renderJoin();
+
+  /* ---------------------------------------------------------------------
+   * Interactive Toy 3: Transgression Domino Staircase (char 0 vs char p)
+   * --------------------------------------------------------------------- */
+  var dominoSvg = document.getElementById('dominoSvg');
+  var dominoNote = document.getElementById('dominoNote');
+
+  function renderDomino(p) {
+    dominoSvg.innerHTML = '';
+    dominoSvg.appendChild(el('text', { x: 18, y: 55, 'font-size': 12.5, 'font-weight': 700, fill: 'var(--muted)' }, 'c₃·uʳ⁻¹ (odd)'));
+    dominoSvg.appendChild(el('text', { x: 18, y: 152, 'font-size': 12.5, 'font-weight': 700, fill: 'var(--muted)' }, 'uʳ (even)'));
+
+    var maxR = 6;
+    for (var r = 0; r <= maxR; r++) {
+      var xEven = 135 + r * 112;
+      var evenKilled = (r >= 1) && (p === 0 || (r % p !== 0));
+      var evenSurvives = !evenKilled;
+
+      dominoSvg.appendChild(el('rect', {
+        x: xEven - 28, y: 128, width: 56, height: 36, rx: 8,
+        fill: r === 0 ? 'var(--green-soft)' : (evenSurvives ? 'var(--rose-soft)' : 'var(--surface-soft)'),
+        stroke: r === 0 ? 'var(--green)' : (evenSurvives ? 'var(--rose)' : 'var(--rule)'),
+        'stroke-width': evenSurvives ? 2.2 : 1.2
+      }));
+      dominoSvg.appendChild(el('text', {
+        x: xEven, y: 151, 'text-anchor': 'middle', 'font-size': 13.5, 'font-weight': 700,
+        fill: r === 0 ? 'var(--green)' : (evenSurvives ? 'var(--rose)' : 'var(--muted)')
+      }, r === 0 ? '1' : (r === 1 ? 'u' : 'u' + r)));
+      dominoSvg.appendChild(el('text', {
+        x: xEven, y: 182, 'text-anchor': 'middle', 'font-size': 11, fill: 'var(--muted)'
+      }, 'deg ' + (2 * r)));
+
+      if (r < maxR) {
+        var xOdd = xEven + 56;
+        var nextR = r + 1;
+        var arrowAlive = (p === 0) || (nextR % p !== 0);
+        var oddSurvives = !arrowAlive;
+
+        dominoSvg.appendChild(el('rect', {
+          x: xOdd - 30, y: 32, width: 60, height: 36, rx: 8,
+          fill: oddSurvives ? 'var(--rose-soft)' : 'var(--surface-soft)',
+          stroke: oddSurvives ? 'var(--rose)' : 'var(--rule)',
+          'stroke-width': oddSurvives ? 2.2 : 1.2
+        }));
+        dominoSvg.appendChild(el('text', {
+          x: xOdd, y: 55, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 700,
+          fill: oddSurvives ? 'var(--rose)' : 'var(--muted)'
+        }, r === 0 ? 'c₃' : (r === 1 ? 'c₃u' : 'c₃u' + r)));
+        dominoSvg.appendChild(el('text', {
+          x: xOdd, y: 22, 'text-anchor': 'middle', 'font-size': 11, fill: 'var(--muted)'
+        }, 'deg ' + (2 * r + 3)));
+
+        var xNextEven = 135 + nextR * 112;
+        dominoSvg.appendChild(el('line', {
+          x1: xNextEven - 12, y1: 126, x2: xOdd + 12, y2: 72,
+          stroke: arrowAlive ? 'var(--green)' : 'var(--rose)',
+          'stroke-width': arrowAlive ? 2.3 : 1.8,
+          'stroke-dasharray': arrowAlive ? 'none' : '5 4'
+        }));
+        dominoSvg.appendChild(el('text', {
+          x: (xNextEven + xOdd) / 2 + 13, y: 103, 'font-size': 11.5, 'font-weight': 700,
+          fill: arrowAlive ? 'var(--green)' : 'var(--rose)'
+        }, arrowAlive ? '×' + nextR : '×' + nextR + '=0!'));
+      }
+    }
+
+    if (p === 0) {
+      dominoNote.innerHTML = '<strong>Characteristic 0 (ℚ):</strong> Every integer multiplier ×1, ×2, ×3, ×4, … is invertible! Every single pair (uʳ, c₃uʳ⁻¹) cancels out to infinity, leaving <strong>only 1 in degree 0</strong>—a contractible ARC witness!';
+    } else {
+      dominoNote.innerHTML = '<strong>Characteristic ' + p + ' (𝔽_' + p + '):</strong> Look at the red dashed arrows: <strong>d(u^' + p + ') = ' + p + '·c₃u^' + (p - 1) + ' = 0</strong>! Both <strong>c₃u^' + (p - 1) + '</strong> (degree ' + (2 * p + 1) + ') and <strong>u^' + p + '</strong> (degree ' + (2 * p) + ') survive uncancelled, leaving H* = 𝔽_' + p + '[u^' + p + '] ⊗ Λ(u^' + (p - 1) + ' c₃) ≠ 𝔽_' + p + ' and ruining ARC!';
+    }
+  }
+
+  document.getElementById('dominoBtns').addEventListener('click', function(e) {
+    var btn = e.target.closest('button[data-p]');
+    if (!btn) return;
+    document.querySelectorAll('#dominoBtns .seg-btn').forEach(function(b) { b.classList.toggle('active', b === btn); });
+    renderDomino(parseInt(btn.getAttribute('data-p'), 10));
+  });
+  renderDomino(0);
+
+  /* ---------------------------------------------------------------------
+   * Interactive Toy 4: Odd-Cycle Doubling Lab (DT = T^2 D)
+   * --------------------------------------------------------------------- */
+  var cycSvg = document.getElementById('cycSvg');
+  var cycNote = document.getElementById('cycNote');
+  var cycSelA = document.getElementById('cycSelA');
+  var cycSelB = document.getElementById('cycSelB');
+  var cycField = document.getElementById('cycField');
+
+  function drawOddCycle(cx, cy, rad, n, title, accent) {
+    var g = el('g');
+    g.appendChild(el('text', {
+      x: cx, y: 18, 'text-anchor': 'middle', 'font-size': 12.5, 'font-weight': 700, fill: accent
+    }, title + '  (N = ' + n + ')'));
+
+    var pts = [];
+    for (var i = 0; i < n; i++) {
+      var ang = (-90 + (360 * i) / n) * Math.PI / 180;
+      pts.push({ x: cx + rad * Math.cos(ang), y: cy + rad * Math.sin(ang) });
+    }
+    // Rim shift T: i -> i + 1
+    for (var j = 0; j < n; j++) {
+      var nxt = (j + 1) % n;
+      g.appendChild(el('line', {
+        x1: pts[j].x, y1: pts[j].y, x2: pts[nxt].x, y2: pts[nxt].y,
+        stroke: 'var(--rule-strong)', 'stroke-width': 2
+      }));
+    }
+    // Doubling chords D: i -> 2i mod n
+    for (var m = 1; m < n; m++) {
+      var dbl = (2 * m) % n;
+      g.appendChild(el('path', {
+        d: 'M' + pts[m].x.toFixed(1) + ',' + pts[m].y.toFixed(1) +
+           ' Q' + cx + ',' + cy + ' ' + pts[dbl].x.toFixed(1) + ',' + pts[dbl].y.toFixed(1),
+        fill: 'none', stroke: accent, 'stroke-width': 1.7, opacity: 0.72
+      }));
+    }
+    // Nodes
+    for (var v = 0; v < n; v++) {
+      g.appendChild(el('circle', {
+        cx: pts[v].x, cy: pts[v].y, r: v === 0 ? 8.5 : 5.5,
+        fill: v === 0 ? 'var(--rose)' : 'var(--surface)',
+        stroke: v === 0 ? 'var(--rose)' : accent, 'stroke-width': 2.2
+      }));
+      var lAng = (-90 + (360 * v) / n) * Math.PI / 180;
+      g.appendChild(el('text', {
+        x: cx + (rad + 18) * Math.cos(lAng), y: cy + 4 + (rad + 18) * Math.sin(lAng),
+        'text-anchor': 'middle', 'font-size': 11, 'font-weight': v === 0 ? 700 : 500,
+        fill: v === 0 ? 'var(--rose)' : 'var(--muted)'
+      }, v === 0 ? 'e₀(root)' : 'e' + v));
+    }
+    return g;
+  }
+
+  function renderCycles() {
+    var x = parseInt(cycSelA.value, 10);
+    var y = parseInt(cycSelB.value, 10);
+    var f = cycField.value;
+    var nA = 2 * x + 1;
+    var nB = 2 * y + 1;
+
+    cycSvg.innerHTML = '';
+    cycSvg.appendChild(drawOddCycle(135, 126, 68, nA, 'Cycle A', 'var(--teal)'));
+    cycSvg.appendChild(drawOddCycle(375, 126, 68, nB, 'Cycle B', 'var(--indigo)'));
+    cycSvg.appendChild(el('line', { x1: 505, y1: 16, x2: 505, y2: 218, stroke: 'var(--rule)', 'stroke-width': 1.2 }));
+
+    var info = el('g', { transform: 'translate(528, 22)' });
+    info.appendChild(el('text', { x: 0, y: 12, 'font-size': 12, 'font-weight': 700, fill: 'var(--muted)' },
+      'COCHAIN OPERATOR  (deg P ≤ ' + (x + y) + ')'));
+
+    var opStr = (x === y && f === 'F2')
+      ? 'P(z) ⟼ P(z²) − 0·P(z) = P(z²)'
+      : (x === y ? 'P(z) ⟼ P(z²) − 2z^' + x + '·P(z)' : 'P(z) ⟼ P(z²) − (z^' + x + ' + z^' + y + ')P(z)');
+
+    info.appendChild(el('rect', { x: 0, y: 26, width: 310, height: 42, rx: 8, fill: 'var(--surface-soft)', stroke: 'var(--rule)' }));
+    info.appendChild(el('text', { x: 14, y: 52, 'font-size': 13.5, 'font-weight': 700, class: 'mono' }, opStr));
+
+    if (x !== y) {
+      var kerPoly = f === 'F2' ? 'P₀(z) = z^' + x + ' + z^' + y : 'P₀(z) = z^' + x + ' − z^' + y;
+      info.appendChild(el('rect', { x: 0, y: 84, width: 310, height: 96, rx: 10, fill: 'var(--green-soft)', stroke: 'var(--green)', 'stroke-width': 1.8 }));
+      info.appendChild(el('text', { x: 14, y: 110, 'font-size': 12.5, 'font-weight': 700, fill: 'var(--green)' }, 'UNEQUAL LENGTHS (' + nA + ' ≠ ' + nB + ') · ORTHOGONAL!'));
+      info.appendChild(el('text', { x: 14, y: 135, 'font-size': 13, class: 'mono' }, '1-dim gauge kernel: ' + kerPoly));
+      info.appendChild(el('text', { x: 14, y: 160, 'font-size': 12.5 }, 'Matches pure shift gauge ⇒ Hom = Ext¹ = 0!'));
+
+      cycNote.innerHTML = '<strong>Why ' + nA + ' and ' + nB + ' are orthogonal over ' + (f === 'F2' ? '𝔽₂' : 'ℚ') + ':</strong> Check directly that (' + (f === 'F2' ? 'z^' + (2*x) + ' + z^' + (2*y) : 'z^' + (2*x) + ' − z^' + (2*y)) + ') = (z^' + x + ' + z^' + y + ')(' + (f === 'F2' ? 'z^' + x + ' + z^' + y : 'z^' + x + ' − z^' + y) + '), and dividing any solution by P₀(z) gives R(z²) = R(z) ⇒ R = const! That single gauge polynomial cancels the root degree, making distinct odd cycles orthogonal in <em>every</em> characteristic.';
+    } else {
+      info.appendChild(el('rect', { x: 0, y: 84, width: 310, height: 96, rx: 10, fill: 'var(--amber-soft)', stroke: 'var(--amber)', 'stroke-width': 1.8 }));
+      info.appendChild(el('text', { x: 14, y: 110, 'font-size': 12.5, 'font-weight': 700, fill: 'var(--amber)' }, 'EQUAL LENGTHS (' + nA + ' = ' + nB + ') · SELF-CLASS SURVIVES!'));
+      info.appendChild(el('text', { x: 14, y: 135, 'font-size': 13, class: 'mono' }, 'Kernel: P(z) = 0  (dim ker = 0!)'));
+      info.appendChild(el('text', { x: 14, y: 160, 'font-size': 12.5 }, 'Rank jumps up by 1 ⇒ 1 extra cohomology class!'));
+
+      cycNote.innerHTML = f === 'F2'
+        ? '<strong>Equal lengths (' + nA + ' = ' + nB + ') over 𝔽₂:</strong> In characteristic 2, z^' + x + ' + z^' + x + ' = 2z^' + x + ' = 0, so the operator simplifies to <strong>P(z) ↦ P(z²)</strong>—which is <em>injective</em> on polynomials (ker = 0)! Losing that 1-dimensional kernel raises the cokernel dimension by 1, producing the exact self-class that distinguishes n = m from n ≠ m over 𝔽₂!'
+        : '<strong>Equal lengths (' + nA + ' = ' + nB + ') over ℚ:</strong> If P(z²) = 2z^' + x + ' P(z) with P ≠ 0, comparing lowest/highest degrees forces P = c·z^' + x + ', giving c = 2c ⇒ c = 0! So ker = 0 over ℚ too—the exact same rank jump holds over ℤ and every field!';
+    }
+    cycSvg.appendChild(info);
+  }
+
+  cycSelA.addEventListener('change', renderCycles);
+  cycSelB.addEventListener('change', renderCycles);
+  cycField.addEventListener('change', renderCycles);
+  renderCycles();
+})();
+</script>
+</body>
+</html>
