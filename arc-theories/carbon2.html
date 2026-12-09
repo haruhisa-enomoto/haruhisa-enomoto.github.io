@@ -11,7 +11,10 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <script>
 (function() {
+  document.documentElement.classList.add('js');
   try {
+    var sc = parseFloat(localStorage.getItem('arc-book-scale'));
+    if (sc >= 0.8 && sc <= 1.4) document.documentElement.style.setProperty('--scale', sc);
     var saved = localStorage.getItem('arc-book-theme');
     if (saved === 'dark' || saved === 'light') {
       document.documentElement.setAttribute('data-theme', saved);
@@ -170,6 +173,7 @@ body {
   font-family: var(--sans);
 }
 .topbar-inner {
+  position: relative;
   max-width: 1080px; margin: 0 auto; padding: 10px 22px;
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
 }
@@ -496,6 +500,449 @@ footer.colophon {
   body { background: #fff; color: #000; font-size: 11pt; }
   details.drawer { break-inside: avoid; }
 }
+
+/* =====================================================================
+ * ENHANCEMENT LAYER: reading experience, navigation, motion, toys
+ * ===================================================================== */
+:root {
+  --accent: var(--teal);
+  --accent-soft: var(--teal-soft);
+  --fs: 18.5px;
+  --scale: 1;
+  --rail-w: 236px;
+  --radius: 14px;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+}
+@media (max-width: 820px) { :root { --fs: 17px; } }
+
+body {
+  font-size: calc(var(--fs) * var(--scale));
+  transition: background-color .35s ease, color .35s ease;
+  text-rendering: optimizeLegibility;
+}
+::selection { background: color-mix(in srgb, var(--accent) 26%, transparent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 5px; }
+a { color: var(--accent); text-underline-offset: 3px; }
+
+/* Per-chapter accent colors */
+#prologue, #ch1 { --accent: var(--teal);   --accent-soft: var(--teal-soft); }
+#ch2            { --accent: var(--rose);   --accent-soft: var(--rose-soft); }
+#ch3            { --accent: var(--amber);  --accent-soft: var(--amber-soft); }
+#ch4            { --accent: var(--indigo); --accent-soft: var(--indigo-soft); }
+#ch5            { --accent: var(--green);  --accent-soft: var(--green-soft); }
+
+/* Font-size-relative boxes so the text-size control scales everything */
+.voice-box, .author-note { font-size: 0.92em; }
+.drawer-body { font-size: 0.9em; }
+.card p { font-size: 0.87em; }
+.callout { font-size: 0.97em; }
+
+/* ---------- Top bar ---------- */
+.topbar-inner { max-width: 1380px; }
+.brand { display: inline-flex; align-items: center; gap: 9px; }
+.brand-mark { width: 26px; height: 26px; flex-shrink: 0; }
+.brand-short { display: none; }
+.where {
+  display: none; font-family: var(--sans); font-size: 12.5px; font-weight: 600;
+  color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  min-width: 0; flex: 1; text-align: center;
+}
+.where b { color: var(--accent-now, var(--teal)); font-weight: 700; margin-right: 6px; }
+.icon-btn {
+  appearance: none; border: 1px solid var(--rule); background: var(--surface);
+  color: var(--ink); width: 32px; height: 32px; border-radius: 999px; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-family: var(--sans); font-size: 14px; font-weight: 700; padding: 0;
+  transition: background 140ms, border-color 140ms, transform 140ms;
+}
+.icon-btn:hover { background: var(--surface-soft); border-color: var(--rule-strong); }
+.icon-btn:active { transform: scale(.94); }
+.icon-btn svg { width: 16px; height: 16px; }
+#tocBtn { display: inline-flex; }
+.topbar .nav-links { display: none; }
+@media (min-width: 760px) { .where { display: block; } }
+@media (min-width: 1280px) { #tocBtn { display: none; } }
+@media (max-width: 560px) {
+  .brand-long { display: none; }
+  .brand-short { display: inline; }
+  #proofsToggleBtn { display: none; }
+  #themeLabel { display: none; }
+}
+
+/* Settings popover */
+.pop {
+  position: absolute; top: calc(100% + 8px); right: 22px; z-index: 80;
+  width: 250px; padding: 14px; border-radius: 14px;
+  background: var(--surface); border: 1px solid var(--rule); box-shadow: 0 12px 40px rgba(0,0,0,.18);
+  font-family: var(--sans); font-size: 13px; color: var(--ink-body);
+  opacity: 0; transform: translateY(-6px) scale(.98); pointer-events: none;
+  transition: opacity .18s ease, transform .18s ease;
+}
+.pop.open { opacity: 1; transform: none; pointer-events: auto; }
+.pop h5 { margin: 0 0 7px; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.pop .row { display: flex; gap: 6px; margin-bottom: 14px; }
+.pop .row:last-child { margin-bottom: 0; }
+.pop .row button {
+  flex: 1; appearance: none; border: 1px solid var(--rule); background: var(--surface-soft);
+  color: var(--ink); border-radius: 8px; padding: 6px 0; font: 600 12.5px var(--sans); cursor: pointer;
+}
+.pop .row button.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.pop .hint { color: var(--muted); font-size: 12px; line-height: 1.5; }
+.pop kbd, .help kbd {
+  font-family: var(--mono); font-size: 11.5px; padding: 1px 6px; border-radius: 5px;
+  border: 1px solid var(--rule-strong); border-bottom-width: 2px; background: var(--surface-soft); color: var(--ink);
+}
+
+/* ---------- Layout with side rail ---------- */
+@media (min-width: 1280px) {
+  article.book { padding-left: calc(var(--rail-w) + 44px); }
+}
+
+.toc {
+  position: fixed; z-index: 55; font-family: var(--sans); font-size: 13px; line-height: 1.4;
+}
+.toc-title {
+  font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--muted); margin: 0 0 10px 10px; display: flex; justify-content: space-between; align-items: center;
+}
+.toc ol { list-style: none; margin: 0; padding: 0; }
+.toc li { margin: 0; }
+.toc-ch > a {
+  display: grid; grid-template-columns: 28px 1fr; gap: 0 8px; align-items: center;
+  padding: 7px 10px; border-radius: 10px; text-decoration: none; color: var(--ink);
+  font-weight: 600; transition: background 140ms;
+}
+.toc-ch > a:hover { background: var(--surface-soft); }
+.toc-ch.active > a { background: var(--surface); box-shadow: var(--shadow); }
+.toc-num {
+  width: 28px; height: 28px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 800; color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent);
+  position: relative;
+}
+.toc-num svg { position: absolute; inset: -3px; width: 34px; height: 34px; transform: rotate(-90deg); }
+.toc-num circle { fill: none; stroke: var(--c); stroke-width: 2.4; stroke-linecap: round; transition: stroke-dashoffset .2s linear; }
+.toc-ch .toc-sub { display: block; grid-column: 2; font-size: 11.5px; font-weight: 500; color: var(--muted); margin-top: 1px; }
+.toc-subwrap { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .3s var(--ease); }
+.toc-subwrap > ol { overflow: hidden; min-height: 0; margin: 0 0 0 24px; padding-left: 12px; border-left: 1.5px solid var(--rule); }
+.toc-ch.active .toc-subwrap, .toc.show-all .toc-subwrap { grid-template-rows: 1fr; }
+.toc-ch.active .toc-subwrap > ol { margin: 2px 0 8px 24px; }
+.toc-ch ol a {
+  display: block; padding: 4px 8px; margin: 1px 0; border-radius: 7px; text-decoration: none;
+  color: var(--muted); font-size: 12.5px; transition: color 140ms, background 140ms;
+}
+.toc-ch ol a:hover { color: var(--ink); background: var(--surface-soft); }
+.toc-ch ol a.here { color: var(--c); font-weight: 650; background: color-mix(in srgb, var(--c) 9%, transparent); }
+.toc-tag {
+  display: inline-block; font-size: 9.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
+  padding: 1px 5px; border-radius: 5px; margin-right: 5px; vertical-align: 1px;
+  color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent);
+}
+.toc mjx-container { font-size: 92% !important; }
+.toc-foot { margin: 14px 10px 0; font-size: 11.5px; color: var(--muted); line-height: 1.6; }
+
+@media (min-width: 1280px) {
+  .toc {
+    top: 72px; left: 18px; width: var(--rail-w); max-height: calc(100vh - 90px);
+    overflow-y: auto; scrollbar-width: thin; padding: 12px 4px 20px;
+  }
+  .toc-close { display: none; }
+}
+@media (max-width: 1279.98px) {
+  .toc {
+    top: 0; left: 0; bottom: 0; width: min(330px, 88vw); overflow-y: auto;
+    background: var(--bg); border-right: 1px solid var(--rule); padding: 18px 12px 28px;
+    box-shadow: none; visibility: hidden;
+    transform: translateX(-104%); z-index: 90;
+    transition: transform .32s var(--ease), visibility 0s linear .32s, box-shadow .32s;
+  }
+  body.toc-open .toc { transform: none; visibility: visible; box-shadow: 0 0 60px rgba(0,0,0,.25); transition: transform .32s var(--ease), box-shadow .32s; }
+}
+.scrim {
+  position: fixed; inset: 0; background: rgba(8, 12, 20, .42); z-index: 85;
+  opacity: 0; pointer-events: none; transition: opacity .3s ease; backdrop-filter: blur(2px);
+}
+body.toc-open .scrim, body.help-open .scrim { opacity: 1; pointer-events: auto; }
+
+/* ---------- Hero ---------- */
+header.hero {
+  display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 20px 46px; align-items: center;
+  position: relative; padding-top: 64px;
+}
+header.hero::before {
+  content: ""; position: absolute; inset: 0 -40px; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(360px 240px at 86% 42%, var(--indigo-soft), transparent 70%);
+}
+header.hero h1 { font-size: clamp(32px, 4.6vw, 50px); }
+.hero-text { min-width: 0; }
+.hero-art { width: 100%; max-width: 270px; justify-self: center; }
+.hero-art svg { width: 100%; height: auto; display: block; overflow: visible; }
+.hero-cta { display: flex; flex-wrap: wrap; gap: 10px; margin: 4px 0 24px; font-family: var(--sans); }
+.cta {
+  display: inline-flex; align-items: center; gap: 8px; text-decoration: none; cursor: pointer;
+  font: 650 14px var(--sans); padding: 10px 18px; border-radius: 999px;
+  border: 1px solid var(--rule-strong); color: var(--ink); background: var(--surface);
+  transition: transform .15s ease, box-shadow .15s ease, background .15s;
+}
+.cta:hover { transform: translateY(-1px); box-shadow: var(--shadow); }
+.cta.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.cta .arr { transition: transform .15s ease; }
+.cta:hover .arr { transform: translateX(3px); }
+.cta[hidden] { display: none; }
+header.hero .meta-bar { grid-column: 1 / -1; }
+@media (max-width: 900px) {
+  header.hero { grid-template-columns: minmax(0, 1fr); padding-top: 34px; }
+  .hero-art { order: -1; max-width: 190px; }
+}
+
+/* Hero art animation */
+.ha-ring { transform-origin: 140px 140px; animation: spin 46s linear infinite; }
+.ha-c1 { animation: drift1 7s ease-in-out infinite; }
+.ha-c2 { animation: drift2 7s ease-in-out infinite; }
+.ha-dot { transform-origin: 140px 140px; animation: pulse 3.5s ease-in-out infinite; }
+.ha-orbit { transform-origin: 140px 140px; animation: spin 12s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes drift1 { 0%, 100% { transform: translateX(-14px); } 50% { transform: translateX(2px); } }
+@keyframes drift2 { 0%, 100% { transform: translateX(14px); } 50% { transform: translateX(-2px); } }
+@keyframes pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.35); opacity: .75; } }
+
+/* ---------- Journey cards ---------- */
+.journey {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;
+  margin: -8px auto 46px; font-family: var(--sans);
+}
+.jcard {
+  --c: var(--teal);
+  position: relative; display: flex; flex-direction: column; gap: 6px; text-decoration: none;
+  padding: 14px 14px 16px; border-radius: 14px; background: var(--surface);
+  border: 1px solid var(--rule); box-shadow: var(--shadow); color: var(--ink-body);
+  overflow: hidden; transition: transform .18s var(--ease), border-color .18s;
+}
+.jcard:hover { transform: translateY(-3px); border-color: var(--c); }
+.jcard::before { content: ""; position: absolute; left: 0; top: 0; right: 0; height: 3px; background: var(--c); }
+.jnum { font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--c); }
+.jtitle { font: 700 15px/1.3 var(--serif); color: var(--ink); }
+.jmeta { font-size: 11.5px; color: var(--muted); margin-top: auto; padding-top: 4px; }
+.jbar { height: 4px; border-radius: 4px; background: var(--surface-tint); overflow: hidden; }
+.jbar i { display: block; height: 100%; width: 0; background: var(--c); border-radius: 4px; transition: width .25s linear; }
+.jcard.done .jnum::after { content: " ✓"; }
+
+@media (max-width: 700px) { .journey { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Diagrams scroll sideways on phones instead of shrinking */
+.svg-scroll { position: relative; }
+@media (max-width: 700px) {
+  .svg-scroll { overflow-x: auto; margin: 0 -15px; padding: 0 15px 6px; scrollbar-width: thin; }
+  .svg-scroll > svg.diagram { min-width: 660px; }
+}
+
+/* ---------- Chapter headers ---------- */
+.chap-header {
+  position: relative; border-top: none; padding-top: 38px; margin-top: 92px;
+}
+.chap-header::before {
+  content: ""; position: absolute; left: 0; top: 0; width: 72px; height: 4px; border-radius: 4px; background: var(--accent);
+}
+.chap-header::after {
+  content: attr(data-num); position: absolute; right: -6px; top: -18px; z-index: 0;
+  font: 700 clamp(90px, 14vw, 150px)/1 var(--serif); letter-spacing: -0.05em;
+  color: var(--accent); opacity: .09; pointer-events: none;
+}
+.chap-header > * { position: relative; z-index: 1; }
+.chap-num { color: var(--accent); }
+.signpost {
+  border-left-color: var(--accent);
+  background: linear-gradient(90deg, var(--accent-soft), var(--surface-soft) 70%);
+}
+
+/* Heading anchors */
+h3 { scroll-margin-top: 80px; position: relative; }
+.h-anchor {
+  position: absolute; left: -1.05em; top: 0; padding-right: .3em; opacity: 0; text-decoration: none;
+  color: var(--accent); font-family: var(--sans); font-weight: 600; transition: opacity .15s;
+}
+h3:hover .h-anchor, .h-anchor:focus-visible { opacity: .85; }
+@media (max-width: 820px) { .h-anchor { display: none; } }
+
+/* ---------- Content components ---------- */
+.callout { border-left-color: var(--accent); }
+.callout .callout-head { color: var(--accent); }
+.callout.indigo, .callout.amber, .callout.rose, .callout.green, .callout.teal { /* explicit colors win */ }
+.callout.teal { border-left-color: var(--teal); } .callout.teal .callout-head { color: var(--teal); }
+.callout { position: relative; }
+.callout-head::before {
+  content: "◆"; font-size: .85em; margin-right: 7px; opacity: .8;
+}
+.voice-box { transition: transform .2s var(--ease); }
+.voice-box .voice-head > span:first-child { display: inline-flex; align-items: center; gap: 6px; }
+
+.card { transition: transform .2s var(--ease), box-shadow .2s, border-color .2s; }
+.card:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(20,26,38,.09); border-color: var(--rule-strong); }
+
+details.drawer { transition: border-color .2s, box-shadow .2s; }
+details.drawer[open] { border-color: var(--rule-strong); }
+details.drawer > summary { padding: 13px 18px; }
+details.drawer > summary:focus-visible { outline-offset: -2px; }
+.drawer-body { overflow: hidden; }
+
+table.matrix-table { border-collapse: separate; border-spacing: 0; }
+.wide.table-wrap { margin: 28px auto; border-radius: 12px; box-shadow: var(--shadow); }
+table.matrix-table .badge { border-radius: 7px; line-height: 1.45; text-transform: none; letter-spacing: .01em; font-size: 11.5px; }
+table.matrix-table th, table.matrix-table td { border-width: 0 1px 1px 0; }
+table.matrix-table tr > *:first-child { border-left-width: 0; }
+table.matrix-table tbody td { transition: background .2s; }
+table.matrix-table tbody td:hover { background: color-mix(in srgb, var(--surface-soft) 60%, var(--surface)); }
+table.matrix-table tbody tr:last-child td:last-child {
+  background: repeating-linear-gradient(135deg, var(--rose-soft) 0 12px, transparent 12px 24px);
+}
+
+/* Figures & toys */
+figure.panel { border-radius: 18px; position: relative; }
+figure.panel[id^="toy-"], figure.panel.toyish {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--rule));
+  background:
+    radial-gradient(600px 180px at 100% 0%, var(--accent-soft), transparent 70%),
+    var(--surface);
+}
+figure.panel[id^="toy-"]::before, figure.panel.toyish::before {
+  content: "▶ Interactive"; position: absolute; top: -11px; left: 22px;
+  font: 800 10.5px/1 var(--sans); letter-spacing: .1em; text-transform: uppercase;
+  color: #fff; background: var(--accent); padding: 6px 10px; border-radius: 999px;
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--accent) 40%, transparent);
+}
+:root[data-theme="dark"] figure.panel[id^="toy-"]::before { color: #0e1219; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) figure.panel[id^="toy-"]::before { color: #0e1219; } }
+.panel-title { line-height: 1.3; }
+.toy-status { border-left: 3px solid var(--accent); transition: background .2s; min-height: 3.4em; }
+.toy-status.flash { animation: flash .6s ease; }
+@keyframes flash { from { background: var(--accent-soft); } }
+
+.seg-btn:focus-visible { outline-offset: 0; }
+.seg-btn.active { color: var(--accent); }
+.toy-controls select { transition: border-color .15s; }
+.toy-controls select:hover { border-color: var(--accent); }
+.chip-row { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin: 4px 0 12px; font-family: var(--sans); }
+.chip-row .lbl { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin-right: 2px; }
+.chip {
+  appearance: none; cursor: pointer; border: 1px solid var(--rule); background: var(--surface);
+  color: var(--ink); border-radius: 999px; padding: 5px 12px; font: 600 12.5px var(--sans);
+  transition: border-color .15s, background .15s, transform .15s;
+}
+.chip:hover { border-color: var(--accent); transform: translateY(-1px); }
+.chip.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.toy-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; font-family: var(--sans); }
+.toy-hint { font-size: 12.5px; color: var(--muted); }
+.play-btn {
+  appearance: none; cursor: pointer; display: inline-flex; align-items: center; gap: 7px;
+  border: 1px solid var(--accent); background: var(--accent); color: #fff;
+  border-radius: 999px; padding: 6px 14px; font: 700 12.5px var(--sans);
+  transition: transform .15s, filter .15s;
+}
+:root[data-theme="dark"] .play-btn { color: #0e1219; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .play-btn { color: #0e1219; } }
+.play-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.play-btn.ghost { background: transparent; color: var(--accent); }
+
+/* SVG toy animations */
+svg .pop { transform-box: fill-box; transform-origin: center; animation: popIn .42s var(--ease) both; }
+svg .grow { transform-box: fill-box; transform-origin: 50% 100%; animation: growUp .55s var(--ease) both; }
+svg .fade { animation: fadeIn .5s ease both; }
+svg .draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw .5s ease forwards; }
+svg .kill { animation: kill .5s ease both; }
+svg .kill-t { animation: killT .5s ease both; }
+svg .strike { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw .3s ease forwards; }
+svg .shake { transform-box: fill-box; transform-origin: center; animation: shake .5s ease both; }
+svg .throb { transform-box: fill-box; transform-origin: center; animation: throb 1.6s ease-in-out infinite; }
+svg .hot { cursor: pointer; }
+svg .hot:hover { filter: drop-shadow(0 0 4px currentColor); }
+@keyframes popIn { from { transform: scale(0); opacity: 0; } 70% { transform: scale(1.12); } to { transform: scale(1); opacity: 1; } }
+@keyframes growUp { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes fadeIn { from { opacity: 0; } }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes kill { from { fill: var(--indigo-soft); stroke: var(--indigo); stroke-width: 2.2; } }
+@keyframes killT { from { fill: var(--indigo); } }
+@keyframes shake { 0%, 100% { transform: none; } 20% { transform: translateX(-4px); } 40% { transform: translateX(4px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(2px); } }
+@keyframes throb { 0%, 100% { transform: scale(1); opacity: .9; } 50% { transform: scale(1.5); opacity: .25; } }
+
+.trace {
+  margin-top: 12px; font-family: var(--mono); font-size: 13px; line-height: 1.7;
+  display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; align-items: baseline;
+}
+.trace .k { font-family: var(--sans); font-weight: 700; font-size: 12px; }
+.trace .ok { color: var(--green); font-family: var(--sans); font-weight: 700; }
+
+.mirror-play { margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--rule); }
+.mirror-play .toy-controls { margin-bottom: 6px; }
+
+/* ---------- Chapter end navigation ---------- */
+.chap-next { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 54px auto 0; font-family: var(--sans); }
+.chap-next a {
+  display: block; padding: 14px 18px; border-radius: 14px; text-decoration: none;
+  border: 1px solid var(--rule); background: var(--surface); color: var(--ink-body);
+  transition: border-color .2s, transform .2s var(--ease);
+}
+.chap-next a:hover { border-color: var(--c, var(--accent)); transform: translateY(-2px); }
+.chap-next .dir { font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.chap-next .t { display: block; font: 700 16.5px/1.35 var(--serif); color: var(--ink); margin-top: 3px; }
+.chap-next .next { text-align: right; grid-column: 2; }
+@media (max-width: 560px) { .chap-next { grid-template-columns: 1fr; } .chap-next .next { grid-column: 1; } }
+
+/* ---------- Floating widgets ---------- */
+.fab {
+  position: fixed; right: 20px; bottom: 20px; z-index: 50; width: 48px; height: 48px; border-radius: 999px;
+  border: 1px solid var(--rule); background: var(--surface); color: var(--ink); cursor: pointer; box-shadow: var(--shadow);
+  display: flex; align-items: center; justify-content: center; padding: 0;
+  opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .25s, transform .25s;
+}
+.fab.show { opacity: 1; transform: none; pointer-events: auto; }
+.fab svg.ring { position: absolute; inset: -1px; width: 48px; height: 48px; transform: rotate(-90deg); }
+.fab svg.ring circle { fill: none; stroke-width: 2.5; }
+.fab .arrow { width: 16px; height: 16px; }
+
+.toast {
+  position: fixed; left: 50%; bottom: 24px; z-index: 95; transform: translate(-50%, 20px);
+  display: flex; align-items: center; gap: 12px; width: max-content; max-width: min(92vw, 520px);
+  padding: 11px 12px 11px 18px; border-radius: 14px; font: 500 13.5px/1.45 var(--sans);
+  background: var(--ink); color: var(--bg); box-shadow: 0 12px 40px rgba(0,0,0,.25);
+  opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s var(--ease);
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.toast button {
+  appearance: none; border: 0; cursor: pointer; border-radius: 9px; padding: 6px 11px;
+  font: 700 12.5px var(--sans); background: var(--bg); color: var(--ink);
+}
+.toast button.x { background: transparent; color: var(--bg); opacity: .7; padding: 6px 8px; }
+
+.help {
+  position: fixed; left: 50%; top: 50%; z-index: 96; width: min(92vw, 420px);
+  transform: translate(-50%, -46%); opacity: 0; pointer-events: none;
+  background: var(--surface); border: 1px solid var(--rule); border-radius: 18px; padding: 22px 24px;
+  box-shadow: 0 24px 80px rgba(0,0,0,.3); font-family: var(--sans); font-size: 13.5px;
+  transition: opacity .2s, transform .25s var(--ease);
+}
+body.help-open .help { opacity: 1; transform: translate(-50%, -50%); pointer-events: auto; }
+.help h4 { margin: 0 0 12px; font-family: var(--serif); font-size: 20px; }
+.help dl { display: grid; grid-template-columns: auto 1fr; gap: 9px 16px; margin: 0; align-items: center; }
+.help dt { text-align: right; white-space: nowrap; }
+.help dd { margin: 0; color: var(--ink-body); }
+
+/* ---------- Reveal on scroll ---------- */
+.js .reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
+.js .reveal.in { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+  html { scroll-behavior: auto; }
+  .js .reveal { opacity: 1; transform: none; }
+}
+
+@media print {
+  .toc, .scrim, .fab, .toast, .help, .pop, .journey, .chap-next, .hero-cta, .toy-bar, .chip-row { display: none !important; }
+  article.book { padding-left: 0 !important; }
+  .js .reveal { opacity: 1 !important; transform: none !important; }
+  figure.panel[id^="toy-"]::before { display: none; }
+  .chap-header::after { display: none; }
+}
 </style>
 </head>
 <body>
@@ -503,7 +950,16 @@ footer.colophon {
 
 <header class="topbar">
   <div class="topbar-inner">
-    <a class="brand" href="#top">ARC Counterexamples: The Story</a>
+    <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+      <button class="icon-btn" id="tocBtn" type="button" aria-label="Open table of contents" title="Contents (c)">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h12M4 10h12M4 14h8"/></svg>
+      </button>
+      <a class="brand" href="#top">
+        <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#121a24"/><circle cx="25" cy="32" r="14" fill="none" stroke="#25a18e" stroke-width="3.8"/><circle cx="39" cy="32" r="14" fill="none" stroke="#e07a38" stroke-width="3.8"/><circle cx="32" cy="32" r="4.5" fill="#e84a6f"/></svg>
+        <span class="brand-long">ARC Counterexamples: The Story</span><span class="brand-short">ARC Story</span>
+      </a>
+    </div>
+    <div class="where" id="whereNow" aria-live="polite"></div>
     <nav class="nav-links" aria-label="Book chapters">
       <a href="#prologue">Map</a>
       <a href="#ch1">1. The Trap &amp; S¹</a>
@@ -516,10 +972,27 @@ footer.colophon {
       <button class="pill-btn" id="proofsToggleBtn" type="button" title="Expand or collapse all proof drawers">
         <span id="proofsToggleText">Expand Proofs</span>
       </button>
-      <button class="pill-btn" id="themeBtn" type="button" aria-label="Toggle dark or light theme">
+      <button class="pill-btn" id="themeBtn" type="button" aria-label="Toggle dark or light theme" title="Theme (t)">
         <span id="themeIcon" aria-hidden="true">&#9790;</span>
         <span id="themeLabel">Dark</span>
       </button>
+      <button class="icon-btn" id="settingsBtn" type="button" aria-label="Reading settings" aria-expanded="false" title="Reading settings">Aa</button>
+    </div>
+    <div class="pop" id="settingsPop" role="dialog" aria-label="Reading settings">
+      <h5>Text size</h5>
+      <div class="row" id="scaleRow">
+        <button type="button" data-scale="0.9">Small</button>
+        <button type="button" data-scale="1">Normal</button>
+        <button type="button" data-scale="1.1">Large</button>
+        <button type="button" data-scale="1.2">XL</button>
+      </div>
+      <h5>Theme</h5>
+      <div class="row" id="themeRow">
+        <button type="button" data-theme-set="light">Light</button>
+        <button type="button" data-theme-set="dark">Dark</button>
+        <button type="button" data-theme-set="auto">Auto</button>
+      </div>
+      <div class="hint">Press <kbd>?</kbd> for keyboard shortcuts.</div>
     </div>
   </div>
 </header>
@@ -529,18 +1002,50 @@ footer.colophon {
   <!-- ===================================================================== -->
   <!-- HERO & PROLOGUE                                                       -->
   <!-- ===================================================================== -->
-  <header class="hero col">
+  <header class="hero wide">
+    <div class="hero-text">
     <div class="kicker">An Interactive Monograph for Representation Theorists</div>
     <h1>Spheres, Mirrors, and Odd Cycles: How the Auslander–Reiten Conjecture Fails</h1>
     <p class="dek">
       For fifty years, the Auslander–Reiten Conjecture looked unassailable. When counterexamples finally arrived—first in characteristic zero, then over every finite field including $\mathbb{F}_2$—their quiver presentations looked like alien machine code. Peel away the engineering, and the true story is astonishingly human: drifting modules imitate circles, joining two circles makes a $3$-sphere, and there are only two ways in mathematics to dispose of a $3$-sphere.
     </p>
+    <div class="hero-cta">
+      <a class="cta primary" href="#prologue">Start reading <span class="arr">&rarr;</span></a>
+      <a class="cta" id="resumeBtn" href="#" hidden>Resume where you left off <span class="arr">&rarr;</span></a>
+      <a class="cta" href="#toy-drift">Jump to the toys <span class="arr">&#9656;</span></a>
+    </div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 280 300">
+        <defs>
+          <radialGradient id="haGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="var(--indigo)" stop-opacity=".22"/>
+            <stop offset="100%" stop-color="var(--indigo)" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <circle cx="140" cy="140" r="132" fill="url(#haGlow)"/>
+        <g class="ha-ring">
+          <circle cx="140" cy="140" r="118" fill="none" stroke="var(--indigo)" stroke-width="1.6" stroke-dasharray="3 7" opacity=".7"/>
+          <ellipse cx="140" cy="140" rx="118" ry="38" fill="none" stroke="var(--indigo)" stroke-width="1.2" opacity=".35"/>
+          <ellipse cx="140" cy="140" rx="38" ry="118" fill="none" stroke="var(--indigo)" stroke-width="1.2" opacity=".35"/>
+        </g>
+        <g class="ha-c1"><circle cx="112" cy="140" r="52" fill="var(--teal-soft)" stroke="var(--teal)" stroke-width="5"/></g>
+        <g class="ha-c2"><circle cx="168" cy="140" r="52" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="5"/></g>
+        <g class="ha-orbit"><circle cx="140" cy="22" r="5.5" fill="var(--indigo)"/></g>
+        <circle class="ha-dot" cx="140" cy="140" r="9" fill="var(--rose)"/>
+        <text x="62" y="216" font-family="Newsreader, serif" font-size="22" font-weight="700" fill="var(--teal)">S¹</text>
+        <text x="196" y="216" font-family="Newsreader, serif" font-size="22" font-weight="700" fill="var(--amber)">S¹</text>
+        <text x="140" y="294" text-anchor="middle" font-family="Newsreader, serif" font-size="20" font-weight="700" fill="var(--indigo)">S¹ ∗ S¹ = S³</text>
+      </svg>
+    </div>
     <div class="meta-bar">
       <span><strong>Prerequisites:</strong> Textbook representation theory (Auslander–Reiten–Smalø / Assem–Simson–Skowroński) &amp; $D^b(\mod A)$</span>
       <span><strong>Scope:</strong> Strictly the Auslander–Reiten Conjecture (over $\mathbb{Q}$ and over $\mathbb{F}_p$)</span>
       <span><strong>Proofs:</strong> Self-contained inside collapsible drawers</span>
     </div>
   </header>
+
+  <nav class="journey wide" id="journey" aria-label="Chapters at a glance"></nav>
 
   <section id="prologue">
     <div class="col">
@@ -1508,6 +2013,8 @@ footer.colophon {
             <option value="2">Length 5  (x = 2)</option>
             <option value="3">Length 7  (x = 3)</option>
             <option value="4">Length 9  (x = 4)</option>
+            <option value="5">Length 11  (x = 5)</option>
+            <option value="6">Length 13  (x = 6)</option>
           </select>
         </label>
         <label>Cycle B ($2y+1$):
@@ -1516,6 +2023,8 @@ footer.colophon {
             <option value="2" selected>Length 5  (y = 2)</option>
             <option value="3">Length 7  (y = 3)</option>
             <option value="4">Length 9  (y = 4)</option>
+            <option value="5">Length 11  (y = 5)</option>
+            <option value="6">Length 13  (y = 6)</option>
           </select>
         </label>
         <label>Ground field:
@@ -1842,8 +2351,30 @@ footer.colophon {
 
 </article>
 
+<aside class="toc" id="toc" aria-label="Table of contents"></aside>
+<div class="scrim" id="scrim"></div>
+<button class="fab" id="fab" type="button" aria-label="Back to top" title="Back to top (g)">
+  <svg class="ring" viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" stroke="var(--rule)"/><circle id="fabRing" cx="24" cy="24" r="22" stroke="var(--teal)" stroke-dasharray="138.2" stroke-dashoffset="138.2" stroke-linecap="round"/></svg>
+  <svg class="arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 16V4M4.5 9.5 10 4l5.5 5.5"/></svg>
+</button>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="help" id="help" role="dialog" aria-label="Keyboard shortcuts">
+  <h4>Keyboard shortcuts</h4>
+  <dl>
+    <dt><kbd>n</kbd> / <kbd>p</kbd></dt><dd>Next / previous chapter</dd>
+    <dt><kbd>c</kbd></dt><dd>Table of contents</dd>
+    <dt><kbd>e</kbd></dt><dd>Expand / collapse all proofs</dd>
+    <dt><kbd>t</kbd></dt><dd>Light / dark theme</dd>
+    <dt><kbd>+</kbd> / <kbd>&minus;</kbd></dt><dd>Larger / smaller text</dd>
+    <dt><kbd>g</kbd></dt><dd>Back to top</dd>
+    <dt><kbd>?</kbd></dt><dd>This help</dd>
+    <dt><kbd>Esc</kbd></dt><dd>Close panels</dd>
+  </dl>
+</div>
+
 <script>
 (function() {
+  'use strict';
   var NS = 'http://www.w3.org/2000/svg';
   function el(tag, attrs, text) {
     var node = document.createElementNS(NS, tag);
@@ -1853,73 +2384,553 @@ footer.colophon {
     if (text !== undefined) node.textContent = text;
     return node;
   }
+  function $(id) { return document.getElementById(id); }
+  function h(tag, cls, html) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (html !== undefined) n.innerHTML = html;
+    return n;
+  }
+  function store(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+  function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
+  function delay(s) { return 'animation-delay:' + s.toFixed(2) + 's'; }
+  var root = document.documentElement;
+  var mqReduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+  function calm() { return mqReduce.matches; }
+  function whenMath(fn, tries) {
+    tries = tries || 0;
+    if (window.MathJax && MathJax.startup && MathJax.startup.promise) MathJax.startup.promise.then(fn, fn);
+    else if (tries > 24) fn();
+    else setTimeout(function() { whenMath(fn, tries + 1); }, 250);
+  }
+  var SUP = { 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
+  function kPow(d) { return d <= 0 ? '0' : d === 1 ? 'k' : 'k' + (SUP[d] || d); }
 
   /* ---------------------------------------------------------------------
-   * Theme Toggle, Expand/Collapse All Proofs, Progress Bar & Active Nav
+   * Toast
    * --------------------------------------------------------------------- */
-  var root = document.documentElement;
-  var themeBtn = document.getElementById('themeBtn');
-  var themeIcon = document.getElementById('themeIcon');
-  var themeLabel = document.getElementById('themeLabel');
+  var toastEl = $('toast'), toastTimer = null;
+  var toastSticky = false;
+  function toast(msg, actionLabel, action, ms) {
+    clearTimeout(toastTimer);
+    toastSticky = !!actionLabel;
+    toastEl.innerHTML = '';
+    toastEl.appendChild(h('span', '', msg));
+    if (actionLabel) {
+      var b = h('button', '', actionLabel);
+      b.type = 'button';
+      b.addEventListener('click', function() { hideToast(); action(); });
+      toastEl.appendChild(b);
+      var x = h('button', 'x', '&#10005;');
+      x.type = 'button';
+      x.setAttribute('aria-label', 'Dismiss');
+      x.addEventListener('click', hideToast);
+      toastEl.appendChild(x);
+    }
+    toastEl.classList.add('show');
+    toastTimer = setTimeout(hideToast, ms || 2400);
+  }
+  function hideToast() { toastEl.classList.remove('show'); }
 
+  /* ---------------------------------------------------------------------
+   * Theme, text size, settings popover
+   * --------------------------------------------------------------------- */
+  var themeIcon = $('themeIcon'), themeLabel = $('themeLabel');
+  var mqDark = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : { matches: false };
   function isDark() {
     var attr = root.getAttribute('data-theme');
     if (attr === 'dark') return true;
     if (attr === 'light') return false;
-    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    return mqDark.matches;
   }
+  function themeMode() { return root.getAttribute('data-theme') || 'auto'; }
   function syncThemeUI() {
     var dark = isDark();
     themeIcon.innerHTML = dark ? '&#9728;' : '&#9790;';
     themeLabel.textContent = dark ? 'Light' : 'Dark';
+    document.querySelectorAll('#themeRow button').forEach(function(b) {
+      b.classList.toggle('on', b.getAttribute('data-theme-set') === themeMode());
+    });
   }
-  syncThemeUI();
-  themeBtn.addEventListener('click', function() {
-    var next = isDark() ? 'light' : 'dark';
-    root.setAttribute('data-theme', next);
-    try { localStorage.setItem('arc-book-theme', next); } catch (e) {}
+  function setTheme(mode) {
+    if (mode === 'auto') { root.removeAttribute('data-theme'); store('arc-book-theme', null); }
+    else { root.setAttribute('data-theme', mode); store('arc-book-theme', mode); }
     syncThemeUI();
+  }
+  function toggleTheme() { setTheme(isDark() ? 'light' : 'dark'); }
+  $('themeBtn').addEventListener('click', toggleTheme);
+  if (mqDark.addEventListener) mqDark.addEventListener('change', syncThemeUI);
+  syncThemeUI();
+
+  var SCALES = [0.9, 1, 1.1, 1.2];
+  function curScale() { return parseFloat(getComputedStyle(root).getPropertyValue('--scale')) || 1; }
+  function syncScaleUI() {
+    var s = curScale();
+    document.querySelectorAll('#scaleRow button').forEach(function(b) {
+      b.classList.toggle('on', Math.abs(parseFloat(b.getAttribute('data-scale')) - s) < 0.01);
+    });
+  }
+  function setScale(v) {
+    v = clamp(Math.round(v * 100) / 100, 0.8, 1.4);
+    root.style.setProperty('--scale', v);
+    store('arc-book-scale', String(v));
+    syncScaleUI();
+  }
+  function bumpScale(dir) {
+    var s = curScale(), i = 0;
+    for (var j = 0; j < SCALES.length; j++) if (Math.abs(SCALES[j] - s) < Math.abs(SCALES[i] - s)) i = j;
+    i = clamp(i + dir, 0, SCALES.length - 1);
+    setScale(SCALES[i]);
+    toast('Text size: ' + ['Small', 'Normal', 'Large', 'XL'][i]);
+  }
+  document.querySelectorAll('#scaleRow button').forEach(function(b) {
+    b.addEventListener('click', function() { setScale(parseFloat(b.getAttribute('data-scale'))); });
+  });
+  document.querySelectorAll('#themeRow button').forEach(function(b) {
+    b.addEventListener('click', function() { setTheme(b.getAttribute('data-theme-set')); });
+  });
+  syncScaleUI();
+
+  var pop = $('settingsPop'), setBtn = $('settingsBtn');
+  function setPop(open) {
+    pop.classList.toggle('open', open);
+    setBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  setBtn.addEventListener('click', function(e) { e.stopPropagation(); setPop(!pop.classList.contains('open')); });
+  pop.addEventListener('click', function(e) { e.stopPropagation(); });
+  document.addEventListener('click', function() { setPop(false); });
+
+  /* ---------------------------------------------------------------------
+   * Drawers: smooth open/close, expand-all, print
+   * --------------------------------------------------------------------- */
+  var drawers = Array.prototype.slice.call(document.querySelectorAll('details.drawer'));
+  drawers.forEach(function(d) {
+    var sum = d.querySelector('summary'), body = d.querySelector('.drawer-body');
+    if (!sum || !body) return;
+    var busy = false;
+    sum.addEventListener('click', function(e) {
+      if (calm() || !body.animate) return;
+      e.preventDefault();
+      if (busy) return;
+      busy = true;
+      if (d.open) {
+        var hNow = body.offsetHeight;
+        var a = body.animate([
+          { height: hNow + 'px', opacity: 1 },
+          { height: '0px', paddingTop: '0px', paddingBottom: '0px', opacity: 0 }
+        ], { duration: 230, easing: 'ease-in' });
+        a.onfinish = function() { d.open = false; busy = false; };
+      } else {
+        d.open = true;
+        var hFull = body.offsetHeight;
+        var b = body.animate([
+          { height: '0px', paddingTop: '0px', paddingBottom: '0px', opacity: 0 },
+          { height: hFull + 'px', opacity: 1 }
+        ], { duration: 320, easing: 'cubic-bezier(.2,.7,.2,1)' });
+        b.onfinish = function() { busy = false; };
+      }
+    });
   });
 
-  var proofsBtn = document.getElementById('proofsToggleBtn');
-  var proofsTxt = document.getElementById('proofsToggleText');
+  var proofsTxt = $('proofsToggleText');
   var allOpen = false;
-  proofsBtn.addEventListener('click', function() {
+  function toggleAllDrawers() {
     allOpen = !allOpen;
-    document.querySelectorAll('details.drawer').forEach(function(d) { d.open = allOpen; });
+    drawers.forEach(function(d) { d.open = allOpen; });
     proofsTxt.textContent = allOpen ? 'Collapse Proofs' : 'Expand Proofs';
+    toast(allOpen ? 'All ' + drawers.length + ' drawers opened' : 'All drawers closed');
+  }
+  $('proofsToggleBtn').addEventListener('click', toggleAllDrawers);
+
+  var printOpened = [];
+  window.addEventListener('beforeprint', function() {
+    printOpened = drawers.filter(function(d) { return !d.open; });
+    printOpened.forEach(function(d) { d.open = true; });
+  });
+  window.addEventListener('afterprint', function() {
+    printOpened.forEach(function(d) { d.open = false; });
+    printOpened = [];
   });
 
-  var progressBar = document.getElementById('progressBar');
+  /* ---------------------------------------------------------------------
+   * Chapter metadata, journey cards, TOC, heading anchors, chapter nav
+   * --------------------------------------------------------------------- */
+  var CH = [
+    { id: 'prologue', tag: 'Prologue', short: 'The Question & the Grand Map', c: 'var(--teal)' },
+    { id: 'ch1', tag: 'Ch. 1', short: 'The Trap & the Hidden Circle', c: 'var(--teal)' },
+    { id: 'ch2', tag: 'Ch. 2', short: 'Char 0: Join, S³ & Path Space', c: 'var(--rose)' },
+    { id: 'ch3', tag: 'Ch. 3', short: 'Char p & the Two Species', c: 'var(--amber)' },
+    { id: 'ch4', tag: 'Ch. 4', short: 'Mirrors, Odd Cycles & 𝔽₂', c: 'var(--indigo)' },
+    { id: 'ch5', tag: 'Ch. 5', short: 'Periodic Table & Open Horizons', c: 'var(--green)' }
+  ];
+  CH.forEach(function(ch, i) {
+    ch.sec = $(ch.id);
+    ch.i = i;
+    var txt = ch.sec ? ch.sec.textContent : '';
+    var words = (txt.match(/\S+/g) || []).length;
+    ch.min = Math.max(2, Math.round(words / 160));
+    ch.toys = ch.sec ? ch.sec.querySelectorAll('figure[id^="toy-"]').length : 0;
+    ch.drawers = ch.sec ? ch.sec.querySelectorAll('details.drawer').length : 0;
+    var hd = ch.sec && ch.sec.querySelector('.chap-header');
+    if (hd) hd.setAttribute('data-num', String(i).padStart(2, '0'));
+  });
+  CH = CH.filter(function(ch) { return ch.sec; });
+
+  function metaLine(ch) {
+    var bits = ['~' + ch.min + ' min'];
+    if (ch.toys) bits.push(ch.toys + (ch.toys > 1 ? ' toys' : ' toy'));
+    if (ch.drawers) bits.push(ch.drawers + (ch.drawers > 1 ? ' drawers' : ' drawer'));
+    return bits.join(' · ');
+  }
+
+  // Journey cards
+  var journey = $('journey');
+  CH.forEach(function(ch) {
+    var a = h('a', 'jcard');
+    a.href = '#' + ch.id;
+    a.style.setProperty('--c', ch.c);
+    a.innerHTML = '<span class="jnum">' + ch.tag + '</span><span class="jtitle">' + ch.short +
+      '</span><span class="jmeta">' + metaLine(ch) + '</span><span class="jbar"><i></i></span>';
+    ch.jcard = a;
+    ch.jbar = a.querySelector('.jbar i');
+    journey.appendChild(a);
+  });
+
+  // Heading anchors + ids
+  var usedIds = {};
+  document.querySelectorAll('article.book h3').forEach(function(h3) {
+    if (!h3.id) {
+      var base = h3.textContent.replace(/\$[^$]*\$/g, ' ').toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48) || 'section';
+      var id = base, n = 2;
+      while (usedIds[id] || document.getElementById(id)) id = base + '-' + (n++);
+      h3.id = id;
+    }
+    usedIds[h3.id] = true;
+  });
+
+  // TOC
+  var toc = $('toc');
+  var tocHead = h('div', 'toc-title', '<span>Contents</span>');
+  var closeBtn = h('button', 'icon-btn toc-close', '&#10005;');
+  closeBtn.type = 'button';
+  closeBtn.setAttribute('aria-label', 'Close contents');
+  tocHead.appendChild(closeBtn);
+  toc.appendChild(tocHead);
+  var tocList = h('ol');
+  toc.appendChild(tocList);
+  var RING = 2 * Math.PI * 15;
+  CH.forEach(function(ch) {
+    var li = h('li', 'toc-ch');
+    li.style.setProperty('--c', ch.c);
+    var a = h('a');
+    a.href = '#' + ch.id;
+    a.innerHTML = '<span class="toc-num">' + (ch.i === 0 ? '◆' : ch.i) +
+      '<svg viewBox="0 0 34 34"><circle cx="17" cy="17" r="15" stroke-dasharray="' + RING.toFixed(1) +
+      '" stroke-dashoffset="' + RING.toFixed(1) + '"/></svg></span><span>' + ch.short +
+      '<span class="toc-sub">' + metaLine(ch) + '</span></span>';
+    li.appendChild(a);
+    ch.ring = a.querySelector('circle');
+    ch.li = li;
+    var wrap = h('div', 'toc-subwrap');
+    var sub = h('ol');
+    ch.entries = [];
+    ch.sec.querySelectorAll('h3, figure.panel[id]').forEach(function(node) {
+      var label, tag = '';
+      if (node.tagName === 'H3') {
+        label = node.innerHTML;
+      } else {
+        var t = node.querySelector('.panel-title');
+        if (!t) return;
+        label = t.innerHTML.replace(/^\s*Interactive Toy \d+:\s*/, '');
+        tag = /^toy-/.test(node.id) ? 'Toy' : 'Fig';
+      }
+      var sli = h('li');
+      var sa = h('a', '', (tag ? '<span class="toc-tag">' + tag + '</span>' : '') + label);
+      sa.href = '#' + node.id;
+      sli.appendChild(sa);
+      sub.appendChild(sli);
+      ch.entries.push({ node: node, link: sa });
+    });
+    wrap.appendChild(sub);
+    if (ch.entries.length) li.appendChild(wrap);
+    tocList.appendChild(li);
+  });
+  toc.appendChild(h('div', 'toc-foot', 'Press <kbd>?</kbd> for shortcuts.'));
+
+  // Heading anchor links (after TOC copied the headings)
+  document.querySelectorAll('article.book h3').forEach(function(h3) {
+    var a = h('a', 'h-anchor', '#');
+    a.href = '#' + h3.id;
+    a.setAttribute('aria-label', 'Copy link to this section');
+    a.addEventListener('click', function(e) {
+      e.preventDefault();
+      var url = location.href.split('#')[0] + '#' + h3.id;
+      history.replaceState(null, '', '#' + h3.id);
+      h3.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' });
+      if (navigator.clipboard) navigator.clipboard.writeText(url).then(function() { toast('Link copied'); }, function() {});
+    });
+    h3.insertBefore(a, h3.firstChild);
+  });
+
+  // TOC open/close (small screens)
+  function setToc(open) { document.body.classList.toggle('toc-open', open); }
+  $('tocBtn').addEventListener('click', function() { setToc(true); });
+  closeBtn.addEventListener('click', function() { setToc(false); });
+  $('scrim').addEventListener('click', function() { setToc(false); setHelp(false); });
+  toc.addEventListener('click', function(e) { if (e.target.closest('a')) setToc(false); });
+
+  // Chapter-end navigation
+  CH.forEach(function(ch, i) {
+    var nav = h('nav', 'chap-next col');
+    nav.setAttribute('aria-label', 'Chapter navigation');
+    if (i > 0) {
+      var p = CH[i - 1];
+      var pa = h('a', 'prev', '<span class="dir">&larr; Previous · ' + p.tag + '</span><span class="t">' + p.short + '</span>');
+      pa.href = '#' + p.id;
+      pa.style.setProperty('--c', p.c);
+      nav.appendChild(pa);
+    }
+    var nx = CH[i + 1];
+    var na = nx
+      ? h('a', 'next', '<span class="dir">Next · ' + nx.tag + ' &rarr;</span><span class="t">' + nx.short + '</span>')
+      : h('a', 'next', '<span class="dir">The end · back to the map &uarr;</span><span class="t">The Grand Map</span>');
+    na.href = nx ? '#' + nx.id : '#fig-roadmap';
+    na.style.setProperty('--c', nx ? nx.c : CH[0].c);
+    nav.appendChild(na);
+    ch.sec.appendChild(nav);
+  });
+
+  /* ---------------------------------------------------------------------
+   * Scroll: progress bar, scroll spy, per-chapter progress, resume point
+   * --------------------------------------------------------------------- */
+  var progressBar = $('progressBar');
   var navAnchors = Array.prototype.slice.call(document.querySelectorAll('.nav-links a'));
-  var trackedSecs = navAnchors.map(function(a) {
-    return document.querySelector(a.getAttribute('href'));
-  }).filter(Boolean);
+  var whereNow = $('whereNow');
+  var topbar = document.querySelector('.topbar');
+  var fab = $('fab'), fabRing = $('fabRing');
+  var FAB_C = 2 * Math.PI * 22;
+  var curIdx = -1, ticking = false;
 
-  function onScroll() {
-    var docH = document.documentElement.scrollHeight - window.innerHeight;
-    var pct = docH > 0 ? Math.min(100, Math.max(0, (window.scrollY / docH) * 100)) : 0;
-    progressBar.style.width = pct + '%';
+  function update() {
+    ticking = false;
+    var y = window.scrollY, vh = window.innerHeight;
+    var docH = root.scrollHeight - vh;
+    var pct = docH > 0 ? clamp(y / docH, 0, 1) : 0;
+    progressBar.style.width = (pct * 100) + '%';
+    fabRing.setAttribute('stroke-dashoffset', (FAB_C * (1 - pct)).toFixed(1));
+    fab.classList.toggle('show', y > 700);
 
-    var cur = trackedSecs[0];
-    for (var i = 0; i < trackedSecs.length; i++) {
-      if (trackedSecs[i].getBoundingClientRect().top <= 130) cur = trackedSecs[i];
+    var idx = -1;
+    var tops = CH.map(function(ch) { return ch.sec.getBoundingClientRect().top + y; });
+    tops.push(root.scrollHeight);
+    for (var i = 0; i < CH.length; i++) {
+      if (tops[i] <= y + 140) idx = i;
+      var span = Math.max(1, tops[i + 1] - tops[i]);
+      var p = clamp((y + vh * 0.5 - tops[i]) / span, 0, 1);
+      if (pct > 0.995) p = 1;
+      CH[i].jbar.style.width = (p * 100).toFixed(1) + '%';
+      CH[i].jcard.classList.toggle('done', p >= 0.98);
+      CH[i].ring.setAttribute('stroke-dashoffset', (RING * (1 - p)).toFixed(1));
     }
-    if (cur) {
+    if (idx !== curIdx) {
+      curIdx = idx;
+      CH.forEach(function(ch, i) { ch.li.classList.toggle('active', i === idx); });
+      var cur = CH[idx];
       navAnchors.forEach(function(a) {
-        a.classList.toggle('active', a.getAttribute('href') === '#' + cur.id);
+        a.classList.toggle('active', !!cur && a.getAttribute('href') === '#' + cur.id);
       });
+      if (cur) {
+        whereNow.innerHTML = '<b>' + cur.tag + '</b>' + cur.short;
+        topbar.style.setProperty('--accent-now', cur.c);
+        fabRing.setAttribute('stroke', cur.c);
+      } else {
+        whereNow.textContent = '';
+      }
     }
+    if (idx >= 0) {
+      var here = null;
+      CH[idx].entries.forEach(function(en) {
+        if (en.node.getBoundingClientRect().top <= 160) here = en;
+      });
+      CH[idx].entries.forEach(function(en) { en.link.classList.toggle('here', en === here); });
+    }
+  }
+  var startY = window.scrollY;
+  function onScroll() {
+    if (!ticking) { ticking = true; requestAnimationFrame(update); }
+    if (toastSticky && Math.abs(window.scrollY - startY) > 500) { toastSticky = false; hideToast(); }
+    saveSpot();
   }
   window.addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
+  window.addEventListener('resize', onScroll);
+  update();
+
+  fab.addEventListener('click', function() { window.scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' }); });
+
+  // Remember reading position
+  var spotTimer = null;
+  function saveSpot() {
+    clearTimeout(spotTimer);
+    spotTimer = setTimeout(function() {
+      if (window.scrollY < 900) return;
+      var best = null;
+      document.querySelectorAll('article.book h3[id], article.book figure.panel[id], article.book section[id]').forEach(function(n) {
+        if (n.getBoundingClientRect().top <= 140) best = n;
+      });
+      if (best) store('arc-book-spot', best.id);
+    }, 500);
+  }
+  function goTo(id) {
+    var t = $(id);
+    if (!t) return;
+    whenMath(function() { t.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' }); });
+  }
+  var spot = load('arc-book-spot');
+  var spotEl = spot && $(spot);
+  if (spotEl && !location.hash) {
+    var resume = $('resumeBtn');
+    resume.hidden = false;
+    resume.href = '#' + spot;
+    resume.addEventListener('click', function(e) { e.preventDefault(); goTo(spot); });
+    var spotCh = CH.filter(function(ch) { return ch.sec.contains(spotEl); })[0];
+    setTimeout(function() {
+      if (window.scrollY > 300) return;
+      toast('Welcome back! Continue in ' + (spotCh ? spotCh.tag + ' · ' + spotCh.short : 'the book') + '?', 'Resume', function() { goTo(spot); }, 8000);
+    }, 900);
+  }
+  if (location.hash && $(location.hash.slice(1))) {
+    whenMath(function() { var t = $(location.hash.slice(1)); if (t) t.scrollIntoView(); });
+  }
+
+  /* ---------------------------------------------------------------------
+   * Reveal on scroll
+   * --------------------------------------------------------------------- */
+  var revealSel = '.callout, .voice-box, figure.panel, .card, details.drawer, .table-wrap, .author-note, .chap-next, .jcard';
+  if ('IntersectionObserver' in window) {
+    var revObs = new IntersectionObserver(function(entries) {
+      entries.forEach(function(en) {
+        if (en.isIntersecting) { en.target.classList.add('in'); revObs.unobserve(en.target); }
+      });
+    }, { rootMargin: '0px 0px -6% 0px' });
+    document.querySelectorAll(revealSel).forEach(function(n, i) {
+      if (n.closest('.drawer-body')) return;
+      n.classList.add('reveal');
+      if (n.classList.contains('jcard')) n.style.transitionDelay = (0.07 * Array.prototype.indexOf.call(n.parentNode.children, n)).toFixed(2) + 's';
+      revObs.observe(n);
+    });
+  }
+  function onFirstView(node, fn) {
+    if (!node) return;
+    if (!('IntersectionObserver' in window)) return;
+    var o = new IntersectionObserver(function(entries) {
+      if (entries[0].isIntersecting) { o.disconnect(); fn(); }
+    }, { threshold: 0.35 });
+    o.observe(node);
+  }
+
+  // Wrap diagrams so they can scroll sideways on small screens
+  document.querySelectorAll('article.book svg.diagram').forEach(function(svg) {
+    var w = h('div', 'svg-scroll');
+    svg.parentNode.insertBefore(w, svg);
+    w.appendChild(svg);
+  });
+
+  /* ---------------------------------------------------------------------
+   * Keyboard shortcuts & help
+   * --------------------------------------------------------------------- */
+  function setHelp(open) { document.body.classList.toggle('help-open', open); }
+  function jumpChapter(dir) {
+    var i = clamp((curIdx < 0 ? -1 : curIdx) + dir, 0, CH.length - 1);
+    if (dir < 0 && curIdx >= 0) {
+      var top = CH[curIdx].sec.getBoundingClientRect().top;
+      if (top < -200) i = curIdx;
+    }
+    CH[i].sec.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' });
+  }
+  document.addEventListener('keydown', function(e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    var t = e.target;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+    var k = e.key;
+    if (k === 'Escape') { setHelp(false); setToc(false); setPop(false); return; }
+    if (k === '?') { setHelp(!document.body.classList.contains('help-open')); }
+    else if (k === 'n' || k === 'j') { jumpChapter(1); }
+    else if (k === 'p' || k === 'k') { jumpChapter(-1); }
+    else if (k === 'c') { setToc(!document.body.classList.contains('toc-open')); }
+    else if (k === 'e') { toggleAllDrawers(); }
+    else if (k === 't') { toggleTheme(); toast(isDark() ? 'Dark theme' : 'Light theme'); }
+    else if (k === '+' || k === '=') { bumpScale(1); }
+    else if (k === '-' || k === '_') { bumpScale(-1); }
+    else if (k === 'g') { window.scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' }); }
+    else return;
+    e.preventDefault();
+  });
+
+  /* ---------------------------------------------------------------------
+   * Shared toy helpers
+   * --------------------------------------------------------------------- */
+  function wireSegGroup(groupId, attr, onPick) {
+    var grp = $(groupId);
+    var btns = Array.prototype.slice.call(grp.querySelectorAll('button[' + attr + ']'));
+    function pick(btn, focus) {
+      btns.forEach(function(b) {
+        var on = b === btn;
+        b.classList.toggle('active', on);
+        b.setAttribute('role', 'tab');
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+        b.tabIndex = on ? 0 : -1;
+      });
+      if (focus) btn.focus();
+      onPick(btn.getAttribute(attr));
+    }
+    grp.addEventListener('click', function(e) {
+      var btn = e.target.closest('button[' + attr + ']');
+      if (btn) pick(btn);
+    });
+    grp.addEventListener('keydown', function(e) {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      var i = btns.indexOf(document.activeElement);
+      if (i < 0) return;
+      e.preventDefault();
+      pick(btns[(i + (e.key === 'ArrowRight' ? 1 : btns.length - 1)) % btns.length], true);
+    });
+    btns.forEach(function(b) {
+      b.setAttribute('role', 'tab');
+      b.setAttribute('aria-selected', b.classList.contains('active') ? 'true' : 'false');
+      b.tabIndex = b.classList.contains('active') ? 0 : -1;
+    });
+    return {
+      current: function() { var a = grp.querySelector('.active'); return a && a.getAttribute(attr); }
+    };
+  }
+  function toyBar(afterNode, hint, label, onPlay) {
+    var bar = h('div', 'toy-bar');
+    bar.appendChild(h('span', 'toy-hint', hint));
+    var b = h('button', 'play-btn', '&#9654; ' + label);
+    b.type = 'button';
+    b.addEventListener('click', onPlay);
+    bar.appendChild(b);
+    if (afterNode.parentNode.classList.contains('svg-scroll')) afterNode = afterNode.parentNode;
+    afterNode.parentNode.insertBefore(bar, afterNode.nextSibling);
+    return bar;
+  }
+  function flashNote(n) {
+    n.classList.remove('flash');
+    void n.offsetWidth;
+    n.classList.add('flash');
+  }
+  function later(fn, ms, token) {
+    setTimeout(function() { if (!token || token.alive) fn(); }, calm() ? 0 : ms);
+  }
 
   /* ---------------------------------------------------------------------
    * Interactive Toy 1: Syzygy Drift Explorer on H_q
    * --------------------------------------------------------------------- */
-  var driftArena = document.getElementById('driftArena');
-  var driftBars = document.getElementById('driftBars');
-  var driftNote = document.getElementById('driftNote');
+  var driftArena = $('driftArena');
+  var driftBars = $('driftBars');
+  var driftNote = $('driftNote');
   var driftModes = {
     q1: {
       ext: [1, 1, 1, 1, 1, 1],
@@ -1938,73 +2949,120 @@ footer.colophon {
       note: '<strong>True ARC Witness (Theorem 1.1):</strong> Every syzygy ΩⁿM must be rigid (Ext¹ = 0, isolated open orbit—no curve to slide along!), and none may repeat. By Voigt\'s lemma, ΩⁿM gets evicted to higher and higher module dimensions: <strong>dim ΩⁿM → ∞</strong>!'
     }
   };
+  var driftRun = { alive: false };
+  var CX = 155, CY = 112, R = 70;
+  function onCircle(deg, r) {
+    var a = deg * Math.PI / 180;
+    return { x: CX + (r || R) * Math.cos(a), y: CY + (r || R) * Math.sin(a) };
+  }
+  function arcPath(a0, a1) {
+    var p = onCircle(a0), q = onCircle(a1);
+    var large = (a1 - a0) > 180 ? 1 : 0;
+    return 'M' + p.x.toFixed(1) + ',' + p.y.toFixed(1) + ' A' + R + ',' + R + ' 0 ' + large + ' 1 ' + q.x.toFixed(1) + ',' + q.y.toFixed(1);
+  }
+  function travel(parent, d, color, beginMs, durS, token) {
+    if (calm()) return;
+    var tok = el('circle', { r: 5, fill: color, class: 'fade', style: delay(beginMs / 1000) });
+    var mo = el('animateMotion', { dur: durS + 's', repeatCount: 'indefinite', begin: 'indefinite', path: d, rotate: 'auto' });
+    tok.appendChild(mo);
+    parent.appendChild(tok);
+    later(function() { if (mo.beginElement && tok.isConnected) mo.beginElement(); }, beginMs, token);
+  }
 
   function renderDrift(mode) {
+    driftRun.alive = false;
+    var run = driftRun = { alive: true };
     driftArena.innerHTML = '';
     driftBars.innerHTML = '';
     var cfg = driftModes[mode];
+    var STEP = 0.32;
 
     if (mode !== 'arc') {
       driftArena.appendChild(el('circle', {
-        cx: 155, cy: 112, r: 70, fill: 'none',
+        cx: CX, cy: CY, r: R, fill: 'none', class: 'fade',
         stroke: 'var(--rule-strong)', 'stroke-width': 2.2, 'stroke-dasharray': '5 4'
       }));
       driftArena.appendChild(el('text', {
-        x: 155, y: 202, 'text-anchor': 'middle', 'font-size': 12, fill: 'var(--muted)'
+        x: CX, y: 202, 'text-anchor': 'middle', 'font-size': 12, fill: 'var(--muted)'
       }, 'ℙ¹ curve of 2-dim modules {V_μ}'));
 
-      var angles = mode === 'q1' ? [-90] :
-                   mode === 'q3' ? [-90, 30, 150] :
-                   [-115, -55, -5, 40, 78, 108, 132];
-      for (var i = 0; i < angles.length; i++) {
-        var rad = angles[i] * Math.PI / 180;
-        var x = 155 + 70 * Math.cos(rad);
-        var y = 112 + 70 * Math.sin(rad);
-        if (i > 0) {
-          var prev = angles[i - 1] * Math.PI / 180;
-          var x0 = 155 + 70 * Math.cos(prev);
-          var y0 = 112 + 70 * Math.sin(prev);
-          driftArena.appendChild(el('line', {
-            x1: x0, y1: y0, x2: x, y2: y,
-            stroke: 'var(--teal)', 'stroke-width': 2, opacity: 0.7
+      if (mode === 'q1') {
+        var p0 = onCircle(-90);
+        driftArena.appendChild(el('circle', { cx: p0.x, cy: p0.y, r: 13, fill: 'var(--rose-soft)', stroke: 'var(--rose)', 'stroke-width': 1.5, class: 'throb' }));
+        var loopD = 'M' + (p0.x - 6) + ',' + (p0.y - 8) + ' C' + (p0.x - 30) + ',' + (p0.y - 46) + ' ' + (p0.x + 30) + ',' + (p0.y - 46) + ' ' + (p0.x + 6) + ',' + (p0.y - 8);
+        driftArena.appendChild(el('path', { d: loopD, fill: 'none', stroke: 'var(--rose)', 'stroke-width': 2, pathLength: 1, class: 'draw', style: delay(0.2) }));
+        travel(driftArena, loopD, 'var(--rose)', 700, 1.2, run);
+        driftArena.appendChild(el('circle', { cx: p0.x, cy: p0.y, r: 7.5, fill: 'var(--rose)', class: 'pop' }));
+        driftArena.appendChild(el('text', { x: p0.x + 44, y: p0.y - 18, 'font-size': 11.5, 'font-weight': 700, fill: 'var(--rose)', class: 'fade', style: delay(0.5) }, 'Ω returns: ΩⁿV ≅ V'));
+      } else {
+        var angles = mode === 'q3' ? [-90, 30, 150] : [-115, -55, -5, 40, 78, 108, 132];
+        var full = '';
+        for (var i = 0; i < angles.length; i++) {
+          var pt = onCircle(angles[i]);
+          if (i > 0) {
+            var seg = arcPath(angles[i - 1], angles[i]);
+            full += (full ? ' ' : '') + (full ? seg.replace(/^M[^A]*/, '') : seg);
+            driftArena.appendChild(el('path', {
+              d: seg, fill: 'none', stroke: 'var(--teal)', 'stroke-width': 3, 'stroke-linecap': 'round',
+              pathLength: 1, class: 'draw', style: delay(i * STEP - 0.12)
+            }));
+          }
+          driftArena.appendChild(el('circle', {
+            cx: pt.x, cy: pt.y, r: i === 0 ? 7.5 : Math.max(4, 7 - i * 0.45),
+            fill: i === 0 ? 'var(--rose)' : 'var(--teal)', class: 'pop', style: delay(i * STEP)
           }));
+          if (i < 4) {
+            var lp = onCircle(angles[i], 92);
+            driftArena.appendChild(el('text', {
+              x: lp.x, y: lp.y + 4, 'text-anchor': 'middle', 'font-size': 11.5, 'font-weight': 700,
+              class: 'fade', style: delay(i * STEP)
+            }, 'Ω' + i));
+          }
         }
-        if (mode === 'q3' && i === 2) {
-          var r0 = angles[0] * Math.PI / 180;
-          driftArena.appendChild(el('line', {
-            x1: x, y1: y, x2: 155 + 70 * Math.cos(r0), y2: 112 + 70 * Math.sin(r0),
-            stroke: 'var(--rose)', 'stroke-width': 2, 'stroke-dasharray': '4 3'
+        var tEnd = angles.length * STEP;
+        if (mode === 'q3') {
+          var back = arcPath(150, 270);
+          driftArena.appendChild(el('path', {
+            d: back, fill: 'none', stroke: 'var(--rose)', 'stroke-width': 3, 'stroke-linecap': 'round',
+            pathLength: 1, class: 'draw', style: delay(tEnd - 0.1)
           }));
-        }
-        driftArena.appendChild(el('circle', {
-          cx: x, cy: y, r: i === 0 ? 7.5 : Math.max(4, 7 - i * 0.45),
-          fill: i === 0 ? 'var(--rose)' : 'var(--teal)'
-        }));
-        if (i < 4) {
-          var lx = 155 + 93 * Math.cos(rad);
-          var ly = 116 + 90 * Math.sin(rad);
-          driftArena.appendChild(el('text', {
-            x: lx, y: ly, 'text-anchor': 'middle', 'font-size': 11.5, 'font-weight': 700
-          }, mode === 'q1' ? 'ΩⁿV (all n)' : 'Ω' + i));
+          var cyc = arcPath(-90, 30) + ' ' + arcPath(30, 150).replace(/^M[^A]*/, '') + ' ' + back.replace(/^M[^A]*/, '');
+          travel(driftArena, cyc, 'var(--rose)', (tEnd + 0.5) * 1000, 2.4, run);
+          driftArena.appendChild(el('text', { x: CX, y: CY + 4, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700, fill: 'var(--rose)', class: 'fade', style: delay(tEnd + 0.3) }, 'Ω³ ≅ id'));
+        } else {
+          [150, 164, 175].forEach(function(a, j) {
+            var g = onCircle(a);
+            driftArena.appendChild(el('circle', { cx: g.x, cy: g.y, r: 2.6 - j * 0.5, fill: 'var(--teal)', opacity: 0.55 - j * 0.15, class: 'fade', style: delay(tEnd + j * 0.15) }));
+          });
+          travel(driftArena, full, 'var(--teal)', (tEnd + 0.4) * 1000, 3.2, run);
+          driftArena.appendChild(el('text', { x: CX, y: CY + 4, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700, fill: 'var(--teal)', class: 'fade', style: delay(tEnd + 0.3) }, 'never returns'));
         }
       }
     } else {
       var radii = [24, 42, 60, 78];
+      var prev = null;
       for (var s = 0; s < radii.length; s++) {
         driftArena.appendChild(el('ellipse', {
-          cx: 155, cy: 112, rx: radii[s] * 1.45, ry: radii[s] * 0.92,
-          fill: 'none', stroke: 'var(--rule)', 'stroke-width': 1.4
+          cx: CX, cy: CY, rx: radii[s] * 1.45, ry: radii[s] * 0.92,
+          fill: 'none', stroke: 'var(--rule)', 'stroke-width': 1.4, class: 'fade', style: delay(s * 0.3)
         }));
         var ang = (-135 + s * 48) * Math.PI / 180;
-        var px = 155 + radii[s] * 1.45 * Math.cos(ang);
-        var py = 112 + radii[s] * 0.92 * Math.sin(ang);
-        driftArena.appendChild(el('circle', { cx: px, cy: py, r: 6.5, fill: 'var(--green)' }));
+        var px = CX + radii[s] * 1.45 * Math.cos(ang);
+        var py = CY + radii[s] * 0.92 * Math.sin(ang);
+        if (prev) {
+          driftArena.appendChild(el('path', {
+            d: 'M' + prev.x.toFixed(1) + ',' + prev.y.toFixed(1) + ' Q' + ((prev.x + px) / 2 + 10).toFixed(1) + ',' + ((prev.y + py) / 2 - 22).toFixed(1) + ' ' + px.toFixed(1) + ',' + py.toFixed(1),
+            fill: 'none', stroke: 'var(--green)', 'stroke-width': 1.8, 'stroke-dasharray': '1', pathLength: 1, class: 'draw', style: delay(s * 0.3 - 0.15), opacity: 0.7
+          }));
+        }
+        driftArena.appendChild(el('circle', { cx: px, cy: py, r: 6.5, fill: 'var(--green)', class: 'pop', style: delay(s * 0.3) }));
         driftArena.appendChild(el('text', {
-          x: px + 16, y: py + 4, 'font-size': 11.5, 'font-weight': 700, fill: 'var(--green)'
+          x: px + 16, y: py + 4, 'font-size': 11.5, 'font-weight': 700, fill: 'var(--green)', class: 'fade', style: delay(s * 0.3)
         }, 'Ω' + s + ' (rigid)'));
+        prev = { x: px, y: py };
       }
       driftArena.appendChild(el('text', {
-        x: 155, y: 202, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 600, fill: 'var(--green)'
+        x: CX, y: 202, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 600, fill: 'var(--green)'
       }, 'Jumping across growing dimension strata: dim ΩⁿM → ∞'));
     }
 
@@ -2014,11 +3072,15 @@ footer.colophon {
       var bh = val > 0 ? 105 : 10;
       var by = 156 - bh;
       var col = n === 0 ? 'var(--indigo)' : (val > 0 ? 'var(--rose)' : 'var(--green)');
-      driftBars.appendChild(el('rect', {
-        x: bx, y: by, width: 38, height: bh, rx: 6, fill: col, opacity: val > 0 ? 0.88 : 0.45
-      }));
+      var bar = el('rect', {
+        x: bx, y: by, width: 38, height: bh, rx: 6, fill: col, opacity: val > 0 ? 0.88 : 0.45,
+        class: 'grow', style: delay(0.15 + n * 0.09)
+      });
+      bar.appendChild(el('title', {}, 'Ext' + n + '(M, M) = ' + (val > 0 ? 'k' : '0') + (n === 0 ? '  (identity)' : val > 0 ? '  — blocks ARC' : '  — vanishes')));
+      driftBars.appendChild(bar);
       driftBars.appendChild(el('text', {
-        x: bx + 19, y: by - 8, 'text-anchor': 'middle', 'font-size': 12.5, 'font-weight': 700, fill: col
+        x: bx + 19, y: by - 8, 'text-anchor': 'middle', 'font-size': 12.5, 'font-weight': 700, fill: col,
+        class: 'fade', style: delay(0.4 + n * 0.09)
       }, val > 0 ? 'k' : '0'));
       driftBars.appendChild(el('text', {
         x: bx + 19, y: 178, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 600
@@ -2029,15 +3091,12 @@ footer.colophon {
     }, mode === 'arc' ? 'All Ext^{>0}(M, M) = 0 — ARC broken!' : 'Any red bar in degree n ≥ 1 blocks ARC'));
 
     driftNote.innerHTML = cfg.note;
+    flashNote(driftNote);
   }
-
-  document.getElementById('driftBtns').addEventListener('click', function(e) {
-    var btn = e.target.closest('button[data-mode]');
-    if (!btn) return;
-    document.querySelectorAll('#driftBtns .seg-btn').forEach(function(b) { b.classList.toggle('active', b === btn); });
-    renderDrift(btn.getAttribute('data-mode'));
-  });
+  var driftSeg = wireSegGroup('driftBtns', 'data-mode', renderDrift);
+  toyBar($('driftSvg'), 'Tip: click a tab, or use ← → keys on the tabs.', 'Replay', function() { renderDrift(driftSeg.current()); });
   renderDrift('qinf');
+  onFirstView($('toy-drift'), function() { renderDrift(driftSeg.current()); });
 
   /* ---------------------------------------------------------------------
    * Interactive Toy 2: Algebraic Join Studio (p + q + 1 rule)
@@ -2050,27 +3109,47 @@ footer.colophon {
     dual: { name: 'Dual-Number Witness', ext: [], sg: [-1] },
     poly: { name: 'Truncated k[x]/(x³) simple', ext: [1, 2], sg: [-2, -1, 1, 2] }
   };
-  var joinOut = document.getElementById('joinSvgOut');
-  var joinNote = document.getElementById('joinNote');
-  var sel1 = document.getElementById('joinSel1');
-  var sel2 = document.getElementById('joinSel2');
+  var joinOut = $('joinSvgOut');
+  var joinNote = $('joinNote');
+  var sel1 = $('joinSel1');
+  var sel2 = $('joinSel2');
 
   function combineJoin(arr1, arr2) {
-    var counts = {};
+    var counts = {}, from = {};
     arr1.forEach(function(p) {
       arr2.forEach(function(q) {
         var d = p + q + 1;
         counts[d] = (counts[d] || 0) + 1;
+        (from[d] = from[d] || []).push(p + ' + ' + q + ' + 1');
       });
     });
-    return counts;
+    return { counts: counts, from: from };
   }
+
+  var presets = [
+    ['s1', 's1', 'S¹ ∗ S¹ = S³'],
+    ['s1', 's3', 'S¹ ∗ S³'],
+    ['s3', 's5', 'S³ ∗ S⁵'],
+    ['pt', 'poly', 'Seed ∗ anything'],
+    ['dual', 's1', 'Dual ∗ S¹']
+  ];
+  var chipRow = h('div', 'chip-row', '<span class="lbl">Try</span>');
+  var chips = presets.map(function(pr) {
+    var c = h('button', 'chip', pr[2]);
+    c.type = 'button';
+    c.addEventListener('click', function() { sel1.value = pr[0]; sel2.value = pr[1]; renderJoin(); });
+    chipRow.appendChild(c);
+    return c;
+  });
+  var joinControls = sel1.closest('.toy-controls');
+  joinControls.parentNode.insertBefore(chipRow, joinControls.nextSibling);
 
   function renderJoin() {
     var a = joinData[sel1.value];
     var b = joinData[sel2.value];
-    var extJoin = combineJoin(a.ext, b.ext);
-    var sgJoin = combineJoin(a.sg, b.sg);
+    var extJ = combineJoin(a.ext, b.ext);
+    var sgJ = combineJoin(a.sg, b.sg);
+    chips.forEach(function(c, i) { c.classList.toggle('on', presets[i][0] === sel1.value && presets[i][1] === sel2.value); });
 
     joinOut.innerHTML = '';
     joinOut.appendChild(el('text', {
@@ -2080,37 +3159,41 @@ footer.colophon {
     var degs = [-1, 0, 1, 2, 3, 4, 5, 6, 7];
     joinOut.appendChild(el('text', { x: 0, y: 74, 'font-size': 12.5, 'font-weight': 700, fill: 'var(--indigo)' }, 'Ext*(X,X)'));
     joinOut.appendChild(el('text', { x: 0, y: 144, 'font-size': 12.5, 'font-weight': 700, fill: 'var(--teal)' }, 'Hom_sg'));
+    var why = el('text', { x: 235, y: 197, 'text-anchor': 'middle', 'font-size': 11.5, 'font-weight': 600, fill: 'var(--muted)' },
+      'Hover a box to see which (p, q) pairs land there');
 
+    function cell(d, cy, dim, from, kind) {
+      var cx = 104 + degs.indexOf(d) * 44;
+      var on = dim > 0;
+      var hue = kind === 'ext' ? 'var(--indigo)' : (d > 0 ? 'var(--rose)' : 'var(--teal)');
+      var soft = kind === 'ext' ? (d === 0 ? 'var(--surface-soft)' : 'var(--indigo-soft)') : (d > 0 ? 'var(--rose-soft)' : 'var(--teal-soft)');
+      var g = el('g', { class: on ? 'pop hot' : '', style: on ? delay(0.05 * degs.indexOf(d) + (kind === 'ext' ? 0 : 0.2)) : '' });
+      g.appendChild(el('rect', {
+        x: cx - 16, y: cy, width: 32, height: 32, rx: 7,
+        fill: on ? soft : 'transparent', stroke: on ? hue : 'var(--rule)', 'stroke-width': on ? 2 : 1
+      }));
+      g.appendChild(el('text', {
+        x: cx, y: cy + 21, 'text-anchor': 'middle', 'font-size': 12.5, 'font-weight': 700, fill: on ? hue : 'var(--muted)'
+      }, kPow(dim)));
+      if (on) {
+        var msg = (kind === 'ext' ? 'Ext' : 'Hom_sg') + ' in degree ' + d + ': ' +
+          (d === 0 ? 'identity' + (from && from.length ? ' + ' : '') : '') + (from ? from.map(function(s) { return '(' + s + ')'; }).join(', ') : '');
+        g.appendChild(el('title', {}, msg));
+        g.addEventListener('mouseenter', function() { why.textContent = msg; why.setAttribute('fill', hue); });
+        g.addEventListener('mouseleave', function() { why.textContent = 'Hover a box to see which (p, q) pairs land there'; why.setAttribute('fill', 'var(--muted)'); });
+      }
+      joinOut.appendChild(g);
+    }
     for (var i = 0; i < degs.length; i++) {
       var d = degs[i];
       var cx = 104 + i * 44;
-      var eDim = (d === 0 ? 1 : 0) + (extJoin[d] || 0);
-      var sDim = (d === 0 ? 1 : 0) + (sgJoin[d] || 0);
-
-      joinOut.appendChild(el('rect', {
-        x: cx - 16, y: 52, width: 32, height: 32, rx: 7,
-        fill: eDim > 0 ? (d === 0 ? 'var(--surface-soft)' : 'var(--indigo-soft)') : 'transparent',
-        stroke: eDim > 0 ? 'var(--indigo)' : 'var(--rule)', 'stroke-width': eDim > 0 ? 2 : 1
-      }));
-      joinOut.appendChild(el('text', {
-        x: cx, y: 73, 'text-anchor': 'middle', 'font-size': 12.5, 'font-weight': 700,
-        fill: eDim > 0 ? 'var(--indigo)' : 'var(--muted)'
-      }, eDim > 0 ? (eDim === 1 ? 'k' : 'k' + eDim) : '0'));
-
-      joinOut.appendChild(el('rect', {
-        x: cx - 16, y: 122, width: 32, height: 32, rx: 7,
-        fill: sDim > 0 ? (d > 0 ? 'var(--rose-soft)' : 'var(--teal-soft)') : 'transparent',
-        stroke: sDim > 0 ? (d > 0 ? 'var(--rose)' : 'var(--teal)') : 'var(--rule)', 'stroke-width': sDim > 0 ? 2 : 1
-      }));
-      joinOut.appendChild(el('text', {
-        x: cx, y: 143, 'text-anchor': 'middle', 'font-size': 12.5, 'font-weight': 700,
-        fill: sDim > 0 ? (d > 0 ? 'var(--rose)' : 'var(--teal)') : 'var(--muted)'
-      }, sDim > 0 ? (sDim === 1 ? 'k' : 'k' + sDim) : '0'));
-
+      cell(d, 52, (d === 0 ? 1 : 0) + (extJ.counts[d] || 0), extJ.from[d], 'ext');
+      cell(d, 122, (d === 0 ? 1 : 0) + (sgJ.counts[d] || 0), sgJ.from[d], 'sg');
       joinOut.appendChild(el('text', {
         x: cx, y: 176, 'text-anchor': 'middle', 'font-size': 11.5, fill: 'var(--muted)'
       }, 'deg ' + d));
     }
+    joinOut.appendChild(why);
 
     if (sel1.value === 's1' && sel2.value === 's1') {
       joinNote.innerHTML = '<strong>S¹ * S¹ = S³:</strong> Degree 1 + Degree 1 + 1 = <strong>Degree 3</strong>! Two circles with Ext¹ = k combine into a pure 3-sphere with Ext*(X, X) = k ⊕ k[-3]—ready to be contracted by k[u₂] in Theorem 2.2!';
@@ -2119,150 +3202,260 @@ footer.colophon {
     } else if (sel1.value === 'dual' && sel2.value === 's1') {
       joinNote.innerHTML = '<strong>Singular cancellation (−1 + 1 + 1 = +1):</strong> Pairing negative singular degree −1 with positive singular degree +1 shifts to (−1) + 1 + 1 = +1 in Hom_sg—still positive, showing why Λ(u₋₁) behaves quite differently from a contracted seed!';
     } else {
-      var keys = Object.keys(extJoin);
+      var keys = Object.keys(extJ.counts);
       joinNote.innerHTML = '<strong>' + a.name + ' * ' + b.name + ':</strong> Reduced Ext degrees combine via (p, q) ↦ p + q + 1' +
         (keys.length ? ' (producing reduced ordinary classes in degree(s) ' + keys.join(', ') + ').' : ' (no positive reduced ordinary classes!).');
     }
+    flashNote(joinNote);
   }
   sel1.addEventListener('change', renderJoin);
   sel2.addEventListener('change', renderJoin);
   renderJoin();
+  onFirstView($('toy-join'), renderJoin);
 
   /* ---------------------------------------------------------------------
    * Interactive Toy 3: Transgression Domino Staircase (char 0 vs char p)
    * --------------------------------------------------------------------- */
-  var dominoSvg = document.getElementById('dominoSvg');
-  var dominoNote = document.getElementById('dominoNote');
+  var dominoSvg = $('dominoSvg');
+  var dominoNote = $('dominoNote');
 
   function renderDomino(p) {
+    p = parseInt(p, 10);
     dominoSvg.innerHTML = '';
+    var GAP = 0.42, T0 = 0.25;
     dominoSvg.appendChild(el('text', { x: 18, y: 55, 'font-size': 12.5, 'font-weight': 700, fill: 'var(--muted)' }, 'c₃·uʳ⁻¹ (odd)'));
     dominoSvg.appendChild(el('text', { x: 18, y: 152, 'font-size': 12.5, 'font-weight': 700, fill: 'var(--muted)' }, 'uʳ (even)'));
 
     var maxR = 6;
+    var survivors = [];
+    var layerCells = el('g'), layerArrows = el('g');
+    dominoSvg.appendChild(layerArrows);
+    dominoSvg.appendChild(layerCells);
+
+    function box(x, y, w, label, deg, state, t, degY) {
+      // state: 'unit' | 'alive' (survives) | 'dead' (cancelled at time t)
+      var g = el('g');
+      var fill = state === 'unit' ? 'var(--green-soft)' : state === 'alive' ? 'var(--rose-soft)' : 'var(--surface-soft)';
+      var stroke = state === 'unit' ? 'var(--green)' : state === 'alive' ? 'var(--rose)' : 'var(--rule)';
+      var tcol = state === 'unit' ? 'var(--green)' : state === 'alive' ? 'var(--rose)' : 'var(--muted)';
+      g.appendChild(el('rect', {
+        x: x - w / 2, y: y, width: w, height: 36, rx: 8, fill: fill, stroke: stroke,
+        'stroke-width': state === 'dead' ? 1.2 : 2.2,
+        class: state === 'dead' ? 'kill' : (state === 'alive' ? 'shake' : ''),
+        style: state === 'unit' ? '' : delay(t)
+      }));
+      g.appendChild(el('text', {
+        x: x, y: y + 23, 'text-anchor': 'middle', 'font-size': 13.5, 'font-weight': 700, fill: tcol,
+        class: state === 'dead' ? 'kill-t' : '', style: state === 'dead' ? delay(t) : ''
+      }, label));
+      if (state === 'dead') {
+        g.appendChild(el('line', {
+          x1: x - w / 2 + 8, y1: y + 28, x2: x + w / 2 - 8, y2: y + 8, stroke: 'var(--muted)', 'stroke-width': 1.4,
+          pathLength: 1, class: 'strike', style: delay(t + 0.1), opacity: 0.6
+        }));
+      }
+      g.appendChild(el('text', { x: x, y: degY, 'text-anchor': 'middle', 'font-size': 11, fill: 'var(--muted)' }, deg));
+      var tip = state === 'unit' ? 'survives (the unit)' : state === 'alive' ? 'SURVIVES — nothing cancels it' : 'cancelled by the differential';
+      g.appendChild(el('title', {}, label + ' (' + deg + '): ' + tip));
+      layerCells.appendChild(g);
+    }
+
     for (var r = 0; r <= maxR; r++) {
       var xEven = 135 + r * 112;
+      // u^r is hit/killed by the arrow leaving it (r >= 1), alive iff that arrow is zero
       var evenKilled = (r >= 1) && (p === 0 || (r % p !== 0));
-      var evenSurvives = !evenKilled;
-
-      dominoSvg.appendChild(el('rect', {
-        x: xEven - 28, y: 128, width: 56, height: 36, rx: 8,
-        fill: r === 0 ? 'var(--green-soft)' : (evenSurvives ? 'var(--rose-soft)' : 'var(--surface-soft)'),
-        stroke: r === 0 ? 'var(--green)' : (evenSurvives ? 'var(--rose)' : 'var(--rule)'),
-        'stroke-width': evenSurvives ? 2.2 : 1.2
-      }));
-      dominoSvg.appendChild(el('text', {
-        x: xEven, y: 151, 'text-anchor': 'middle', 'font-size': 13.5, 'font-weight': 700,
-        fill: r === 0 ? 'var(--green)' : (evenSurvives ? 'var(--rose)' : 'var(--muted)')
-      }, r === 0 ? '1' : (r === 1 ? 'u' : 'u' + r)));
-      dominoSvg.appendChild(el('text', {
-        x: xEven, y: 182, 'text-anchor': 'middle', 'font-size': 11, fill: 'var(--muted)'
-      }, 'deg ' + (2 * r)));
+      var tEven = T0 + (r - 1) * GAP + 0.3;
+      var evLabel = r === 0 ? '1' : (r === 1 ? 'u' : 'u' + (SUP[r] || r));
+      box(xEven, 128, 56, evLabel, 'deg ' + (2 * r), r === 0 ? 'unit' : (evenKilled ? 'dead' : 'alive'), r === 0 ? 0 : tEven, 182);
+      if (r >= 1 && !evenKilled) survivors.push(evLabel);
 
       if (r < maxR) {
         var xOdd = xEven + 56;
         var nextR = r + 1;
         var arrowAlive = (p === 0) || (nextR % p !== 0);
-        var oddSurvives = !arrowAlive;
-
-        dominoSvg.appendChild(el('rect', {
-          x: xOdd - 30, y: 32, width: 60, height: 36, rx: 8,
-          fill: oddSurvives ? 'var(--rose-soft)' : 'var(--surface-soft)',
-          stroke: oddSurvives ? 'var(--rose)' : 'var(--rule)',
-          'stroke-width': oddSurvives ? 2.2 : 1.2
-        }));
-        dominoSvg.appendChild(el('text', {
-          x: xOdd, y: 55, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 700,
-          fill: oddSurvives ? 'var(--rose)' : 'var(--muted)'
-        }, r === 0 ? 'c₃' : (r === 1 ? 'c₃u' : 'c₃u' + r)));
-        dominoSvg.appendChild(el('text', {
-          x: xOdd, y: 22, 'text-anchor': 'middle', 'font-size': 11, fill: 'var(--muted)'
-        }, 'deg ' + (2 * r + 3)));
+        var tArrow = T0 + r * GAP;
+        var oddLabel = r === 0 ? 'c₃' : (r === 1 ? 'c₃u' : 'c₃u' + (SUP[r] || r));
+        box(xOdd, 32, 60, oddLabel, 'deg ' + (2 * r + 3), arrowAlive ? 'dead' : 'alive', tArrow + 0.3, 22);
+        if (!arrowAlive) survivors.push(oddLabel);
 
         var xNextEven = 135 + nextR * 112;
-        dominoSvg.appendChild(el('line', {
+        var line = el('line', {
           x1: xNextEven - 12, y1: 126, x2: xOdd + 12, y2: 72,
           stroke: arrowAlive ? 'var(--green)' : 'var(--rose)',
           'stroke-width': arrowAlive ? 2.3 : 1.8,
-          'stroke-dasharray': arrowAlive ? 'none' : '5 4'
-        }));
-        dominoSvg.appendChild(el('text', {
+          class: arrowAlive ? 'draw' : 'fade',
+          style: delay(tArrow)
+        });
+        if (arrowAlive) line.setAttribute('pathLength', 1);
+        else line.setAttribute('stroke-dasharray', '5 4');
+        layerArrows.appendChild(line);
+        layerArrows.appendChild(el('text', {
           x: (xNextEven + xOdd) / 2 + 13, y: 103, 'font-size': 11.5, 'font-weight': 700,
-          fill: arrowAlive ? 'var(--green)' : 'var(--rose)'
+          fill: arrowAlive ? 'var(--green)' : 'var(--rose)', class: 'pop', style: delay(tArrow + 0.15)
         }, arrowAlive ? '×' + nextR : '×' + nextR + '=0!'));
       }
     }
+    var tDone = T0 + maxR * GAP + 0.3;
+    dominoSvg.appendChild(el('text', {
+      x: 18, y: 204, 'font-size': 12.5, 'font-weight': 700, fill: p === 0 ? 'var(--green)' : 'var(--rose)',
+      class: 'fade', style: delay(tDone)
+    }, p === 0 ? 'Result on this window: only 1 survives → H* = k' : 'Survivors on this window: ' + survivors.join(', ') + ', …'));
 
     if (p === 0) {
       dominoNote.innerHTML = '<strong>Characteristic 0 (ℚ):</strong> Every integer multiplier ×1, ×2, ×3, ×4, … is invertible! Every single pair (uʳ, c₃uʳ⁻¹) cancels out to infinity, leaving <strong>only 1 in degree 0</strong>—a contractible ARC witness!';
     } else {
       dominoNote.innerHTML = '<strong>Characteristic ' + p + ' (𝔽_' + p + '):</strong> Look at the red dashed arrows: <strong>d(u^' + p + ') = ' + p + '·c₃u^' + (p - 1) + ' = 0</strong>! Both <strong>c₃u^' + (p - 1) + '</strong> (degree ' + (2 * p + 1) + ') and <strong>u^' + p + '</strong> (degree ' + (2 * p) + ') survive uncancelled, leaving H* = 𝔽_' + p + '[u^' + p + '] ⊗ Λ(u^' + (p - 1) + ' c₃) ≠ 𝔽_' + p + ' and ruining ARC!';
     }
+    flashNote(dominoNote);
   }
-
-  document.getElementById('dominoBtns').addEventListener('click', function(e) {
-    var btn = e.target.closest('button[data-p]');
-    if (!btn) return;
-    document.querySelectorAll('#dominoBtns .seg-btn').forEach(function(b) { b.classList.toggle('active', b === btn); });
-    renderDomino(parseInt(btn.getAttribute('data-p'), 10));
-  });
+  var dominoSeg = wireSegGroup('dominoBtns', 'data-p', renderDomino);
+  toyBar(dominoSvg, 'Watch each differential ×r knock out a pair—or fail when r ≡ 0 mod p.', 'Topple again', function() { renderDomino(dominoSeg.current()); });
   renderDomino(0);
+  onFirstView($('toy-domino'), function() { renderDomino(dominoSeg.current()); });
 
   /* ---------------------------------------------------------------------
    * Interactive Toy 4: Odd-Cycle Doubling Lab (DT = T^2 D)
    * --------------------------------------------------------------------- */
-  var cycSvg = document.getElementById('cycSvg');
-  var cycNote = document.getElementById('cycNote');
-  var cycSelA = document.getElementById('cycSelA');
-  var cycSelB = document.getElementById('cycSelB');
-  var cycField = document.getElementById('cycField');
+  var cycSvg = $('cycSvg');
+  var cycNote = $('cycNote');
+  var cycSelA = $('cycSelA');
+  var cycSelB = $('cycSelB');
+  var cycField = $('cycField');
+  var cycles = [];
+  var race = { alive: false };
+  var trace = h('div', 'trace');
+  var cycBar = toyBar(cycSvg, 'Click any vertex eᵢ to race D∘T against T²∘D.', 'Race from a random vertex', function() {
+    var c = cycles[Math.random() < 0.5 ? 0 : 1];
+    raceFrom(c, Math.floor(Math.random() * c.n));
+  });
+  cycBar.parentNode.insertBefore(trace, cycBar.nextSibling);
 
   function drawOddCycle(cx, cy, rad, n, title, accent) {
     var g = el('g');
+    var cyc = { cx: cx, cy: cy, n: n, accent: accent, pts: [], g: g, title: title };
     g.appendChild(el('text', {
       x: cx, y: 18, 'text-anchor': 'middle', 'font-size': 12.5, 'font-weight': 700, fill: accent
     }, title + '  (N = ' + n + ')'));
 
-    var pts = [];
+    var pts = cyc.pts;
     for (var i = 0; i < n; i++) {
       var ang = (-90 + (360 * i) / n) * Math.PI / 180;
       pts.push({ x: cx + rad * Math.cos(ang), y: cy + rad * Math.sin(ang) });
     }
-    // Rim shift T: i -> i + 1
     for (var j = 0; j < n; j++) {
       var nxt = (j + 1) % n;
       g.appendChild(el('line', {
         x1: pts[j].x, y1: pts[j].y, x2: pts[nxt].x, y2: pts[nxt].y,
-        stroke: 'var(--rule-strong)', 'stroke-width': 2
+        stroke: 'var(--rule-strong)', 'stroke-width': 2, class: 'fade', style: delay(j * 0.03)
       }));
     }
-    // Doubling chords D: i -> 2i mod n
+    cyc.chords = [];
     for (var m = 1; m < n; m++) {
       var dbl = (2 * m) % n;
-      g.appendChild(el('path', {
+      var ch = el('path', {
         d: 'M' + pts[m].x.toFixed(1) + ',' + pts[m].y.toFixed(1) +
            ' Q' + cx + ',' + cy + ' ' + pts[dbl].x.toFixed(1) + ',' + pts[dbl].y.toFixed(1),
-        fill: 'none', stroke: accent, 'stroke-width': 1.7, opacity: 0.72
-      }));
+        fill: 'none', stroke: accent, 'stroke-width': 1.7, opacity: 0.72,
+        pathLength: 1, class: 'draw', style: delay(0.2 + m * 0.05)
+      });
+      cyc.chords[m] = ch;
+      g.appendChild(ch);
     }
-    // Nodes
     for (var v = 0; v < n; v++) {
-      g.appendChild(el('circle', {
-        cx: pts[v].x, cy: pts[v].y, r: v === 0 ? 8.5 : 5.5,
-        fill: v === 0 ? 'var(--rose)' : 'var(--surface)',
-        stroke: v === 0 ? 'var(--rose)' : accent, 'stroke-width': 2.2
-      }));
+      (function(v) {
+        var node = el('g', { class: 'hot', tabindex: 0, role: 'button', 'aria-label': 'Race from e' + v + ' on ' + title });
+        node.appendChild(el('circle', { cx: pts[v].x, cy: pts[v].y, r: 13, fill: 'transparent' }));
+        node.appendChild(el('circle', {
+          cx: pts[v].x, cy: pts[v].y, r: v === 0 ? 8.5 : 5.5,
+          fill: v === 0 ? 'var(--rose)' : 'var(--surface)',
+          stroke: v === 0 ? 'var(--rose)' : accent, 'stroke-width': 2.2, class: 'pop', style: delay(v * 0.03)
+        }));
+        node.appendChild(el('title', {}, 'e' + v + ':  T → e' + ((v + 1) % n) + ',  D → e' + ((2 * v) % n) + '   (click to race)'));
+        node.addEventListener('click', function() { raceFrom(cyc, v); });
+        node.addEventListener('keydown', function(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); raceFrom(cyc, v); } });
+        node.addEventListener('mouseenter', function() { if (cyc.chords[v]) { cyc.chords[v].setAttribute('stroke-width', 3.6); cyc.chords[v].setAttribute('opacity', 1); } });
+        node.addEventListener('mouseleave', function() { if (cyc.chords[v]) { cyc.chords[v].setAttribute('stroke-width', 1.7); cyc.chords[v].setAttribute('opacity', 0.72); } });
+        g.appendChild(node);
+      })(v);
       var lAng = (-90 + (360 * v) / n) * Math.PI / 180;
       g.appendChild(el('text', {
         x: cx + (rad + 18) * Math.cos(lAng), y: cy + 4 + (rad + 18) * Math.sin(lAng),
-        'text-anchor': 'middle', 'font-size': 11, 'font-weight': v === 0 ? 700 : 500,
-        fill: v === 0 ? 'var(--rose)' : 'var(--muted)'
+        'text-anchor': 'middle', 'font-size': n > 9 ? 10 : 11, 'font-weight': v === 0 ? 700 : 500,
+        fill: v === 0 ? 'var(--rose)' : 'var(--muted)', 'pointer-events': 'none'
       }, v === 0 ? 'e₀(root)' : 'e' + v));
     }
-    return g;
+    cyc.layer = el('g', { 'pointer-events': 'none' });
+    g.appendChild(cyc.layer);
+    return cyc;
+  }
+
+  function ease(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+  function legPos(leg, t) {
+    if (leg.kind === 'stay') return leg.a;
+    if (leg.kind === 'line') return { x: leg.a.x + (leg.b.x - leg.a.x) * t, y: leg.a.y + (leg.b.y - leg.a.y) * t };
+    var u = 1 - t;
+    return {
+      x: u * u * leg.a.x + 2 * u * t * leg.c.x + t * t * leg.b.x,
+      y: u * u * leg.a.y + 2 * u * t * leg.c.y + t * t * leg.b.y
+    };
+  }
+  function runToken(tok, legs, run, done) {
+    var LEG = calm() ? 1 : 620, i = 0, t0 = null;
+    function frame(ts) {
+      if (!run.alive) return;
+      if (t0 === null) t0 = ts;
+      var t = Math.min(1, (ts - t0) / LEG);
+      var p = legPos(legs[i], ease(t));
+      tok.setAttribute('cx', p.x.toFixed(1));
+      tok.setAttribute('cy', p.y.toFixed(1));
+      if (t >= 1) {
+        if (legs[i].onEnd) legs[i].onEnd();
+        i++;
+        t0 = null;
+        if (i >= legs.length) { done(); return; }
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+  function E(i) { return 'e<sub>' + i + '</sub>'; }
+
+  function raceFrom(cyc, i) {
+    race.alive = false;
+    var run = race = { alive: true };
+    cycles.forEach(function(c) { c.layer.innerHTML = ''; });
+    var n = cyc.n, P = cyc.pts, C = { x: cyc.cx, y: cyc.cy };
+    function rim(a) { return { kind: 'line', a: P[a], b: P[(a + 1) % n] }; }
+    function dbl(a) { return a === 0 ? { kind: 'stay', a: P[0] } : { kind: 'quad', a: P[a], b: P[(2 * a) % n], c: C }; }
+    var a1 = (i + 1) % n, a2 = (2 * a1) % n;
+    var b1 = (2 * i) % n, b2 = (b1 + 1) % n, b3 = (b2 + 1) % n;
+    var lay = cyc.layer;
+    lay.appendChild(el('circle', { cx: P[i].x, cy: P[i].y, r: 12, fill: 'none', stroke: 'var(--ink)', 'stroke-width': 1.5, 'stroke-dasharray': '3 3' }));
+    var tokA = el('circle', { cx: P[i].x, cy: P[i].y, r: 6.5, fill: 'var(--green)', stroke: 'var(--surface)', 'stroke-width': 2 });
+    var tokB = el('circle', { cx: P[i].x, cy: P[i].y, r: 6.5, fill: 'var(--amber)', stroke: 'var(--surface)', 'stroke-width': 2 });
+    lay.appendChild(tokB);
+    lay.appendChild(tokA);
+
+    trace.innerHTML =
+      '<span class="k" style="color:var(--green)">● D∘T</span><span>' + E(i) + ' —T→ ' + E(a1) + ' —D→ <b>' + E(a2) + '</b></span>' +
+      '<span class="k" style="color:var(--amber)">● T²∘D</span><span>' + E(i) + ' —D→ ' + E(b1) + ' —T→ ' + E(b2) + ' —T→ <b>' + E(b3) + '</b></span>' +
+      '<span class="k"></span><span class="ok" id="raceVerdict" style="opacity:.35">racing on ' + cyc.title + ' (indices mod ' + n + ')…</span>';
+    var doneCount = 0;
+    function finish() {
+      if (++doneCount < 2 || !run.alive) return;
+      lay.appendChild(el('circle', { cx: P[a2].x, cy: P[a2].y, r: 14, fill: 'var(--green-soft)', stroke: 'var(--green)', 'stroke-width': 2, class: 'throb' }));
+      var v = $('raceVerdict');
+      if (v) {
+        v.style.opacity = 1;
+        v.innerHTML = '✓ Both land on ' + E(a2) + ' since 2(i+1) ≡ 2i + 2 (mod ' + n + '): DT = T²D';
+      }
+    }
+    runToken(tokA, [rim(i), dbl(a1)], run, finish);
+    runToken(tokB, [dbl(i), rim(b1), rim(b2)], run, finish);
   }
 
   function renderCycles() {
+    race.alive = false;
     var x = parseInt(cycSelA.value, 10);
     var y = parseInt(cycSelB.value, 10);
     var f = cycField.value;
@@ -2270,8 +3463,11 @@ footer.colophon {
     var nB = 2 * y + 1;
 
     cycSvg.innerHTML = '';
-    cycSvg.appendChild(drawOddCycle(135, 126, 68, nA, 'Cycle A', 'var(--teal)'));
-    cycSvg.appendChild(drawOddCycle(375, 126, 68, nB, 'Cycle B', 'var(--indigo)'));
+    cycles = [
+      drawOddCycle(135, 126, 68, nA, 'Cycle A', 'var(--teal)'),
+      drawOddCycle(375, 126, 68, nB, 'Cycle B', 'var(--indigo)')
+    ];
+    cycles.forEach(function(c) { cycSvg.appendChild(c.g); });
     cycSvg.appendChild(el('line', { x1: 505, y1: 16, x2: 505, y2: 218, stroke: 'var(--rule)', 'stroke-width': 1.2 }));
 
     var info = el('g', { transform: 'translate(528, 22)' });
@@ -2282,34 +3478,99 @@ footer.colophon {
       ? 'P(z) ⟼ P(z²) − 0·P(z) = P(z²)'
       : (x === y ? 'P(z) ⟼ P(z²) − 2z^' + x + '·P(z)' : 'P(z) ⟼ P(z²) − (z^' + x + ' + z^' + y + ')P(z)');
 
-    info.appendChild(el('rect', { x: 0, y: 26, width: 310, height: 42, rx: 8, fill: 'var(--surface-soft)', stroke: 'var(--rule)' }));
-    info.appendChild(el('text', { x: 14, y: 52, 'font-size': 13.5, 'font-weight': 700, class: 'mono' }, opStr));
+    info.appendChild(el('rect', { x: 0, y: 26, width: 310, height: 42, rx: 8, fill: 'var(--surface-soft)', stroke: 'var(--rule)', class: 'fade' }));
+    info.appendChild(el('text', { x: 14, y: 52, 'font-size': 13.5, 'font-weight': 700, class: 'mono fade' }, opStr));
 
+    var box = el('g', { class: 'pop', style: delay(0.35) });
     if (x !== y) {
       var kerPoly = f === 'F2' ? 'P₀(z) = z^' + x + ' + z^' + y : 'P₀(z) = z^' + x + ' − z^' + y;
-      info.appendChild(el('rect', { x: 0, y: 84, width: 310, height: 96, rx: 10, fill: 'var(--green-soft)', stroke: 'var(--green)', 'stroke-width': 1.8 }));
-      info.appendChild(el('text', { x: 14, y: 110, 'font-size': 12.5, 'font-weight': 700, fill: 'var(--green)' }, 'UNEQUAL LENGTHS (' + nA + ' ≠ ' + nB + ') · ORTHOGONAL!'));
-      info.appendChild(el('text', { x: 14, y: 135, 'font-size': 13, class: 'mono' }, '1-dim gauge kernel: ' + kerPoly));
-      info.appendChild(el('text', { x: 14, y: 160, 'font-size': 12.5 }, 'Matches pure shift gauge ⇒ Hom = Ext¹ = 0!'));
+      box.appendChild(el('rect', { x: 0, y: 84, width: 310, height: 96, rx: 10, fill: 'var(--green-soft)', stroke: 'var(--green)', 'stroke-width': 1.8 }));
+      box.appendChild(el('text', { x: 14, y: 110, 'font-size': 12.5, 'font-weight': 700, fill: 'var(--green)' }, 'UNEQUAL LENGTHS (' + nA + ' ≠ ' + nB + ') · ORTHOGONAL!'));
+      box.appendChild(el('text', { x: 14, y: 135, 'font-size': 13, class: 'mono' }, '1-dim gauge kernel: ' + kerPoly));
+      box.appendChild(el('text', { x: 14, y: 160, 'font-size': 12.5 }, 'Matches pure shift gauge ⇒ Hom = Ext¹ = 0!'));
 
       cycNote.innerHTML = '<strong>Why ' + nA + ' and ' + nB + ' are orthogonal over ' + (f === 'F2' ? '𝔽₂' : 'ℚ') + ':</strong> Check directly that (' + (f === 'F2' ? 'z^' + (2*x) + ' + z^' + (2*y) : 'z^' + (2*x) + ' − z^' + (2*y)) + ') = (z^' + x + ' + z^' + y + ')(' + (f === 'F2' ? 'z^' + x + ' + z^' + y : 'z^' + x + ' − z^' + y) + '), and dividing any solution by P₀(z) gives R(z²) = R(z) ⇒ R = const! That single gauge polynomial cancels the root degree, making distinct odd cycles orthogonal in <em>every</em> characteristic.';
     } else {
-      info.appendChild(el('rect', { x: 0, y: 84, width: 310, height: 96, rx: 10, fill: 'var(--amber-soft)', stroke: 'var(--amber)', 'stroke-width': 1.8 }));
-      info.appendChild(el('text', { x: 14, y: 110, 'font-size': 12.5, 'font-weight': 700, fill: 'var(--amber)' }, 'EQUAL LENGTHS (' + nA + ' = ' + nB + ') · SELF-CLASS SURVIVES!'));
-      info.appendChild(el('text', { x: 14, y: 135, 'font-size': 13, class: 'mono' }, 'Kernel: P(z) = 0  (dim ker = 0!)'));
-      info.appendChild(el('text', { x: 14, y: 160, 'font-size': 12.5 }, 'Rank jumps up by 1 ⇒ 1 extra cohomology class!'));
+      box.appendChild(el('rect', { x: 0, y: 84, width: 310, height: 96, rx: 10, fill: 'var(--amber-soft)', stroke: 'var(--amber)', 'stroke-width': 1.8 }));
+      box.appendChild(el('text', { x: 14, y: 110, 'font-size': 12.5, 'font-weight': 700, fill: 'var(--amber)' }, 'EQUAL LENGTHS (' + nA + ' = ' + nB + ') · SELF-CLASS SURVIVES!'));
+      box.appendChild(el('text', { x: 14, y: 135, 'font-size': 13, class: 'mono' }, 'Kernel: P(z) = 0  (dim ker = 0!)'));
+      box.appendChild(el('text', { x: 14, y: 160, 'font-size': 12.5 }, 'Rank jumps up by 1 ⇒ 1 extra cohomology class!'));
 
       cycNote.innerHTML = f === 'F2'
         ? '<strong>Equal lengths (' + nA + ' = ' + nB + ') over 𝔽₂:</strong> In characteristic 2, z^' + x + ' + z^' + x + ' = 2z^' + x + ' = 0, so the operator simplifies to <strong>P(z) ↦ P(z²)</strong>—which is <em>injective</em> on polynomials (ker = 0)! Losing that 1-dimensional kernel raises the cokernel dimension by 1, producing the exact self-class that distinguishes n = m from n ≠ m over 𝔽₂!'
         : '<strong>Equal lengths (' + nA + ' = ' + nB + ') over ℚ:</strong> If P(z²) = 2z^' + x + ' P(z) with P ≠ 0, comparing lowest/highest degrees forces P = c·z^' + x + ', giving c = 2c ⇒ c = 0! So ker = 0 over ℚ too—the exact same rank jump holds over ℤ and every field!';
     }
+    info.appendChild(box);
     cycSvg.appendChild(info);
+    trace.innerHTML = '<span class="k"></span><span style="font-family:var(--sans);color:var(--muted)">Green token follows D∘T, amber follows T²∘D. Pick a starting vertex on either cycle.</span>';
+    flashNote(cycNote);
   }
 
   cycSelA.addEventListener('change', renderCycles);
   cycSelB.addEventListener('change', renderCycles);
   cycField.addEventListener('change', renderCycles);
   renderCycles();
+  onFirstView($('toy-cycles'), function() {
+    renderCycles();
+    later(function() { raceFrom(cycles[0], 1); }, 900);
+  });
+
+  /* ---------------------------------------------------------------------
+   * Mini toy: the reflection mirror q -> 2 - q
+   * --------------------------------------------------------------------- */
+  var mirrorFig = $('fig-mirror');
+  if (mirrorFig) {
+    mirrorFig.classList.add('toyish');
+    var mp = h('div', 'mirror-play');
+    mp.innerHTML =
+      '<div class="toy-controls"><label>Try it: reflect a sphere class&nbsp;</label>' +
+      '<div class="btn-group" id="mirrorBtns" role="tablist">' +
+      '<button class="seg-btn" type="button" data-q="1">S¹ (q = 1)</button>' +
+      '<button class="seg-btn active" type="button" data-q="3">S³ (q = 3)</button>' +
+      '<button class="seg-btn" type="button" data-q="5">S⁵ (q = 5)</button>' +
+      '<button class="seg-btn" type="button" data-q="7">S⁷ (q = 7)</button></div></div>' +
+      '<div class="svg-scroll"><svg class="diagram" viewBox="0 0 860 128" id="mirrorSvg" aria-label="Reflection q to 2 - q on a number line"></svg></div>' +
+      '<div class="toy-status" id="mirrorNote"></div>';
+    mirrorFig.appendChild(mp);
+    var mSvg = $('mirrorSvg'), mNote = $('mirrorNote');
+    var X = function(d) { return 70 + (d + 6) * 51; };
+    var renderMirror = function(q) {
+      q = parseInt(q, 10);
+      var r = 2 - q;
+      mSvg.innerHTML = '';
+      mSvg.appendChild(el('rect', { x: X(-6.5), y: 70, width: X(0.5) - X(-6.5), height: 30, rx: 8, fill: 'var(--green-soft)' }));
+      mSvg.appendChild(el('rect', { x: X(0.5), y: 70, width: X(8.5) - X(0.5), height: 30, rx: 8, fill: 'var(--rose-soft)' }));
+      mSvg.appendChild(el('text', { x: X(-6.3), y: 117, 'font-size': 11, 'font-weight': 700, fill: 'var(--green)' }, 'LEGAL (≤ 0)'));
+      mSvg.appendChild(el('text', { x: X(8.3), y: 117, 'text-anchor': 'end', 'font-size': 11, 'font-weight': 700, fill: 'var(--rose)' }, 'FORBIDDEN (≥ +1)'));
+      mSvg.appendChild(el('line', { x1: X(-6.4), y1: 85, x2: X(8.4), y2: 85, stroke: 'var(--ink)', 'stroke-width': 1.5 }));
+      mSvg.appendChild(el('line', { x1: X(1), y1: 6, x2: X(1), y2: 104, stroke: 'var(--amber)', 'stroke-width': 2, 'stroke-dasharray': '5 4' }));
+      for (var d = -6; d <= 8; d++) {
+        var on = d === q || d === r;
+        mSvg.appendChild(el('circle', { cx: X(d), cy: 85, r: on ? 0 : 3, fill: 'var(--muted)' }));
+        mSvg.appendChild(el('text', { x: X(d), y: 104, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': on ? 700 : 500, fill: on ? 'var(--ink)' : 'var(--muted)' }, (d > 0 ? '+' : d < 0 ? '−' : '') + Math.abs(d)));
+      }
+      var good = r <= 0;
+      var col = good ? 'var(--teal)' : 'var(--amber)';
+      var dPath;
+      if (q === r) {
+        dPath = 'M' + (X(q) - 7) + ',76 C' + (X(q) - 36) + ',22 ' + (X(q) + 36) + ',22 ' + (X(q) + 7) + ',76';
+      } else {
+        var lift = 14 + (q - r) * 9;
+        dPath = 'M' + X(q) + ',76 C' + (X(q) - 20) + ',' + (76 - lift) + ' ' + (X(r) + 20) + ',' + (76 - lift) + ' ' + X(r) + ',76';
+      }
+      mSvg.appendChild(el('path', { d: dPath, fill: 'none', stroke: col, 'stroke-width': 2.6, 'stroke-linecap': 'round', pathLength: 1, class: 'draw', style: delay(0.1), 'marker-end': good ? 'url(#arrTeal)' : 'url(#arrAmber)' }));
+      mSvg.appendChild(el('circle', { cx: X(q), cy: 85, r: 7, fill: 'var(--indigo)', class: 'pop' }));
+      mSvg.appendChild(el('circle', { cx: X(r), cy: 85, r: 7, fill: good ? 'var(--teal)' : 'var(--amber)', class: 'pop', style: delay(0.55) }));
+      mSvg.appendChild(el('text', { x: X(1) + 6, y: 16, 'font-size': 11, 'font-weight': 700, fill: 'var(--amber)' }, 'mirror q = +1'));
+      mNote.innerHTML = good
+        ? '<strong>S' + (SUP[q] || q) + ':</strong> its class in degree +' + q + ' reflects to 2 − ' + q + ' = <strong>' + (r < 0 ? '−' + (-r) : r) + '</strong>, which lands in the legal zone (singular degree ≤ 0).'
+        : '<strong>S¹:</strong> +1 reflects to 2 − 1 = <strong>+1</strong>. It sits on the mirror itself and stays in the forbidden zone, so the circle cannot be rescued this way.';
+      flashNote(mNote);
+    };
+    var mirrorSeg = wireSegGroup('mirrorBtns', 'data-q', renderMirror);
+    renderMirror(3);
+    onFirstView(mp, function() { renderMirror(mirrorSeg.current()); });
+  }
 })();
 </script>
 </body>
