@@ -304,6 +304,46 @@ code {
 }
 .author-note p:last-child { margin-bottom: 0; }
 
+/* Uniform Section Commentary Blocks: Excitement/Beauty vs Honest Gap/Messy Point */
+.voice-box {
+  margin: 26px 0; padding: 17px 22px;
+  border-radius: 13px;
+  font-size: 17px; line-height: 1.68;
+  box-shadow: var(--shadow);
+}
+.voice-box.spark {
+  background: linear-gradient(135deg, var(--teal-soft), var(--surface) 82%);
+  border: 1px solid color-mix(in srgb, var(--teal) 36%, var(--rule));
+  border-left: 4px solid var(--teal);
+}
+.voice-box.honest {
+  background: linear-gradient(135deg, var(--amber-soft), var(--surface) 84%);
+  border: 1px solid color-mix(in srgb, var(--amber) 42%, var(--rule));
+  border-left: 4px solid var(--amber);
+}
+.voice-box.mystery {
+  background: linear-gradient(135deg, var(--indigo-soft), var(--surface) 84%);
+  border: 1px solid color-mix(in srgb, var(--indigo) 40%, var(--rule));
+  border-left: 4px solid var(--indigo);
+}
+.voice-head {
+  font-family: var(--sans); font-size: 12px; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  flex-wrap: wrap; margin-bottom: 7px;
+}
+.voice-box.spark .voice-head { color: var(--teal); }
+.voice-box.honest .voice-head { color: var(--amber); }
+.voice-box.mystery .voice-head { color: var(--indigo); }
+.voice-pill {
+  font-size: 10.8px; font-weight: 700; letter-spacing: 0.04em;
+  padding: 2px 9px; border-radius: 999px; text-transform: none;
+}
+.voice-pill.ok { color: var(--green); background: var(--green-soft); }
+.voice-pill.warn { color: var(--rose); background: var(--rose-soft); }
+.voice-pill.idea { color: var(--indigo); background: var(--indigo-soft); }
+.voice-box p:last-child, .voice-box ul:last-child, .voice-box ol:last-child { margin-bottom: 0; }
+
 /* Collapsible Drawers (Proofs, Concrete Calculations, Optional Asides) */
 details.drawer {
   margin: 20px 0 26px;
@@ -796,6 +836,26 @@ footer.colophon {
           </p>
         </div>
       </details>
+
+      <div class="voice-box spark">
+        <div class="voice-head">
+          <span>&#10022; What Excites Me in Chapter 1</span>
+          <span class="voice-pill ok">Hand-Verification: 100% Transparent</span>
+        </div>
+        <p>
+          Two things here never stop delighting me. First, Voigt's lemma turns a fifty-year mystery into a crisp geometric eviction law: rigid syzygies occupy open orbits, so an ARC witness can never loiter in bounded dimensions ($\dim \Omega^n M \to \infty$). Second, the exact failure of our drifting quantum-plane guess—that lone surviving tangent $\Ext^1 = k$—turns out not to be garbage at all, but an <strong>algebraic circle $S^1$</strong> you can draw on a two-vertex napkin quiver!
+        </p>
+      </div>
+
+      <div class="voice-box mystery">
+        <div class="voice-head">
+          <span>&#10192; Hidden Theory We Still Cannot See &middot; Do Wild Algebras Already Do This Naturally?</span>
+          <span class="voice-pill idea">Synthetic Wiring vs. Natural Wildness</span>
+        </div>
+        <p>
+          Even though every line of our $8$-dimensional circle $(R, Z)$ is trivial to check, notice that we had to <em>artificially bolt</em> a scaling factor $2$ onto $k[a]/(a^2)$ just to stop syzygies from repeating. Yet almost every wild finite-dimensional algebra in nature—a trivial extension of the $3$-Kronecker quiver, or a tiny wild local algebra—already teems with rigid modules whose syzygy dimensions grow exponentially on their own! Right now we have <strong>zero structural theory</strong> describing what $\REnd_{\sg}(X)$ looks like on natural wild module categories, so we are forced to wire up synthetic mapping tori by hand instead of recognizing spheres and counterexamples "in the wild."
+        </p>
+      </div>
     </div>
   </section>
 
@@ -980,6 +1040,26 @@ footer.colophon {
       $$\Ext^*_T(X, X) \;\cong\; k \oplus k \cdot c_3 \quad (\deg c_3 = 3), \qquad \Ext^{\gt 2}_T(X, T) = 0, \qquad \RHom_T(X, T) \otimes_T^{\mathbf L} X = 0,$$
       with $c_3 = \eta_X$ induced by an explicit Hochschild $3$-class $\eta \in \HH^3(T, T)$!
 
+      <div class="voice-box spark">
+        <div class="voice-head">
+          <span>&#10022; What Excites Me About the Join Step</span>
+          <span class="voice-pill ok">Hand-Verification: 100% Transparent</span>
+        </div>
+        <p>
+          Look at the two-second arithmetic $1 - 1 = 0$ (illegal degree-$0$ polynomial endomorphisms for $S^1$) versus $3 - 1 = 2$ (legal degree-$2$ polynomial extensions for $S^3$), and then watch ordinary one-point extensions and tensor products execute the topological join $S^1 * S^1 = S^3$ simply by snipping off one double-source corner $(\omega_1, \omega_2)$. Nothing is forced or engineered—finite-dimensional algebras want to build spheres!
+        </p>
+      </div>
+
+      <div class="voice-box mystery">
+        <div class="voice-head">
+          <span>&#10192; Hidden Theory We Still Cannot See &middot; Where Is the Full Homotopy Theory of Modules?</span>
+          <span class="voice-pill idea">Missing Realization Theorem</span>
+        </div>
+        <p>
+          One-point extensions act like topological cones, tensor products act like Cartesian products, and deleting a corner vertex acts like the topological join—yet we only know isolated recipes for a handful of spaces ($S^1$, $S^{2n-1}$, $P S^3$). Even more mysteriously, our reduction relies on the "empty-interior" condition $\RHom_A(X, A) \otimes_A^{\mathbf L} X = 0$, which makes ordinary $\Ext^*(X, X)$ agree on the nose with singular $\RHom_{\sg}(X, X)$. What does $\RHom_A(X, A) \otimes_A^{\mathbf L} X = 0$ actually <em>mean</em> geometrically or module-theoretically, and which dg algebras or homotopy types can be realized inside $\mathcal{D}_{\mathrm{bd}}(A)/\perf(A)$? Today we only see a few islands of a hidden continent.
+        </p>
+      </div>
+
       <h3>Step 2: Contracting $S^3$ via the Path-Space Fibration $\Omega S^3 \to P S^3 \to S^3$</h3>
       <p>
         Now comes my favorite moment in the characteristic-zero story. In algebraic topology, how does nature contract $S^3$ to a point? Through the <strong>path-space fibration</strong>
@@ -1081,6 +1161,28 @@ footer.colophon {
         <text x="626" y="168" font-size="13" font-weight="700" fill="var(--green)">M := Ω³_L X is an ARC witness!</text>
       </svg>
     </figure>
+
+    <div class="col">
+      <div class="voice-box spark">
+        <div class="voice-head">
+          <span>&#10022; What Excites Me About the Path-Space Matrix $L$</span>
+          <span class="voice-pill ok">Zero Gaps in Characteristic Zero</span>
+        </div>
+        <p>
+          Theorem 2.2 is my gold standard for how a clean existence proof should look: because $\End_k(T) \cong T \otimes_k DT$ kills $\HH^{\gt 0}(T, \End_k(T)) = 0$ <em>universally for every algebra $T$</em>, we never have to guess a quiver or run a computer search, and an ungraded $3$-step filtration executes the Serre spectral sequence $d(u^r) = r c_3 u^{r-1}$ of $\Omega S^3 \to P S^3 \to S^3$ in broad daylight. Keep this standard of effortless transparency in mind when we meet the finite-field chapters!
+        </p>
+      </div>
+
+      <div class="voice-box mystery">
+        <div class="voice-head">
+          <span>&#10192; What Still Feels Like an Algebraic Sledgehammer &middot; Global $\HH^3(T)$ vs. Intrinsic Contraction</span>
+          <span class="voice-pill idea">Hidden Local Theory?</span>
+        </div>
+        <p>
+          Even in Theorem 2.2—where I can verify every line of the proof in ten minutes—two things still smell like clever engineering rather than the final theory. First, in topology the path space $P S^3$ depends <em>only</em> on the space $S^3$, not on an ambient universe containing $S^3$; yet algebraically, Theorem 2.2 can only kill $c_3 \in \Ext^3_T(X, X)$ when $c_3$ lifts to a <strong>global Hochschild class $\eta \in \HH^3(T, T)$ of the entire algebra $T$</strong>! What if a module has $\Ext^*_T(X, X) = k \oplus k c_3$ that does <em>not</em> come from $\HH^3(T, T)$—is there an intrinsic, module-level path-space construction? Second, plugging in $\End_k(T)$ is an extrinsic $(\dim T)^2$ sledgehammer (like Whitney-embedding a manifold into $\mathbb{R}^N$); characterizing when $T$ admits an intrinsic $X$-invisible trivializing bimodule without an extra vertex still feels like case-by-case craftsmanship rather than a conceptual theorem.
+        </p>
+      </div>
+    </div>
   </section>
 
   <!-- ===================================================================== -->
@@ -1208,6 +1310,26 @@ footer.colophon {
           </p>
         </div>
       </div>
+
+      <div class="voice-box spark">
+        <div class="voice-head">
+          <span>&#10022; What Excites Me in Chapter 3</span>
+          <span class="voice-pill ok">Hand-Verification: 100% Transparent</span>
+        </div>
+        <p>
+          Ten lines of undergraduate linear algebra on $K_0(B_0)$ forbid $\REnd_{\sg}(M) = k$ on <em>every</em> graded-smooth algebra over <em>every</em> field and predict $\Lambda(u_{-1})$ before a single positive-characteristic example is built—followed immediately by the relief of checking $\Hom_{\sg}(M, M[-1]) \cong M^* \otimes_A M$ and realizing ARC never forbade negative singular degrees in the first place!
+        </p>
+      </div>
+
+      <div class="voice-box mystery">
+        <div class="voice-head">
+          <span>&#10192; Hidden Theory We Still Cannot See &middot; Where Is the Mod-$p$ Filtered Conservation Law?</span>
+          <span class="voice-pill idea">Missing Mod-$p$ Invariant</span>
+        </div>
+        <p>
+          Look at what Theorem 3.1 actually used: only the <em>rational</em> Euler characteristic $\chi \in \mathbb{Z}$ on $K_0(B_0) \otimes \mathbb{Q}$! Every ungraded finite-dimensional algebra $A$ over $\mathbb{F}_2$ still has a graded-smooth radical-associated graded algebra $\gr A$ ($A/\rad A$ is semisimple). In characteristic $0$, a polynomial Eilenberg swindle $d(u^r) = r c_3 u^{r-1}$ lets $\chi$ jump from $0$ on $\gr A$ to $1$ on $A$. In characteristic $p$, $d(u^p) = 0$ kills polynomial swindles, yet topologically $\Omega S^3$ has an integral <em>divided-power</em> ring $\Gamma_{\mathbb{Z}}(u_2)$ where $d(\gamma_p) = c_3 \gamma_{p-1}$ still has coefficient $1$! Either there is a hidden mod-$p$ K-theoretic / cyclic-homology / Cartier-operator conservation law forbidding $\REnd_{\sg}(M) = \mathbb{F}_2$ on all finite-dimensional $\mathbb{F}_2$-algebras, or ungraded $\mathbb{F}_2$-algebras can genuinely realize divided-power swindles—and right now we cannot see the governing theory either way.
+        </p>
+      </div>
     </div>
   </section>
   <!-- ===================================================================== -->
@@ -1316,6 +1438,41 @@ footer.colophon {
         </div>
       </details>
 
+      <details class="drawer">
+        <summary>
+          <span><span class="d-tag aside">Clean Bonus Criterion</span> When does a Gorenstein seed work in the $(1, q)$-twist cousin? (The Twisted Cartan Trace Test)</span>
+          <svg class="d-chev" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 4l6 6-6 6"/></svg>
+        </summary>
+        <div class="drawer-body">
+          <p>
+            In the infinite-order scalar variant ($1 - q^{-m} \neq 0$ over $\mathbb{Q}$ or $\mathbb{F}_2(t)$), pulling back the two twists without leaking a fatal $\Ext^1$ at degree $0$ requires a vertex-$p$ character map $\eta_\theta : B \to (DB)_\theta$ on a split basic Iwanaga–Gorenstein algebra $B$ ($\theta$ fixing primitive idempotents $e_i$) <em>not</em> to factor through $\perf(B^e)$.
+          </p>
+          <p>
+            A neat coinduction-and-trace theorem makes this completely conceptual: form the <strong>twisted Cartan trace matrix</strong> $C_\theta[i, j] := \operatorname{tr}_k(\theta \text{ on } e_i B e_j)$. Because $\idim_B B \lt \infty$, finite coinduction replaces any bounded projective bimodule complex by terms in $\add(DB \otimes_k B)$ where higher $\Ext$ vanishes on both sides, reducing derived factorization to ordinary factorization $B \to (DB \otimes B)^m \to (DB)_\theta$. By cyclicity of trace, any such composite evaluates on $B/\rad B$ inside the row space of $C_\theta$—so <strong>$\eta_\theta$ avoids factoring through $\perf(B^e)$ if and only if the $p$-th unit row lies outside the row space of $C_\theta$ over $k$</strong> (for instance, when a sign involution $\theta$ has $+1$ and $-1$ eigenspaces of equal dimension on every corner, forcing $C_\theta = 0$!).
+          </p>
+        </div>
+      </details>
+
+      <div class="voice-box spark">
+        <div class="voice-head">
+          <span>&#10022; What Excites Me in Act I (The $2 - q$ Mirror)</span>
+          <span class="voice-pill ok">Hand-Verification: 100% Transparent (Given $D_0$)</span>
+        </div>
+        <p>
+          For the <em>second</em> time in our story, $S^1$ fails and $S^3$ rescues us—this time because $2 - 1 = +1$ stays trapped in $\Ext^1$, whereas $2 - 3 = -1$ leaps across $+1$ into $\Tor_0(M^*, M)$! And getting $r_* - s_* = 1 - 0 = 1$ over $\mathbb{Z}$ and $\mathbb{F}_2$ without dividing by anything, simply because one projection sees the deleted path $u \otimes u$ while the other factors through the unpunctured square $D_0 \otimes D_0$, is pure conceptual elegance.
+        </p>
+      </div>
+
+      <div class="voice-box mystery">
+        <div class="voice-head">
+          <span>&#10192; Hidden Theory We Still Cannot See &middot; Is the $2 - q$ Mirror Secretly a Relative $2$-Calabi–Yau / Spherical Twist?</span>
+          <span class="voice-pill idea">Engineered Formula Awaiting Duality Theory</span>
+        </div>
+        <p>
+          Be honest when you look at the mixed mapping complex $\operatorname{Mix}(X, Y) = \fib\bigl(\RHom(X, sY) \oplus \RHom(X, rY) \to D\RHom(rY, X)\bigr)$ inside the proof drawer above: we can check its long exact cohomology sequence line by line, <em>yet as a definition it feels custom-engineered purely to force the shift $q \mapsto 2 - q$</em>! In representation theory, whenever $2 - q$, the graded dual numbers $\Lambda(u_{-1})$, and their Koszul dual $k[t_2]$ (Eisenbud's degree-$2$ hypersurface periodicity!) show up together, there is almost always a <strong>relative $2$-Calabi–Yau structure, cluster/Picard–Lefschetz spherical twist, or Gorenstein defect duality</strong> hiding underneath. Right now we are computing with the matrix shadow of that duality without seeing the conceptual theorem that makes $\operatorname{Mix}$ inevitable.
+        </p>
+      </div>
+
       <h3>Act II: How to Drift Over $\mathbb{F}_2$—Rooted Odd Cycles and $DT = T^2 D$</h3>
       <p>
         Wait: where could an infinite family of pairwise orthogonal modules $\{X_n\}_{n \ge 1}$ over $\mathbb{F}_2$ possibly come from when $\mathbb{F}_2$ has no continuous parameters?
@@ -1378,22 +1535,55 @@ footer.colophon {
         Isn't that polynomial check in Toy 4 a gem? In five lines of high-school algebra, $P(z^2) - (z^x + z^y)P(z) = 0$ distinguishes $x = y$ from $x \neq y$ over $\mathbb{F}_2$ just as cleanly as over $\mathbb{Q}$.
       </p>
       <p>
-        <strong>And right here, I want to be completely honest with you about where the effortless beauty stops and heavy engineering currently takes over—and where my own mental verification hits its first wall.</strong> Because $\deg P = x + y$ grows with the cycle lengths $2x + 1$ and $2y + 1$, a naive quiver encoding $DT = T^2 D$ leaves a growing pile of unwanted degree-$2$ cokernel classes. Packaging that polynomial mechanism into <em>one fixed finite ordinary $\mathbb{Z}$-algebra $D_0$</em> ($\gldim D_0 \lt \infty$) so that $\RHom_{D_0}(X_i, \Pi) \xrightarrow{\sim} \RHom_{D_0}(X_i, X_j)$ is an isomorphism for <em>all</em> $i \neq j$ simultaneously currently routes through four implicit "simultaneous forward/backward first-return state equations," localized root parameters, and <strong>$67$ quadratic relators</strong>.
+        How do you turn that raw polynomial into a fixed finite-dimensional ordinary $\mathbb{Z}$-algebra $D_0$ satisfying all hypotheses of Act I simultaneously for every $n \ge 1$? Two genuinely illuminating ideas explain the mechanism:
       </p>
-      <p>
-        Frankly, after Chapter 2—where $\End_k(T)$ killed Hochschild cohomology universally without writing down a single quiver relation!—those $67$ relators feel ugly to me, like reading compiler microcode instead of conceptual representation theory. Small pairs of lengths ($3, 5, 7$) have been checked computationally over $\mathbb{Q}, \mathbb{F}_2, \mathbb{F}_3$ and a full Lean formalization of the finite-field proof is actively underway, so I trust that $D_0$ works; but I cannot honestly claim to verify $67$ integral pivot eliminations in my head, and I cannot shake the conviction that a much cleaner, relator-free functorial construction of $D_0$ is waiting to be discovered.
-      </p>
+      <ol>
+        <li><strong>Nilpotent backward first-return &amp; the holonomy-pin triangle:</strong> Split each odd cycle $M_n$ into its root $P = k e_0$ and non-root bulk $V = O \oplus I$ (odd and positive-even indices). The raw polynomial operator supplies $x + y + 1$ columns inside $2(x + y) + 1$ difference rows. Adding boundary arrows $z : P \to O$, $w : O \to P$, a root holonomy unit $g$, and one interior state operator $Q : V \to V$ obeying $Q = V T^{-1}(z + w T^{-1} + Q) T V$ supplies the missing $x + y$ columns! Why? Because backward translation inside the non-root bulk $V$ always hits the root $0$ in finitely many steps, making $V T^{-1}(-) T V$ <em>nilpotent</em> on every cycle pair—so $1 - V T^{-1}(-) T V$ is invertible over $\mathbb{Z}$ by a finite geometric series, sending outgoing root arrows to their <strong>first return to the root</strong> and triangularly eliminating every remaining difference row with $\pm 1$ pivots! With $g$ free ("common chart"), this leaves $\RHom_{\mathrm{common}}(M_x, M_y) = 0$ for $x \neq y$ and the holonomy circle $k \oplus k[-1]$ for $x = y$. Then <strong>pinning $g = 1$</strong> adds a single degree-$2$ equation row, creating an exact triangle
+          $$k[-2] \longrightarrow \RHom_{\mathrm{pinned}}(M_x, M_y) \longrightarrow \RHom_{\mathrm{common}}(M_x, M_y) \longrightarrow k[-1].$$
+          At $x = y$, the connecting map $k[-1] \to k[-1]$ is the holonomy derivative ($\sim$), cancelling $\Ext^1$ to leave $\RHom_{\mathrm{pinned}}(M_x, M_x) = k$; at $x \neq y$, the middle term is $0$, leaving $\RHom_{\mathrm{pinned}}(M_x, M_y) \simeq k[-2]$—the <em>exact</em> off-diagonal hypothesis needed for our single-path $3$-sphere $C = (D_0 \otimes D_0)/(u \otimes u)$!</li>
+        <li><strong>Three-layer padding &amp; length-$3$ Jacobian primitivity:</strong> Rather than ordering Gröbner pivots by hand, one rewrites the covariance equation as quadratic matrix equations padded across a $3$-layer directed quiver ($0 \to 1 \to 2$, so relations go strictly from layer $0$ to layer $2$ with no extending paths!), checks linear independence modulo every prime $p$ by evaluating the Jacobian on the tiny <strong>length-$3$ cycle</strong> ($x = y = 1$, where every fiber has rank $1$!) plus $\lambda = 1 + \varepsilon$, and takes the shifted-simple tilting endomorphism algebra $D_0$, turning the pin functional into the single source-to-sink path $u$.</li>
+      </ol>
 
-      <h3>Act III: One Existential Climb—Followed by Two Ten-Line Jewels</h3>
+      <div class="voice-box spark">
+        <div class="voice-head">
+          <span>&#10022; What Excites Me in Act II (Odd Cycles &amp; The Holonomy Pin)</span>
+        </div>
+        <p>
+          Three pieces here are genuinely wonderful: index doubling $D(e_i) = e_{2i \bmod (2n+1)}$ acting as a characteristic-free permutation because $2n + 1$ is odd; nilpotence of non-root backward translation turning $(1 - V T^{-1}(-) T V)^{-1}$ into an exact integral first-return timer; and that single holonomy-pin triangle $k[-2] \to \RHom_{\mathrm{pinned}} \to \RHom_{\mathrm{common}} \to k[-1]$ simultaneously killing $\Ext^1$ at equal lengths and creating $k[-2]$ at unequal lengths!
+        </p>
+      </div>
+
+      <div class="voice-box mystery">
+        <div class="voice-head">
+          <span>&#10192; Hidden Theory We Still Cannot See &middot; Why Compile Baumslag–Solitar Symmetry $DT = T^2 D$ Into $67$ Quiver Relators?</span>
+          <span class="voice-pill idea">Circuit Engineering Where a Natural Algebra Should Live</span>
+        </div>
+        <p>
+          Step back and look at the relation $D T = T^2 D$ ($D T D^{-1} = T^2$): every group theorist, geometer, or number theorist recognizes the <strong>Baumslag–Solitar group $BS(1, 2) \cong \mathbb{Z}[1/2] \rtimes \mathbb{Z}$</strong> (or Frobenius–Verschiebung, or finite jets of the Hopf line $\mathcal{O}(-1)$ on $\mathbb{P}^1$)! Surely such a classical, fundamental symmetry acting on its finite odd-order orbits $\mathbb{Z}/(2n+1)\mathbb{Z}$ admits a <em>canonical</em> finite-global-dimension Koszul or cellular algebra presentation! Having to hand-compile it into $34$ auxiliary matrix letters, $32$ padded quadratic equations, and $3$-layer color-splitting feels like building a Turing machine out of dominoes because we haven't yet recognized the natural representation-theoretic home of finite $BS(1, 2)$-orbits.
+        </p>
+      </div>
+
+      <div class="voice-box honest">
+        <div class="voice-head">
+          <span>&#9873; Honest Verification Gap &middot; What I Still Cannot Check in My Head in $D_0$</span>
+          <span class="voice-pill warn">Beyond My Hand-Check</span>
+        </div>
+        <p>
+          Even after understanding the holonomy-pin triangle and the length-$3$ Jacobian primitivity test, <strong>verifying by hand that no sign or block-index slip occurred while wiring $1 - T^{-1}g^{-1}T(DT)^{-1}T^2 D = L + M$ into those $34$ letters and $32$ padded quadratic equations ($67$ total relations on $6$ vertices, or $61$ packed relations on $5$ vertices) is beyond my mental bandwidth</strong>. For that step I still rely on computer checks (for small lengths $3, 5, 7$ over $\mathbb{Q}, \mathbb{F}_2, \mathbb{F}_3$) and the ongoing Lean formalization.
+        </p>
+      </div>
+
+      <h3>Act III: Bridging the Reflected Orbit—and Two Ten-Line End-Game Jewels</h3>
       <p>
-        Before we reach the gorgeous ten-line finale, there is <strong>one more place in the all-field pipeline that I cannot verify purely in my head and find frustratingly indirect</strong>: passing from the infinite sequence of reflected spheres $\{E_n\}$ (from Act I) to a single finite-dimensional orbit algebra $B$.
+        Now we have our infinite orthogonal family of reflected $3$-spheres $\{E_n\}_{n \ge 1}$ ($\REnd(E_n) \simeq \Lambda(u_{-1})$ over $\mathbb{Z}$ and every field), and inserting two cycle sites next to the root advances $E_n \mapsto E_{n+1}$. How do we compress that advancing dynamics onto a single finite-dimensional ordinary algebra?
       </p>
       <p>
-        Here is why that step is genuinely subtle: by Theorem 3.1, to guarantee a bounded regular tail $\Ext^{\gt d}(X, \Lambda) = 0$ over a square-zero orbit algebra, it is <em>not</em> enough for an advancing bimodule functor $F$ to send $E_n \mapsto E_{n+1}$ orthogonally on the marks—its left-adjoint counit $F^L F E_n \to E_n$ must be an isomorphism when tested against <em>every regular projective of the ambient category</em>! Currently, proving that returning-adjoint property argues that inserting two cycle sites induces a full derived equivalence on <em>arbitrary</em> abstract local modules of a localized punctured-cube category (recovering hidden module arrows from bulk covariance residuals), glues two one-sided lifts across a two-sided Verdier quotient via <strong>existential Neeman–Thomason compact-object lifting</strong>, and then removes negative dg algebra degrees via Tang's scalar-vertex shortening. Because that compact-lifting step is existential, unlike Chapter 2's explicit chalkboard matrix $L = \begin{bmatrix} T' & T \\ DT & k \end{bmatrix}$, <em>no human being has ever actually looked at an explicit multiplication table for the resulting $\mathbb{F}_2$ algebra $B$!</em>
+        Remember Theorem 3.1's crucial warning: to guarantee a bounded regular tail $\Ext^{\gt d}(X, \Lambda) = 0$ over a square-zero orbit algebra, it is <em>not</em> enough for an advancing bimodule functor $T$ to map $E_n \mapsto E_{n+1}$ orthogonally on the marks—its returning left-adjoint counit $\varepsilon_n : G T E_n \to E_n$ must be an isomorphism when tested against <em>every regular projective of the ambient algebra</em>! Two clean conceptual ideas drive this bridge:
       </p>
-      <p>
-        <strong>And then—right after that steep existential climb—the clouds part, and the finale is pure magic.</strong> What that orbit machinery hands us at the summit is a finite-dimensional algebra $B$ (over $\mathbb{Z}$, hence over <em>every</em> field $k$) and a $1$-dimensional simple left module $S = k$ satisfying two crystal-clear conditions:
-      </p>
+      <ul>
+        <li><strong>Dual-regular detection &amp; the $3$-line triangle-identity counit trick:</strong> Over any nonpositive dg algebra $S$ with $T_0 = H^0(S)$, every nonzero bounded-above complex maps nontrivially from its top cohomology module into a shift of the dual regular module $D_k T_0$—so checking the insertion-adjoint comparison on the single ordinary pair $(T_0, D_k T_0)$ detects derived equivalence on all unbounded modules! And once a lifted returning bimodule $P_0$ satisfies $T E_n \simeq E_{n+1} \neq 0$ and $G E_{n+1} \simeq E_n$ as objects, how do we know the actual counit map $\varepsilon_n : G T E_n \to E_n$ isn't zero? By the <strong>triangle identity of adjunction</strong> $(T \varepsilon_n) \circ \eta_{T E_n} = \operatorname{id}_{T E_n}$: $T(\varepsilon_n)$ is a split epimorphism on $T E_n \neq 0$, forcing $\varepsilon_n \neq 0$—and since $G T E_n \simeq E_n$ has $\End(E_n) = k$, <em>every nonzero map is an isomorphism</em>!</li>
+        <li><strong>Two routes to an ordinary algebra:</strong> Either attach one source vertex $B' = B_{\mathrm{old}}[E]$ (new simple $X = k$), form the connective square-zero orbit dg algebra $Q = B' \ltimes J$, and run Tang's scalar-vertex shortening directly on $(Q, X)$ to get a $1$-dimensional ordinary ARC witness; or keep the single-generator singular endomorphism ring $\Lambda(u_{-1})$ and pass via the corner-cover dictionary to an ordinary finite-dimensional algebra $B$ (over $\mathbb{Z}$, hence over <em>every</em> field $k$) with a $1$-dimensional simple left module $S = k$ satisfying:</li>
+      </ul>
       $$\Ext^i_B(S, B) \;=\; 0 \quad (\text{for ALL } i \ge 0,\text{ including } \Hom_B(S, B) = 0!), \qquad \Ext^*_B(S, S) \;\cong\; k[t] \quad (\deg t = 2).$$
       <p>
         Wait—where did the polynomial ring $k[t]$ in degree $2$ come from? Nothing mysterious at all! Under the corner-cover dictionary $B = \End_{A'}(A' \oplus M)^{\op}$, the self-extensions of the new simple $S$ compute the self-extensions of $k$ over the singular endomorphism ring $H = \Lambda(u_{-1})$ ($\deg u = -1$). Over $\Lambda(u_{-1})$, the minimal free resolution of $k$ is periodic in steps of degree $2$:
@@ -1416,8 +1606,32 @@ footer.colophon {
         </div>
       </details>
 
+      <div class="voice-box mystery">
+        <div class="voice-head">
+          <span>&#10192; What Still Feels Bolted Together Without a Unifying Theory &middot; Returning Presilting Orbits in Silting Theory</span>
+          <span class="voice-pill idea">Scaffolding Awaiting Module Theory</span>
+        </div>
+        <p>
+          Look at the jarring contrast between the middle of Act III and the end of Act III: Theorem 4.1 below is ten lines of luminous module theory, whereas the orbit bridge right above bolts together localized dg charts, an auxiliary degree-$(0, 2)$ two-arrow quiver, Neeman's compact-lifting theorem, and Tang's dg scalar-vertex shortening—like scaffolding from four different construction sites! Yet the actual object all that scaffolding builds is completely classical: an ordinary finite-dimensional algebra $B_0$ ($\gldim B_0 \lt \infty$) and a bimodule $K$ carrying a <strong>one-way returning presilting orbit</strong> ($F^L F^{i+1} X \xrightarrow{\sim} F^i X$, $\Hom_{B_0}(F^a X, F^b X[\gt 0]) = 0$). Modern $\tau$-tilting and silting theory understand finite presilting objects and mutations deeply, but <em>infinite returning presilting orbits</em> have zero intrinsic module-theoretic theory today—finding one would collapse all of this dg scaffolding at a stroke!
+        </p>
+      </div>
+
+      <div class="voice-box honest">
+        <div class="voice-head">
+          <span>&#9873; Honest Verification Gap &middot; Two Steps in the Orbit Bridge I Still Cannot Check in My Head</span>
+          <span class="voice-pill warn">Beyond My Hand-Check</span>
+        </div>
+        <p>
+          While the dual-regular detection lemma, the $3$-line triangle-identity counit argument, and Tang's dg shortening above are completely transparent to me, <strong>two load-bearing ingredients inside this bridge remain beyond what I can honestly check by hand—and explain why no explicit $\mathbb{F}_2$ multiplication table has ever been written down:</strong>
+        </p>
+        <ol style="margin-top:8px;">
+          <li><strong>Heart predecessor surgery on arbitrary local punctured-cube modules:</strong> Applying dual-regular detection requires proving that two-position insertion is an equivalence on the <em>entire</em> localized heart (including non-decomposable punctured-cube modules!), which reconstructs hidden old operators $(T_0, D_0, z_0, w_0, Q_0)$ from bulk covariance residuals via $15+$ delicate block-projection identities ($v^* B P = u^* B P = P B v = P B u = 0$ using $4$-step color shifts and relative cochain pivots). One sign or subspace slip in that matrix surgery would be invisible without computer/Lean verification.</li>
+          <li><strong>Existential Neeman–Thomason compact lifting across $\ker L \cap \ker M$:</strong> Even after decoupling left- and right-localized graph lifts using a $2$-arrow degree-$(0, 2)$ quiver, assembling the global perfect bimodule triple still invokes Neeman's abstract compact-localization theorem ($V \oplus V[1]$ liftability and finite-roof cones in $\ker L \cap \ker M$; and the single-generator $k[t_2]$ branch adds a $K_1$ Whitehead-torsion elimination). Because that step is existential, even intermediate stabilized windows reach hundreds of millions of dimensions, and unlike Chapter 2's chalkboard matrix $L = \begin{bmatrix} T' & T \\ DT & k \end{bmatrix}$, <em>nobody has ever inspected the resulting $\mathbb{F}_2$ algebra concretely</em>.</li>
+        </ol>
+      </div>
+
       <p>
-        Now sit back and savour the <strong>final ten lines of the all-field construction</strong>. Of every theorem in this entire book, Theorem 4.1 below is my personal darling: pure, jewel-like first-year graduate algebra with zero derived or dg machinery in sight, turning $(B, S)$ either into a nonprojective counterexample $Y$ with the <em>exact same dimension vector as the projective cover $P_S$</em>, or—by opening a single central socle line in Quillen's $A = k \oplus (I \otimes_B I)$—into a <strong>$1$-dimensional simple ARC counterexample over every field $k$</strong>:
+        <strong>And then—right after that steep existential climb—the clouds part for the finale.</strong> Once $(B, S)$ with $\Ext^{\ge 0}_B(S, B) = 0$ and $\Ext^*_B(S, S) = k[t_2]$ lands on our desk, the last ten lines require zero derived or dg machinery at all:
       </p>
     </div>
 
@@ -1480,6 +1694,16 @@ footer.colophon {
           </p>
         </div>
       </details>
+
+      <div class="voice-box spark">
+        <div class="voice-head">
+          <span>&#10022; What Excites Me Most in Act III (The Ten-Line Finale)</span>
+          <span class="voice-pill ok">Hand-Verification of Theorem 4.1: 100% Transparent</span>
+        </div>
+        <p>
+          Of every theorem in this book, Theorem 4.1 is my personal darling: pure first-year graduate homological algebra! Flipping $0 \to K \to P_S \to S \to 0$ upside down into $0 \to S \to Y \to K \to 0$ gives an ARC counterexample $Y$ with the <em>exact same dimension vector as the projective cover $P_S$</em>, and squaring the augmentation ideal in Quillen's $A = k \oplus (I \otimes_B I)$ opens a single central socle line $k h = \Tor^B_2(k, k)$ that turns the $1$-dimensional simple module $k$ itself into an ARC counterexample over every field!
+        </p>
+      </div>
     </div>
   </section>
 
@@ -1594,10 +1818,19 @@ footer.colophon {
         Refuting a fifty-year-old conjecture is not the end of a story—when the mechanism turns out to link quiver representations, homotopy spheres, Grothendieck-group recurrences, and $DT = T^2 D$ cycle dynamics, it feels much more like the opening chapter! If I could hand three wishes to the representation theorists reading this page, they would be:
       </p>
       <ol>
-        <li><strong>A chalkboard-explicit all-field construction:</strong> Replace the $67$-relator odd-cycle presentation of $D_0$ and the existential Neeman–Thomason compact-lifting step in Chapter 4 by a direct, functorial, relator-free construction—so that building an $\mathbb{F}_2$ counterexample becomes every bit as transparent and human-checkable as Chapter 2's characteristic-zero matrix $L = \begin{bmatrix} T' & T \\ DT & k \end{bmatrix}$.</li>
+        <li><strong>A chalkboard-explicit all-field construction:</strong> Replace the $32$-equation circuit wiring of $D_0$, the $15$-identity punctured-cube predecessor surgery, and the existential Neeman–Thomason compact-lifting step in Chapter 4 by a direct, coordinate-free functorial construction—so that building an $\mathbb{F}_2$ counterexample becomes every bit as transparent and human-checkable as Chapter 2's characteristic-zero matrix $L = \begin{bmatrix} T' & T \\ DT & k \end{bmatrix}$.</li>
         <li><strong>Cracking Quadrant II-B over finite fields $\mathbb{F}_q$:</strong> Can a finite-dimensional algebra over $\mathbb{F}_2$ ever admit a <em>contractible</em> ARC witness ($\REnd_{\sg}(M) = \mathbb{F}_2$, equivalently a simple $S$ with $\Ext^{\ge 0}_B(S, B) = 0$ and $\Ext^{\gt 0}_B(S, S) = 0$)? Either a divided-power filtration miracle makes it possible, or a new mod-$p$ conservation law forbids it—either answer would be thrilling!</li>
         <li><strong>The untouched commutative mountain:</strong> Everything in our $2 \times 2$ periodic table relies crucially on directed quiver asymmetry (triangular blocks, one-point extensions, $DT = T^2 D$). Whether the Auslander–Reiten Conjecture holds for <strong>commutative Noetherian (or Artinian) local rings</strong> remains as mysterious and wide open today as it was in 1975.</li>
       </ol>
+
+      <div class="voice-box spark">
+        <div class="voice-head">
+          <span>&#10022; Why This Landscape Excites Me Looking Ahead</span>
+        </div>
+        <p>
+          Look at Amplifier 2 in the cards above: once you have <em>one</em> contractible simple $T$ ($\RHom_\Delta(T, \Delta) = 0$, $\RHom_\Delta(T, T) = k$), tensoring with $T$ embeds <em>every</em> bounded derived category $D^b(\mod R)$ fully faithfully into a singularity category $D_{\sg}(\Delta \otimes R)$! Rather than an isolated pathology, ARC counterexamples have uncovered a brand-new bridge between finite-dimensional quiver representations and algebraic topology.
+        </p>
+      </div>
     </div>
 
     <footer class="colophon col">
