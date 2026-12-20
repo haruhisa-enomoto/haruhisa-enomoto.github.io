@@ -52,6 +52,12 @@ The e-mail address below will not be available after March 2024.
 
 ## Update History
 
+- 2026-12-20: Added four December Hexagon preprints to the [Papers page](/papers/):
+  - [Counterexamples to the Auslander–Reiten conjecture via algebraic spheres and path fibrations](/papers/arc-algebraic-spheres/) ([Hexagon:2612.03868v1](https://hexagonmath.org/2612.03868v1)).
+  - [An integral algebra refuting the Auslander–Reiten conjecture over every base ring](/papers/arc-integral-algebra/) ([Hexagon:2612.03817v1](https://hexagonmath.org/2612.03817v1)).
+  - [A counterexample to the Gorenstein symmetry conjecture](/papers/gorenstein-symmetry-counterexample/) ([Hexagon:2612.01488v1](https://hexagonmath.org/2612.01488v1)).
+  - [A finite-dimensional counterexample to the telescope conjecture](/papers/telescope-counterexample/) ([Hexagon:2612.00431v2](https://hexagonmath.org/2612.00431v2)).
+
 - 2026-11-26:
   - Updated the [Questions page](/questions/#current-status) with numbered questions and a status overview, including references for answers in the literature and for answers that follow from public results.
   - Updated the [Papers page](/papers/) with the following additions:
